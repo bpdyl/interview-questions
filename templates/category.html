@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} · {{ category.title }} — Interview Prep{% endblock %}
+
+{% block breadcrumbs %}
+<a class="crumb" href="{{ url_for('index') }}">Topics</a>
+<span class="crumb-sep">/</span>
+<a class="crumb" href="{{ url_for('topic', slug=topic.slug) }}">{{ topic.title }}</a>
+<span class="crumb-sep">/</span>
+<span class="crumb crumb-current">{{ category.title }}</span>
+{% endblock %}
+
+{% block content %}
+<section class="cat-hero">
+  <div class="container">
+    <p class="hero-eyebrow">{{ topic.title }} · Depth</p>
+    <h1 class="cat-hero-title">{{ category.title }}</h1>
+    <p class="hero-sub">{{ category.blurb }}</p>
+
+    <div class="cat-switch">
+      {% for c in all_categories %}
+        <a class="cat-switch-link {% if c.slug == category.slug %}is-current{% endif %}"
+           href="{{ url_for('category', slug=topic.slug, category=c.slug) }}">{{ c.title }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="cat-toolbar">
+      <input id="qFilter" class="cat-search" type="search" placeholder="Filter questions…" aria-label="Filter questions" />
+      <button id="expandAll" class="cat-btn">Expand all</button>
+      <button id="collapseAll" class="cat-btn">Collapse all</button>
+    </div>
+  </div>
+</section>
+
+<section class="questions">
+  <div class="container">
+    {% if questions %}
+    <div class="question-grid">
+      {% for q in questions %}
+      <details class="question-card" data-text="{{ (q.question + ' ' + (q.answer or ''))|e }}">
+        <summary class="question-summary">
+          <span class="question-num">{{ '%02d' % (loop.index) }}</span>
+          <span class="question-text">{{ q.question | safe }}</span>
+          <span class="question-toggle" aria-hidden="true">+</span>
+        </summary>
+        <div class="question-body">
+          {% if q.answer %}<div class="question-answer">{{ q.answer | safe }}</div>{% endif %}
+          {% if q.code %}
+          <div class="code-section">
+            <pre class="code-block"><code class="lang-{{ q.lang or 'plaintext' }}">{{ q.code }}</code></pre>
+            {% if q.lang == 'python' and topic.slug == 'python' and (category.slug == 'on_the_spot' or category.slug == 'buggy_examples') %}
+            <button class="playground-link-btn" 
+                    data-code="{{ q.code | e }}" 
+                    title="Open this code in the Playground">
+              → Playground
+            </button>
+            {% endif %}
+          </div>
+          {% endif %}
+          {% if q.explanation %}
+          <div class="question-explanation">
+            <span class="explain-label">Why</span>
+            <div>{{ q.explanation | safe }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No questions in this section yet. Add to <code>data/{{ topic.slug }}.json</code> under <code>{{ category.slug }}</code>.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

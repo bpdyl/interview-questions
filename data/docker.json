@@ -1,0 +1,329 @@
+{
+  "topic": "Docker",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is Docker (at a high level)?",
+        "answer": "<p><strong>Docker</strong> is a platform for packaging and running applications as <strong>containers</strong>.</p><ul><li>An <strong>image</strong> is an immutable template (app + dependencies).</li><li>A <strong>container</strong> is a running instance of an image.</li><li>Containers share the host kernel but are isolated via namespaces/cgroups.</li></ul>"
+      },
+      {
+        "question": "Image vs container — what’s the difference?",
+        "answer": "<ul><li><strong>Image</strong>: read-only artifact built from a Dockerfile (layers). You can push/pull it from a registry.</li><li><strong>Container</strong>: a runtime process created from an image + a small writable layer (its filesystem changes).</li></ul><p>Think: image = class, container = object instance.</p>"
+      },
+      {
+        "question": "What is a Dockerfile?",
+        "answer": "<p>A <strong>Dockerfile</strong> is a recipe for building an image using instructions like <code>FROM</code>, <code>RUN</code>, <code>COPY</code>, <code>ENV</code>, <code>EXPOSE</code>, <code>CMD</code>.</p><p>Each instruction typically creates a new <strong>layer</strong>, which affects caching and image size.</p>"
+      },
+      {
+        "question": "What is a container registry?",
+        "answer": "<p>A registry stores and distributes images. Common registries: Docker Hub, GHCR, ECR, GCR/Artifact Registry, ACR.</p><ul><li>You <code>push</code> images to publish them</li><li>You <code>pull</code> images to run them</li><li>Registries often support vulnerability scanning and access control</li></ul>"
+      },
+      {
+        "question": "What is the difference between <code>docker run</code> and <code>docker start</code>?",
+        "answer": "<ul><li><code>docker run</code> = create a new container (if it doesn’t exist) and start it.</li><li><code>docker start</code> = start an existing stopped container.</li></ul><p><code>docker run</code> is the common entry point because it also sets ports, env vars, volumes, etc.</p>"
+      },
+      {
+        "question": "How do you list images and containers?",
+        "answer": "<ul><li>Images: <code>docker images</code> (or <code>docker image ls</code>)</li><li>Running containers: <code>docker ps</code></li><li>All containers (incl stopped): <code>docker ps -a</code></li></ul>"
+      },
+      {
+        "question": "How do you see container logs?",
+        "answer": "<p>Use <code>docker logs &lt;container&gt;</code>.</p><ul><li>Follow logs: <code>docker logs -f &lt;container&gt;</code></li><li>Tail last N lines: <code>docker logs --tail 200 &lt;container&gt;</code></li></ul><p>If your app writes to stdout/stderr, Docker captures it automatically.</p>"
+      },
+      {
+        "question": "How do port mappings work (<code>-p</code>)?",
+        "answer": "<p><code>-p hostPort:containerPort</code> publishes a container port to the host.</p><ul><li>Example: <code>docker run -p 8080:80 nginx</code> maps host :8080 → container :80</li><li>Without <code>-p</code>, the port may be reachable only from other containers on the same network</li></ul>"
+      },
+      {
+        "question": "What’s the difference between <code>COPY</code> and <code>ADD</code> in a Dockerfile?",
+        "answer": "<ul><li><code>COPY</code>: simple, explicit file copy (preferred for most cases).</li><li><code>ADD</code>: can also extract local tar archives and fetch URLs (often discouraged because it’s less explicit).</li></ul><p>Rule of thumb: use <code>COPY</code> unless you specifically need <code>ADD</code> behavior.</p>"
+      },
+      {
+        "question": "What is <code>.dockerignore</code> and why is it important?",
+        "answer": "<p><code>.dockerignore</code> excludes files from the <strong>build context</strong> sent to the Docker daemon.</p><ul><li>Speeds up builds (smaller context)</li><li>Prevents accidentally baking secrets (e.g., <code>.env</code>, keys) into images</li><li>Improves cache stability (fewer unrelated changes invalidate layers)</li></ul>"
+      },
+      {
+        "question": "What does <code>docker exec</code> do?",
+        "answer": "<p><code>docker exec</code> runs a command inside a running container.</p><p>Example: <code>docker exec -it myapp sh</code> opens a shell.</p><p>Use it to debug processes, inspect files, or run admin commands without rebuilding.</p>"
+      },
+      {
+        "question": "What’s the difference between <code>CMD</code> and <code>ENTRYPOINT</code>?",
+        "answer": "<ul><li><code>ENTRYPOINT</code>: defines the main executable for the container (harder to override).</li><li><code>CMD</code>: default arguments/command (easy to override at <code>docker run</code> time).</li></ul><p>Common pattern: set <code>ENTRYPOINT</code> to the binary and <code>CMD</code> to default args.</p>"
+      },
+      {
+        "question": "What is a volume in Docker?",
+        "answer": "<p>A <strong>volume</strong> is managed persistent storage outside the container’s writable layer.</p><ul><li>Survives container recreation</li><li>Best for databases and stateful data</li><li>Managed by Docker (vs bind mounts, which point to host paths)</li></ul>"
+      },
+      {
+        "question": "Volume vs bind mount — how do you choose?",
+        "answer": "<ul><li><strong>Volume</strong>: Docker-managed, portable, good defaults for persistence.</li><li><strong>Bind mount</strong>: maps a specific host path into the container (great for local dev hot-reload).</li></ul><p>For dev: bind mounts. For production data: volumes (or external storage).</p>"
+      },
+      {
+        "question": "What is Docker Compose?",
+        "answer": "<p><strong>Docker Compose</strong> defines and runs multi-container applications using a <code>compose.yaml</code> file.</p><ul><li>Declare services, networks, volumes</li><li>Start everything with <code>docker compose up</code></li><li>Great for local dev (app + DB + cache)</li></ul>"
+      },
+      {
+        "question": "How do you remove unused containers/images safely?",
+        "answer": "<ul><li>Remove stopped containers: <code>docker container prune</code></li><li>Remove unused images: <code>docker image prune</code></li><li>Remove everything unused (careful): <code>docker system prune</code></li></ul><p>Always check what will be removed; in shared environments, pruning can break running workflows.</p>"
+      },
+      {
+        "question": "What is the default network a container uses?",
+        "answer": "<p>By default, containers attach to the <code>bridge</code> network.</p><ul><li>Containers can talk to each other by IP (or by name if on a user-defined bridge network)</li><li>Publishing ports (<code>-p</code>) exposes container ports to the host</li></ul><p>For compose, you typically get a user-defined network with DNS by service name.</p>"
+      },
+      {
+        "question": "What does <code>EXPOSE</code> do?",
+        "answer": "<p><code>EXPOSE</code> documents which ports the container listens on. It does <strong>not</strong> publish ports to the host by itself.</p><p>Publishing is done via <code>docker run -p</code> or compose port mappings.</p>"
+      },
+      {
+        "question": "What is the build context?",
+        "answer": "<p>The <strong>build context</strong> is the set of files sent to the Docker daemon when you run <code>docker build .</code>.</p><ul><li>Large contexts make builds slow</li><li>Secrets in the context can accidentally be copied into the image</li></ul><p>Use <code>.dockerignore</code> aggressively.</p>"
+      },
+      {
+        "question": "How do you tag an image and why does it matter?",
+        "answer": "<p>Tags identify image versions: <code>repo:tag</code> (e.g., <code>myapp:1.2.3</code>).</p><ul><li>Build with tag: <code>docker build -t myapp:1.0 .</code></li><li>Tag for registry: <code>docker tag myapp:1.0 ghcr.io/me/myapp:1.0</code></li></ul><p>Use immutable tags (or digests) for reliable deployments.</p>"
+      }
+    ],
+
+    "average": [
+      {
+        "question": "What is a Docker layer and why does it matter for caching?",
+        "answer": "<p>Images are built as a stack of <strong>layers</strong>. Docker reuses layers when instructions and inputs don’t change.</p><ul><li>Put stable steps first (install deps), volatile steps last (copy source).</li><li>Changing a step invalidates the cache for that step and everything after it.</li></ul>"
+      },
+      {
+        "question": "How do you write a good Dockerfile for a Python app (common pattern)?",
+        "answer": "<p>Typical pattern:</p><ul><li>Use a slim base image</li><li>Copy only dependency files first (for caching)</li><li>Install deps</li><li>Copy the rest of the source</li><li>Run as non-root where possible</li></ul><p>Also: set <code>PYTHONDONTWRITEBYTECODE=1</code> and <code>PYTHONUNBUFFERED=1</code> if helpful.</p>"
+      },
+      {
+        "question": "How do you keep images small?",
+        "answer": "<ul><li>Use minimal bases (e.g., <code>alpine</code> when compatible, or <code>slim</code>)</li><li>Multi-stage builds (build tools in one stage, copy artifacts to runtime stage)</li><li>Clean package caches (<code>apt-get clean</code>, remove <code>/var/lib/apt/lists</code>)</li><li>Avoid copying dev files via <code>.dockerignore</code></li></ul>"
+      },
+      {
+        "question": "What is a multi-stage build and when do you use it?",
+        "answer": "<p>A multi-stage build uses multiple <code>FROM</code> stages.</p><ul><li>Stage 1: build/compile with heavy toolchain</li><li>Stage 2: runtime image contains only the built artifacts</li></ul><p>This reduces size and attack surface.</p>"
+      },
+      {
+        "question": "How do you pass environment variables to containers?",
+        "answer": "<ul><li>At runtime: <code>docker run -e KEY=value ...</code></li><li>From a file: <code>docker run --env-file .env ...</code></li><li>In compose: <code>environment:</code> or <code>env_file:</code></li></ul><p>Avoid baking secrets into images; prefer runtime injection via env/secret stores.</p>"
+      },
+      {
+        "question": "How do health checks work in Docker?",
+        "answer": "<p>You can define <code>HEALTHCHECK</code> in a Dockerfile or in compose.</p><ul><li>Docker runs a command periodically</li><li>Container can be <code>healthy</code> or <code>unhealthy</code></li></ul><p>Health checks help orchestration decide readiness, but you still need proper app-level liveness/readiness logic.</p>"
+      },
+      {
+        "question": "What is the difference between <code>EXPOSE</code> and publishing ports?",
+        "answer": "<ul><li><code>EXPOSE</code>: documentation and metadata only.</li><li><code>-p</code>/<code>ports:</code>: actually maps container ports to the host.</li></ul><p>It’s common to keep <code>EXPOSE 8000</code> and still publish with <code>-p 8000:8000</code>.</p>"
+      },
+      {
+        "question": "What’s the difference between <code>docker build</code> and <code>docker compose build</code>?",
+        "answer": "<ul><li><code>docker build</code> builds a single image from a Dockerfile.</li><li><code>docker compose build</code> builds images for services defined in the compose file (can build multiple images).</li></ul><p>Compose also wires networks/volumes and service dependencies for <code>up</code>.</p>"
+      },
+      {
+        "question": "How do Docker networks enable service-to-service communication?",
+        "answer": "<p>On a user-defined bridge network (including compose networks), Docker provides DNS so containers can resolve each other by name.</p><ul><li>Compose: service name becomes hostname (e.g., <code>db</code>)</li><li>Prefer internal networking instead of publishing DB ports to the host</li></ul>"
+      },
+      {
+        "question": "What is the difference between bridge, host, and none network modes?",
+        "answer": "<ul><li><strong>bridge</strong> (default): isolated virtual network, publish ports to host.</li><li><strong>host</strong>: container shares the host’s network stack (no NAT; fewer isolation guarantees).</li><li><strong>none</strong>: no networking (useful for maximum isolation).</li></ul>"
+      },
+      {
+        "question": "What does <code>docker inspect</code> help you find?",
+        "answer": "<p><code>docker inspect</code> outputs detailed JSON about a container or image: IPs, mounts, env, entrypoint, labels, health status, etc.</p><p>It’s the fastest way to answer “what exactly is this container running with?”</p>"
+      },
+      {
+        "question": "How do you copy files in/out of a running container?",
+        "answer": "<p>Use <code>docker cp</code>:</p><ul><li>Into container: <code>docker cp ./file.txt myctr:/app/file.txt</code></li><li>Out of container: <code>docker cp myctr:/app/log.txt ./log.txt</code></li></ul><p>Useful for debugging, but prefer volumes for regular workflows.</p>"
+      },
+      {
+        "question": "What are container restart policies?",
+        "answer": "<ul><li><code>no</code> (default)</li><li><code>on-failure[:max-retries]</code></li><li><code>always</code></li><li><code>unless-stopped</code></li></ul><p>Restart policies help recover from crashes, but they don’t replace proper monitoring and orchestration.</p>"
+      },
+      {
+        "question": "How do you troubleshoot “connection refused” between containers?",
+        "answer": "<ul><li>Check both services are on the same Docker network</li><li>Use service name/hostname (not <code>localhost</code>)</li><li>Verify the server listens on <code>0.0.0.0</code> inside the container</li><li>Inspect published ports only when traffic must come from the host</li></ul><p>In containers, <code>localhost</code> means “this container”, not another service.</p>"
+      },
+      {
+        "question": "How do you persist database data with Docker?",
+        "answer": "<p>Use a named volume and mount it to the DB data directory.</p><p>Example (Postgres): mount a volume to <code>/var/lib/postgresql/data</code>.</p><p>Then container restarts/recreation won’t wipe the database.</p>"
+      },
+      {
+        "question": "What are labels and why are they useful?",
+        "answer": "<p>Labels are key/value metadata for images/containers.</p><ul><li>Used by tooling (compose, CI, monitoring)</li><li>Useful for ownership, versioning, and runtime configuration</li></ul><p>Example: <code>LABEL org.opencontainers.image.source=...</code></p>"
+      },
+      {
+        "question": "What is Docker BuildKit and what benefits does it provide?",
+        "answer": "<p><strong>BuildKit</strong> is the modern builder backend.</p><ul><li>Better caching and parallelism</li><li>Supports secret mounts during build (avoid leaking secrets in layers)</li><li>Improved output and performance</li></ul><p>It’s enabled by default in most modern Docker installations.</p>"
+      },
+      {
+        "question": "Why should you avoid running containers as root?",
+        "answer": "<p>Root inside a container is still powerful, and misconfigurations can increase host risk.</p><ul><li>Prefer a non-root <code>USER</code> in the Dockerfile</li><li>Drop Linux capabilities when possible</li><li>Use read-only filesystems for runtime if feasible</li></ul>"
+      },
+      {
+        "question": "How do you handle signals and graceful shutdown in containers?",
+        "answer": "<p>When a container stops, the main process receives signals (typically <code>SIGTERM</code> then <code>SIGKILL</code>).</p><ul><li>Ensure your app handles <code>SIGTERM</code> and exits cleanly</li><li>Avoid shell wrappers that swallow signals (prefer exec form: <code>CMD [\"...\"]</code>)</li></ul>"
+      },
+      {
+        "question": "What is the difference between the exec form and shell form of <code>CMD</code>?",
+        "answer": "<ul><li><strong>Exec form</strong>: <code>CMD [\"uvicorn\", \"app:app\"]</code> (preferred). Proper signal handling; no extra shell.</li><li><strong>Shell form</strong>: <code>CMD uvicorn app:app</code> (runs via <code>/bin/sh -c</code>).</li></ul><p>Exec form is usually better for production containers.</p>"
+      }
+    ],
+
+    "advanced": [
+      {
+        "question": "How does Docker provide isolation (namespaces + cgroups)?",
+        "answer": "<p>Containers are not VMs; they are processes isolated by the Linux kernel:</p><ul><li><strong>Namespaces</strong> isolate views of the system (PID, net, mount, UTS, IPC, user).</li><li><strong>cgroups</strong> limit and account for resources (CPU, memory, IO).</li></ul><p>Isolation is strong but not absolute; kernel vulnerabilities still matter.</p>"
+      },
+      {
+        "question": "What is a union filesystem / overlay filesystem in the context of Docker images?",
+        "answer": "<p>Docker images are layered using a union filesystem (commonly <strong>overlay2</strong>).</p><ul><li>Lower layers are read-only</li><li>A container adds a thin writable layer on top</li><li>Copy-on-write means changes don’t modify the base layers</li></ul><p>This is why layers can be shared efficiently across images.</p>"
+      },
+      {
+        "question": "Explain the implications of layer caching on dependency installs.",
+        "answer": "<p>If you <code>COPY . .</code> before installing dependencies, any source change invalidates the cache and forces a full reinstall.</p><p>Better:</p><ul><li>Copy only <code>package-lock.json</code>/<code>requirements.txt</code> first</li><li>Install deps</li><li>Then copy app source</li></ul>"
+      },
+      {
+        "question": "What is the difference between an image tag and an image digest?",
+        "answer": "<ul><li><strong>Tag</strong> (e.g., <code>myapp:latest</code>) is a mutable pointer.</li><li><strong>Digest</strong> (e.g., <code>@sha256:...</code>) is content-addressed and immutable.</li></ul><p>For reproducible deployments, pin digests (or immutable version tags) instead of <code>latest</code>.</p>"
+      },
+      {
+        "question": "What’s the risk of using <code>latest</code> in production?",
+        "answer": "<p><code>latest</code> is a convention, not a guarantee. It can change without warning and break reproducibility.</p><ul><li>Harder rollbacks</li><li>Surprise upgrades</li><li>Inconsistent environments across nodes</li></ul><p>Use explicit versions or digests.</p>"
+      },
+      {
+        "question": "How do build secrets leak into images, and how do you prevent it?",
+        "answer": "<p>Secrets leak when they are placed into layers (e.g., <code>RUN echo $TOKEN &gt; file</code>) or copied from the build context.</p><ul><li>Never <code>COPY</code> secrets into the image</li><li>Use BuildKit secret mounts (<code>--mount=type=secret</code>)</li><li>Keep secrets out of the build context via <code>.dockerignore</code></li></ul>"
+      },
+      {
+        "question": "What are “distroless” images and when do they help?",
+        "answer": "<p><strong>Distroless</strong> images contain only your app and its runtime dependencies (no package manager, no shell).</p><ul><li>Smaller attack surface</li><li>Fewer CVEs from unused tools</li></ul><p>Tradeoff: harder debugging (no shell). Use in production when maturity allows.</p>"
+      },
+      {
+        "question": "What is rootless Docker and why is it useful?",
+        "answer": "<p><strong>Rootless</strong> mode runs the Docker daemon and containers without root privileges.</p><ul><li>Reduces risk from daemon compromise</li><li>Good for developer machines and some server contexts</li></ul><p>There can be limitations around privileged ports and some storage/network drivers.</p>"
+      },
+      {
+        "question": "How do you think about container CPU/memory limits?",
+        "answer": "<ul><li>Memory: set limits to prevent OOM-killing the host, but ensure the app has headroom.</li><li>CPU: limits/quotas control scheduling; good for fair sharing.</li></ul><p>Also ensure the app runtime (JVM, Node, Python workers) is configured to respect container limits.</p>"
+      },
+      {
+        "question": "Why does a container sometimes exit immediately after starting?",
+        "answer": "<p>A container exits when its <strong>main process</strong> ends.</p><ul><li>Wrong <code>CMD</code>/<code>ENTRYPOINT</code></li><li>App crashes on startup (check <code>docker logs</code>)</li><li>Using a base image command that finishes quickly (e.g., <code>echo</code>)</li></ul><p>Containers are meant to run one primary process.</p>"
+      },
+      {
+        "question": "Explain “PID 1” and why init behavior matters in containers.",
+        "answer": "<p>The main process in a container is <strong>PID 1</strong>. PID 1 has special signal/reaping semantics on Linux.</p><ul><li>If PID 1 doesn’t reap zombies, you can accumulate defunct processes</li><li>Signal handling can be different if a shell is PID 1</li></ul><p>Fixes: use exec-form CMD, or use a tiny init like <code>tini</code>.</p>"
+      },
+      {
+        "question": "What is the difference between Docker and Kubernetes?",
+        "answer": "<ul><li><strong>Docker</strong>: build and run containers (developer + single host runtime).</li><li><strong>Kubernetes</strong>: orchestrate containers across many machines (scheduling, scaling, service discovery).</li></ul><p>Docker images are commonly used as the deployment unit in Kubernetes.</p>"
+      },
+      {
+        "question": "How does container networking affect “localhost”?",
+        "answer": "<p><code>localhost</code> inside a container refers to that container’s network namespace.</p><ul><li>To reach another service: use its container/service name on the same network</li><li>To reach the host: on Docker Desktop use <code>host.docker.internal</code> (platform-dependent)</li></ul>"
+      },
+      {
+        "question": "What are common strategies for logging from containers?",
+        "answer": "<ul><li>Write logs to stdout/stderr and let the platform collect them (recommended)</li><li>Use structured logs (JSON) for better querying</li><li>Avoid writing logs to local container files unless mounted to persistent storage</li></ul><p>Centralize via ELK, Loki, CloudWatch, etc.</p>"
+      },
+      {
+        "question": "How do you approach container image security hardening?",
+        "answer": "<ul><li>Pin base images to versions/digests</li><li>Keep images small (fewer packages)</li><li>Run as non-root, drop capabilities</li><li>Scan images for CVEs (CI)</li><li>Use read-only filesystem where possible</li></ul><p>Security is a pipeline: build, scan, deploy, monitor.</p>"
+      },
+      {
+        "question": "What is SBOM and why is it relevant to Docker images?",
+        "answer": "<p>An <strong>SBOM</strong> (Software Bill of Materials) lists components and versions in an artifact.</p><ul><li>Helps vulnerability management and compliance</li><li>Lets you answer “are we affected by CVE X?”</li></ul><p>Many registries/CI tools can generate SBOMs for container images.</p>"
+      },
+      {
+        "question": "How do you make builds reproducible?",
+        "answer": "<ul><li>Pin base images and package versions</li><li>Avoid time-dependent installs (e.g., unpinned <code>apt-get</code> packages)</li><li>Use lockfiles (<code>package-lock</code>, <code>poetry.lock</code>, etc.)</li><li>Use digests for FROM images</li></ul><p>Reproducibility makes debugging and rollbacks dramatically easier.</p>"
+      },
+      {
+        "question": "Explain build arguments (<code>ARG</code>) vs environment variables (<code>ENV</code>).",
+        "answer": "<ul><li><code>ARG</code>: available <em>only during build</em> (can influence layers and cache keys).</li><li><code>ENV</code>: baked into the image and available at runtime (can be overridden).</li></ul><p>Don’t use <code>ARG</code> for secrets unless using BuildKit secrets; they can leak via image history.</p>"
+      },
+      {
+        "question": "What does “immutable infrastructure” mean in a Docker context?",
+        "answer": "<p>Instead of patching a running container, you build a new image and redeploy.</p><ul><li>Changes are versioned and reviewable (Dockerfile + CI)</li><li>Rollbacks are just redeploying an older image</li><li>Runtime containers stay disposable</li></ul>"
+      },
+      {
+        "question": "How do you debug “it works on my machine” issues with containers?",
+        "answer": "<ul><li>Use the same image across dev/stage/prod</li><li>Pin versions and avoid hidden host dependencies</li><li>Compare env vars, mounted volumes, and network configuration</li><li>Inspect the running container config (<code>docker inspect</code>)</li></ul><p>Containers reduce variability, but only if you keep configs explicit.</p>"
+      }
+    ],
+
+    "non_technical": [
+      {
+        "question": "How would you explain Docker to a non-technical stakeholder?",
+        "answer": "<p>Docker packages an app with everything it needs so it runs the same way everywhere.</p><ul><li>Fewer environment-related bugs</li><li>Faster onboarding and deployments</li><li>Clearer separation between services</li></ul>"
+      },
+      {
+        "question": "A teammate says “Docker is slower than running locally.” How do you respond?",
+        "answer": "<p>Acknowledge the tradeoff: containers add some overhead and filesystem mounts can be slower (especially on Docker Desktop).</p><ul><li>But Docker improves reproducibility and reduces “works on my machine” issues</li><li>Optimize dev setup: proper caching, smaller images, fewer bind mounts</li></ul><p>Choose the right tool for the team’s pain points.</p>"
+      },
+      {
+        "question": "How do you decide what belongs in the Docker image vs runtime config?",
+        "answer": "<ul><li><strong>Image</strong>: app code + dependencies + defaults</li><li><strong>Runtime config</strong>: environment-specific settings (URLs, credentials, feature flags)</li></ul><p>Goal: same image across environments; only configuration changes.</p>"
+      },
+      {
+        "question": "How do you handle secrets when using Docker?",
+        "answer": "<ul><li>Never commit secrets to the repo or bake them into images</li><li>Inject at runtime (env vars/secret manager)</li><li>Restrict access to registries and CI logs</li><li>Rotate and monitor usage</li></ul><p>Most Docker “secret leaks” come from build contexts and image layers.</p>"
+      },
+      {
+        "question": "Describe a good workflow for reviewing Dockerfile changes in PRs.",
+        "answer": "<ul><li>Check for pinned versions (no <code>latest</code>)</li><li>Verify <code>.dockerignore</code> prevents sensitive/large files</li><li>Look for cache-friendly ordering (deps before source)</li><li>Confirm non-root runtime and minimal packages</li><li>Ensure health checks and ports align with runtime</li></ul>"
+      },
+      {
+        "question": "How do you troubleshoot a containerized service incident?",
+        "answer": "<ul><li>Check container health + restarts</li><li>Inspect logs and metrics (CPU/mem)</li><li>Validate config/env vars and upstream dependencies</li><li>Reproduce with the same image + config locally if possible</li><li>Roll back by redeploying a known-good image</li></ul>"
+      },
+      {
+        "question": "What is your approach to documenting local dev with Docker Compose?",
+        "answer": "<ul><li>Provide a single <code>docker compose up</code> entry point</li><li>Document required env vars and sample <code>.env.example</code></li><li>Explain how to reset state (volumes) safely</li><li>Include common troubleshooting steps (ports in use, migrations)</li></ul>"
+      },
+      {
+        "question": "How do you balance developer convenience vs production hardening?",
+        "answer": "<p>Dev optimizes iteration speed; prod optimizes safety and reliability.</p><ul><li>Dev: bind mounts, debug tools, hot reload</li><li>Prod: minimal image, non-root, read-only FS, tight permissions</li></ul><p>Use separate targets/stages (e.g., <code>dev</code> vs <code>prod</code>).</p>"
+      },
+      {
+        "question": "How do you help a team adopt Docker without slowing them down?",
+        "answer": "<ul><li>Start with one service and a clear “golden path” template</li><li>Automate with scripts/Makefile targets</li><li>Teach debugging basics (logs, exec, inspect)</li><li>Keep compose files simple; add complexity only when needed</li></ul>"
+      },
+      {
+        "question": "When would you avoid Docker for a problem?",
+        "answer": "<ul><li>Very simple single-script utilities where packaging cost outweighs benefit</li><li>Latency-sensitive workloads where overhead matters and alternatives are better</li><li>Highly stateful workloads on a single machine without clear deployment needs</li></ul><p>Even then, containers can still help with reproducibility; it’s a cost/benefit call.</p>"
+      }
+    ],
+
+    "on_the_spot": [
+      {
+        "question": "Write a minimal Dockerfile for a Python FastAPI app and run it on port 8000.",
+        "code": "# Dockerfile\nFROM python:3.12-slim\n\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\nEXPOSE 8000\nCMD [\"uvicorn\", \"app:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n\n# build: docker build -t myapi .\n# run:   docker run --rm -p 8000:8000 myapi\n",
+        "lang": "dockerfile",
+        "explanation": "Use a slim base, install deps before copying full source for caching, bind to <code>0.0.0.0</code> so the container port is reachable, and publish <code>8000:8000</code>."
+      },
+      {
+        "question": "Create a multi-stage Dockerfile for a Node app that produces a smaller runtime image.",
+        "code": "# Dockerfile\nFROM node:20 AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:20-slim\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=build /app/dist ./dist\nCOPY --from=build /app/package*.json ./\nRUN npm ci --omit=dev\nEXPOSE 3000\nCMD [\"node\", \"dist/server.js\"]\n",
+        "lang": "dockerfile",
+        "explanation": "Build dependencies/tooling stay in the <code>build</code> stage. The runtime stage contains only build artifacts + production deps, reducing size and CVEs."
+      },
+      {
+        "question": "Write a compose file with an app and Postgres, using a named volume for persistence.",
+        "code": "# compose.yaml\nservices:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: example\n      POSTGRES_DB: appdb\n    volumes:\n      - dbdata:/var/lib/postgresql/data\n\n  app:\n    build: .\n    environment:\n      DATABASE_URL: postgresql://postgres:example@db:5432/appdb\n    depends_on:\n      - db\n    ports:\n      - \"8000:8000\"\n\nvolumes:\n  dbdata:\n",
+        "lang": "yaml",
+        "explanation": "The app reaches Postgres via hostname <code>db</code> on the compose network. The named volume <code>dbdata</code> persists the database across container recreation."
+      },
+      {
+        "question": "You need to debug a running container: show the exact commands you’d run to inspect, view logs, and open a shell.",
+        "code": "# 1) list containers\ndocker ps\n\n# 2) inspect config (env, ports, mounts, IP)\ndocker inspect <container>\n\n# 3) view logs\ndocker logs --tail 200 -f <container>\n\n# 4) open a shell (sh/alpine; bash if available)\ndocker exec -it <container> sh\n",
+        "lang": "bash",
+        "explanation": "This sequence answers: what is running, how it’s configured, what it’s outputting, and lets you inspect the filesystem/processes interactively."
+      },
+      {
+        "question": "Fix a common networking mistake: explain why <code>localhost</code> doesn’t work between containers and show the correct approach.",
+        "code": "# Wrong (inside app container):\n# DATABASE_URL=postgresql://postgres:pw@localhost:5432/appdb\n\n# Correct (use service/container name on the shared network):\nDATABASE_URL=postgresql://postgres:pw@db:5432/appdb\n\n# In compose, the hostname is the service name (db).\n",
+        "lang": "bash",
+        "explanation": "Inside a container, <code>localhost</code> means “this container.” To reach another container, use its DNS name on the Docker network (compose service name) and ensure both services share a network."
+      }
+    ]
+  }
+}

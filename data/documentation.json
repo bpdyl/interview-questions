@@ -1,0 +1,475 @@
+{
+  "topic": "Documentation",
+  "categories": {
+    "beginner": [
+      {
+        "question": "Why is documentation important?",
+        "answer": "Docs reduce repeat questions, speed onboarding, and preserve intent. Code tells you <em>what</em> happens; docs explain <em>why</em> and how to use it safely."
+      },
+      {
+        "question": "What’s the difference between internal and external documentation?",
+        "answer": "Internal docs target maintainers (design, runbooks, playbooks). External docs target users/customers (APIs, tutorials, reference). Tone and completeness differ."
+      },
+      {
+        "question": "README vs user guide — how do they differ?",
+        "answer": "A README is the front door: what it is, how to run, how to contribute. A user guide is deeper: workflows, concepts, examples, troubleshooting."
+      },
+      {
+        "question": "What should a good README contain?",
+        "answer": "What it does, prerequisites, quickstart, configuration, how to run tests, deployment notes, and where to get help. Include concrete copy/paste commands."
+      },
+      {
+        "question": "What is a docstring?",
+        "answer": "A docstring is inline documentation attached to code symbols (function/class/module). It should describe purpose, inputs/outputs, errors, and examples."
+      },
+      {
+        "question": "What is API documentation?",
+        "answer": "Docs that describe endpoints or functions: parameters, responses, error cases, auth, limits, and examples. Good API docs are precise and testable."
+      },
+      {
+        "question": "What is a runbook?",
+        "answer": "An operational guide for handling incidents: symptoms, diagnostics, mitigations, escalation paths, and post-fix verification. It’s written for on-call speed."
+      },
+      {
+        "question": "What is an ADR (Architecture Decision Record)?",
+        "answer": "A short record of a design decision: context, decision, alternatives considered, and consequences. ADRs preserve why a choice was made."
+      },
+      {
+        "question": "What is “documentation as code”?",
+        "answer": "Treat docs like code: version control, reviews, CI checks, and small incremental changes. It keeps docs closer to reality."
+      },
+      {
+        "question": "What’s the difference between tutorial and reference docs?",
+        "answer": "Tutorials are step-by-step learning paths. Reference is authoritative and complete. Many teams have reference but lack tutorials; users usually need both."
+      },
+      {
+        "question": "Who is the audience of your docs?",
+        "answer": "Define it explicitly (new dev, SRE, analyst, external API user). Docs that try to serve everyone often serve no one."
+      },
+      {
+        "question": "What are “examples” in docs and why do they matter?",
+        "answer": "Examples are runnable, copy/paste snippets that demonstrate correct usage. They reduce ambiguity and expose missing details in the text."
+      },
+      {
+        "question": "What is a changelog?",
+        "answer": "A curated list of user-visible changes per version. It helps consumers upgrade safely and understand breaking changes."
+      },
+      {
+        "question": "What is a “breaking change” and how should you document it?",
+        "answer": "A change that requires consumers to modify usage (API contract, behavior). Document the impact, migration steps, and version it properly."
+      },
+      {
+        "question": "How do you keep docs from going stale?",
+        "answer": "Co-locate docs with code, require doc updates in PRs, use automation (doc tests/linters), and remove obsolete docs aggressively."
+      },
+      {
+        "question": "What is a glossary and when should you add one?",
+        "answer": "A glossary defines domain terms (“active user”, “SLA”). Add one when misunderstandings cause errors or miscommunication."
+      },
+      {
+        "question": "What does “single source of truth” mean for docs?",
+        "answer": "Avoid duplicating the same facts in multiple places. Prefer one canonical page and link to it to prevent drift."
+      },
+      {
+        "question": "What is information architecture in documentation?",
+        "answer": "How docs are organized and navigated: categories, headings, linking, search keywords. Great content is useless if users can’t find it."
+      },
+      {
+        "question": "How do you write a good “How to run locally” section?",
+        "answer": "List prerequisites, setup commands, how to run, and common failure fixes. Use exact versions and include a “known-good” path."
+      },
+      {
+        "question": "What is a diagram good for in docs?",
+        "answer": "Diagrams compress complex systems: data flow, architecture, sequences. Use them to communicate boundaries and interactions, not decorative boxes."
+      }
+    ],
+    "average": [
+      {
+        "question": "How do you decide what to document vs what to leave in code?",
+        "answer": "Document intent, constraints, and usage contracts. Leave implementation details in code/comments. If a detail is likely to change, avoid duplicating it in prose."
+      },
+      {
+        "question": "How do you document an API endpoint properly?",
+        "answer": "Include method/path, auth, request schema, response schema, status codes, error model, rate limits, and examples. Add an OpenAPI spec if possible."
+      },
+      {
+        "question": "How do you write docs that are “scannable”?",
+        "answer": "Use headings, short paragraphs, bullets, and code blocks. Put the most important info early. People don’t read docs; they search and skim."
+      },
+      {
+        "question": "What is the difference between conceptual docs and procedural docs?",
+        "answer": "Conceptual explains the model (what is a warehouse). Procedural is how-to (how to create a table). Users often need concept first, then procedure."
+      },
+      {
+        "question": "How do you document configuration?",
+        "answer": "List every setting, default, examples, and security implications. Include where the config lives (env vars, files) and how to validate it."
+      },
+      {
+        "question": "How do you document error handling and troubleshooting?",
+        "answer": "Include common errors, root causes, and fixes. Prefer symptom-driven sections (“If you see X…”) and include commands to diagnose."
+      },
+      {
+        "question": "What is a “docs-driven development” approach?",
+        "answer": "Write the docs/spec first (or alongside) to clarify UX and contracts, then implement. It surfaces gaps earlier, especially for APIs."
+      },
+      {
+        "question": "How do you ensure docs match reality?",
+        "answer": "Automate where possible: generate reference from code/spec, run doc examples as tests, and include docs review in code review. Humans alone won’t keep docs current."
+      },
+      {
+        "question": "What should be in an onboarding document for a codebase?",
+        "answer": "Architecture overview, repo layout, how to run, how to test, how to deploy, ownership, and “first task” suggestions. Include a glossary for domain terms."
+      },
+      {
+        "question": "How do you write a good ADR?",
+        "answer": "Keep it short: context, decision, alternatives, consequences. It should be understandable years later. Avoid rewriting history; record what was true at the time."
+      },
+      {
+        "question": "How do you document dependencies between services?",
+        "answer": "Use diagrams + tables listing APIs/events, ownership, SLAs, and failure modes. “Call graph” alone is not enough; document expectations and timeouts."
+      },
+      {
+        "question": "How do you document SLAs/SLOs?",
+        "answer": "Define the metric, target, measurement window, and alerting behavior. Include what happens when breached (escalation) and user impact."
+      },
+      {
+        "question": "What is a “runbook” vs “playbook”?",
+        "answer": "Runbook is step-by-step for a known incident. Playbook is higher-level guidance for a class of incidents with decision points."
+      },
+      {
+        "question": "How do you document security-sensitive behavior?",
+        "answer": "Document threat model assumptions, auth flows, permissions, and data handling. Avoid leaking secrets in examples. Include safe defaults and failure behavior."
+      },
+      {
+        "question": "What is doc versioning and why is it needed?",
+        "answer": "Docs should match software versions. APIs often need versioned docs so users on v1 don’t read v2 behavior. Tie docs to tags/releases."
+      },
+      {
+        "question": "How do you document deprecations?",
+        "answer": "Announce early, provide timeline, give replacement path, and keep old docs accessible until removed. Deprecation is a UX feature, not an afterthought."
+      },
+      {
+        "question": "How do you choose between markdown and a wiki tool?",
+        "answer": "Markdown in-repo benefits from reviews and versioning. Wikis are easy to edit but often drift. For engineering docs, in-repo is usually more reliable."
+      },
+      {
+        "question": "How do you design doc navigation?",
+        "answer": "Start from user tasks, not org structure. Provide a “Getting Started”, a “Concepts” section, and a “Reference”. Link related pages and add search keywords."
+      },
+      {
+        "question": "What is the most common documentation failure mode?",
+        "answer": "Stale docs that look authoritative. Users stop trusting the docs and revert to asking people. Once trust is lost, it’s hard to rebuild."
+      },
+      {
+        "question": "How do you document data definitions for analytics?",
+        "answer": "Define metrics, dimensions, grain, filters, and edge cases. Include examples and reconciliation notes. A semantic layer doc prevents dashboard drift."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "How do you set up “doc tests” (runnable examples)?",
+        "answer": "Make examples executable: unit tests for snippets, CI that runs commands in containers, or tooling like doctest. Docs that fail CI get fixed quickly."
+      },
+      {
+        "question": "How do you generate API docs automatically?",
+        "answer": "Use OpenAPI/Swagger for HTTP, protobuf for gRPC, or typed signatures for libraries. Generate reference docs from the spec, and hand-write guides/tutorials."
+      },
+      {
+        "question": "How do you document distributed system failure modes?",
+        "answer": "Include timeouts, retries, idempotency, partial failure behavior, and backpressure. Document what “eventual consistency” means for user-facing data."
+      },
+      {
+        "question": "What is a documentation “contract” for an API?",
+        "answer": "A precise spec of behavior: schemas, semantics, error model, and guarantees. It should be stable across versions and tested via contract tests."
+      },
+      {
+        "question": "How do you write an effective incident postmortem?",
+        "answer": "Include timeline, impact, detection, contributing factors, root cause, and action items. Focus on system improvements. Postmortems are documentation for reliability."
+      },
+      {
+        "question": "What is “reference drift” and how do you mitigate it?",
+        "answer": "When multiple docs contradict each other. Mitigate with a canonical source + links, doc ownership, and removing duplicated text."
+      },
+      {
+        "question": "How do you document a migration plan?",
+        "answer": "Define current state, target state, phases, rollout plan, rollback plan, data backfills, and compatibility constraints. Provide checklists and verification queries."
+      },
+      {
+        "question": "How do you document auth flows (OAuth/JWT) properly?",
+        "answer": "Include sequence diagrams, token lifetimes, refresh behavior, scopes/permissions, error cases, and security pitfalls (CSRF, token leakage)."
+      },
+      {
+        "question": "How do you document data retention and deletion?",
+        "answer": "Document retention periods per dataset, deletion APIs, backups/PITR constraints, and compliance requirements. Users must know what “delete” really means."
+      },
+      {
+        "question": "What is “docs debt” and how do you manage it?",
+        "answer": "Docs debt is missing or outdated documentation that increases support load. Track it like tech debt: prioritize by user impact and incident frequency, and pay it down incrementally."
+      },
+      {
+        "question": "How do you handle docs for a monorepo with many services?",
+        "answer": "Use a consistent template per service, shared “platform” docs, and cross-links. Avoid a single mega-page. Navigation + ownership are the hard parts."
+      },
+      {
+        "question": "What is a docs style guide and why have one?",
+        "answer": "A style guide standardizes tone, terminology, capitalization, and templates. Consistency improves comprehension and reduces review friction."
+      },
+      {
+        "question": "How do you document “operational readiness”?",
+        "answer": "Define alerts, dashboards, runbooks, on-call ownership, capacity limits, and known failure behaviors. A system isn’t “done” until it’s operable."
+      },
+      {
+        "question": "How do you document backward compatibility guarantees?",
+        "answer": "State what is guaranteed (fields won’t be removed, only added), how versions are handled, and what deprecation policy exists. Test these guarantees."
+      },
+      {
+        "question": "How do you document performance characteristics?",
+        "answer": "Document expected latency/throughput, quotas, pagination limits, and big-O behavior for libraries. Include load test results and “hot path” notes."
+      },
+      {
+        "question": "How do you document feature flags?",
+        "answer": "Document flag name, purpose, default, rollout strategy, kill switch behavior, and removal plan. Flags without docs tend to live forever."
+      },
+      {
+        "question": "How do you document data lineage for analytics teams?",
+        "answer": "Provide source systems, transformation steps, ownership, and downstream consumers. Link dashboards to the datasets they use. Lineage supports impact analysis."
+      },
+      {
+        "question": "What is “progressive disclosure” in docs?",
+        "answer": "Expose simple paths first (quickstart), then advanced details. Don’t overwhelm new users with edge cases, but make them discoverable."
+      },
+      {
+        "question": "How do you validate that docs are useful?",
+        "answer": "Measure support tickets, search queries, and time-to-first-success. Watch where users drop off. The best docs are discovered via feedback loops, not guesses."
+      },
+      {
+        "question": "How do you document non-obvious business logic?",
+        "answer": "Write down invariants, examples, and edge cases. Link to the decision (ADR) and to tests that encode the behavior. Business logic without docs becomes folklore."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you convince a team to invest in docs?",
+        "answer": "Tie docs to measurable outcomes: fewer interrupts, faster onboarding, fewer incidents, faster PR reviews. Docs are a force multiplier, not “extra work.”"
+      },
+      {
+        "question": "Tell me about a time you improved documentation.",
+        "answer": "Pick a concrete gap (onboarding, runbook, API examples), show how you identified it (tickets/questions), what you wrote, and the impact (reduced time/support)."
+      },
+      {
+        "question": "How do you balance shipping code vs writing docs?",
+        "answer": "Ship small and include docs in the definition of done. If a feature is user-facing, docs are part of the feature. Otherwise you create future work."
+      },
+      {
+        "question": "How do you handle docs review in PRs?",
+        "answer": "Have templates, assign doc owners, and review for accuracy + clarity. Docs review should be as normal as code review, not a last-minute scramble."
+      },
+      {
+        "question": "How do you document decisions in a fast-moving environment?",
+        "answer": "Use lightweight ADRs and keep them short. The value is preserving intent. Even a one-page ADR beats Slack archaeology."
+      },
+      {
+        "question": "How do you handle disagreements about terminology?",
+        "answer": "Create a glossary and pick one canonical term. Inconsistent terms cause real bugs in analytics and operations."
+      },
+      {
+        "question": "How do you onboard a non-engineer (PM/analyst) using docs?",
+        "answer": "Provide a path: overview, key concepts, common workflows, and examples. Avoid internals. Use screenshots/diagrams when it helps."
+      },
+      {
+        "question": "What makes documentation trustworthy?",
+        "answer": "Accuracy, freshness, and clarity about guarantees. Add “last verified” notes for runbooks and keep docs in version control so changes are visible."
+      },
+      {
+        "question": "How do you handle documenting legacy systems?",
+        "answer": "Start with what users need: how to operate safely, known risks, and key invariants. Don’t try to document everything; document the dangerous parts first."
+      },
+      {
+        "question": "How do you reduce “tribal knowledge” on a team?",
+        "answer": "Write down recurring answers, create runbooks, and use PR templates that require docs updates. Make knowledge capture part of the workflow."
+      },
+      {
+        "question": "How do you respond to “docs are always outdated anyway”?",
+        "answer": "That’s a process problem, not an inevitability. Add ownership, reviews, and automation. Outdated docs are worse than no docs; invest to keep them correct."
+      },
+      {
+        "question": "How do you decide what belongs in a runbook?",
+        "answer": "Anything an on-call engineer needs under stress: quick checks, safe mitigations, known failure signatures, and verification steps. Keep it short and command-driven."
+      },
+      {
+        "question": "How do you write docs for global teams?",
+        "answer": "Use simple language, avoid idioms, define acronyms, and prefer examples. Scannable structure helps non-native readers."
+      },
+      {
+        "question": "What’s your approach to documenting ownership?",
+        "answer": "Every critical doc should name an owner/team and an escalation path. Without ownership, docs decay and incidents last longer."
+      },
+      {
+        "question": "How do you handle sensitive info in docs?",
+        "answer": "Don’t paste secrets. Use placeholders, reference secret managers, and document safe handling. Security-by-redaction is still security."
+      },
+      {
+        "question": "How do you teach engineers to write better docs?",
+        "answer": "Provide templates, examples of good docs, and feedback in reviews. Writing is a skill; treat it like testing: coach and standardize."
+      },
+      {
+        "question": "How do you document “known limitations”?",
+        "answer": "Put them near the top, be explicit about impact, and link to planned fixes. Users value honesty more than marketing."
+      },
+      {
+        "question": "How do you keep docs discoverable?",
+        "answer": "Link from the README, add search-friendly titles, maintain an index page, and keep navigation consistent. People can’t use docs they can’t find."
+      },
+      {
+        "question": "Tell me about a time docs prevented an incident.",
+        "answer": "Great examples: a runbook that sped recovery, a migration guide that prevented data loss, or an ADR that stopped a risky “quick fix”."
+      },
+      {
+        "question": "How do you handle documentation for APIs consumed by many teams?",
+        "answer": "Treat docs as a product: clear versions, changelog, examples, and deprecation policy. Breaking changes without docs create outages."
+      },
+      {
+        "question": "Ops & Support: What information is critical in an incident report",
+        "answer": "A good incident report is a timeline + impact + learning document. Include:\n- Summary: what happened, when, and user/customer impact (SLA/metrics)\n- Timeline: detection -> diagnosis -> mitigation -> full resolution\n- Root cause: technical cause + contributing factors (process, tooling, capacity)\n- Detection gaps: why it wasn’t caught earlier; what alerts/signals failed\n- Remediation: immediate fix + long-term corrective actions (owners + priority)\n- Communication: who was notified, status updates, and final follow-up\n- Attachments: logs, dashboards, PRs, runbooks, change tickets"
+      },
+      {
+        "question": "How do you document changes made during emergencies",
+        "answer": "I treat emergency changes as controlled exceptions with strong traceability:\n- What changed (commands/PR/feature flag), where, and who executed it\n- Why it was necessary, risk assessment, and what checks were skipped (if any)\n- Rollback plan and current state (temporary vs permanent)\n- Approvals/communications (incident channel, on-call lead)\n- Follow-up ticket/PR to convert the hotfix into a reviewed, tested change"
+      },
+      {
+        "question": "What is the process you follow to make the patch work permanent later on",
+        "answer": "After stability is restored, I convert the patch into a proper fix:\n1) Capture the hotfix as code/config (PR) and write a clear problem statement\n2) Do root-cause analysis and decide the long-term design\n3) Add tests + monitoring/alerts to prevent regressions\n4) Remove temporary hacks (manual steps, hard-coded values)\n5) Deploy through normal CI/CD with staged rollout and rollback plan\n6) Update runbooks/docs and close follow-up actions from the postmortem"
+      },
+      {
+        "question": "Can you briefly describe your background in research and project management",
+        "answer": "I’ve worked on projects where the work starts with uncertainty: defining the problem, validating assumptions, and aligning stakeholders. Typical activities:\n- Gather requirements via interviews and data analysis\n- Write lightweight briefs (goals, constraints, success metrics)\n- Break work into milestones, manage risks/dependencies, and communicate status\n- Run experiments (prototypes, A/B tests) and synthesize findings into decisions\n- Coordinate execution across engineering, analytics, and business teams"
+      },
+      {
+        "question": "Have you experienced research-driven projects",
+        "answer": "Yes — research-driven projects usually look like: hypothesis -> evidence -> decision -> iterate.\nExamples include interviews to define metric needs, analyzing logs to find bottlenecks, prototyping a data model, then validating with a pilot dashboard.\nKey habits: define success metrics early, document assumptions, keep experiments small, and communicate trade-offs (accuracy vs latency vs cost)."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Write a concise README Quickstart section.",
+        "code": "## Quickstart\n\n```bash\n# install\npip install -r requirements.txt\n\n# run\npython app.py\n```\n\nOpen http://127.0.0.1:5000\n",
+        "lang": "markdown",
+        "explanation": "Include copy/paste commands and the expected result (URL/output)."
+      },
+      {
+        "question": "Write a Python docstring for a function.",
+        "code": "def parse_orders(path: str) -> list[dict]:\n    \"\"\"Parse order records from a CSV file.\n\n    Args:\n        path: Path to the CSV file (UTF-8).\n\n    Returns:\n        A list of order dictionaries with keys: order_id, customer_id, amount.\n\n    Raises:\n        FileNotFoundError: If the file does not exist.\n        ValueError: If required columns are missing.\n    \"\"\"\n    ...",
+        "lang": "python",
+        "explanation": "State purpose, inputs/outputs, and failure modes. Keep it aligned with actual behavior."
+      },
+      {
+        "question": "Create an ADR template.",
+        "code": "# ADR: <Title>\n\n## Status\nProposed | Accepted | Deprecated\n\n## Context\nWhat problem are we solving? What constraints exist?\n\n## Decision\nWhat did we choose and why?\n\n## Alternatives\nWhat else did we consider?\n\n## Consequences\nWhat are the trade-offs and follow-up work?\n",
+        "lang": "markdown",
+        "explanation": "Short and structured. Future readers care most about context and consequences."
+      },
+      {
+        "question": "Write an OpenAPI snippet for a simple GET endpoint.",
+        "code": "paths:\n  /v1/orders/{order_id}:\n    get:\n      summary: Get an order\n      parameters:\n        - in: path\n          name: order_id\n          required: true\n          schema: { type: string }\n      responses:\n        '200':\n          description: Order\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  order_id: { type: string }\n                  amount:   { type: number }\n        '404': { description: Not found }\n",
+        "lang": "yaml",
+        "explanation": "Document parameters, response codes, and schemas. Keep examples nearby."
+      },
+      {
+        "question": "Write a troubleshooting section entry for “service won’t start”.",
+        "code": "### Service won't start\n\n**Symptoms**\n- App exits immediately\n- Port 5000 is already in use\n\n**Checks**\n```bash\n# find process using the port\nnetstat -ano | findstr :5000\n```\n\n**Fix**\n- Stop the conflicting process or change the port\n",
+        "lang": "markdown",
+        "explanation": "Troubleshooting should be symptom-driven and command-driven."
+      },
+      {
+        "question": "Document environment variables in a table.",
+        "code": "| Variable | Default | Description |\n|---|---:|---|\n| `APP_ENV` | `dev` | Environment name (dev/stage/prod). |\n| `PORT` | `5000` | HTTP port to listen on. |\n| `LOG_LEVEL` | `info` | Logging verbosity. |\n",
+        "lang": "markdown",
+        "explanation": "Tables make config scannable. Include defaults and allowed values."
+      },
+      {
+        "question": "Write a short “How to rollback” runbook section.",
+        "code": "## Rollback\n\n1. Identify last known-good version (tag or build).\n2. Deploy that version using the standard pipeline.\n3. Verify health checks and key metrics.\n4. Announce rollback in the incident channel.\n",
+        "lang": "markdown",
+        "explanation": "Rollbacks must be concrete: what command/pipeline, how to verify, and who to notify."
+      },
+      {
+        "question": "Add a changelog entry for a breaking change.",
+        "code": "## [2.0.0] - 2026-05-09\n### Changed\n- **Breaking:** `/v1/orders` now requires `X-Org-Id` header.\n\n### Migration\n- Update clients to send `X-Org-Id` on all requests.\n",
+        "lang": "markdown",
+        "explanation": "Call out impact and migration steps explicitly."
+      },
+      {
+        "question": "Write a minimal module docstring.",
+        "code": "\"\"\"Order ingestion pipeline.\n\nThis module extracts raw order events, validates schema, and loads them into the warehouse staging tables.\n\nKey invariants:\n- Loads are idempotent per (order_id, updated_at).\n\"\"\"\n",
+        "lang": "python",
+        "explanation": "Module docs are great for invariants and high-level intent."
+      },
+      {
+        "question": "Write a short glossary section.",
+        "code": "## Glossary\n\n- **SLO:** Reliability target we aim to meet (e.g., 99.9% uptime).\n- **SLA:** Contractual guarantee to customers; usually stricter requirements.\n- **MTTR:** Mean time to recovery.\n",
+        "lang": "markdown",
+        "explanation": "Define acronyms and domain terms to reduce confusion."
+      },
+      {
+        "question": "Write a “known limitations” section.",
+        "code": "## Known limitations\n\n- Reports are updated hourly; do not expect real-time values.\n- Deletes from the source system appear after the nightly backfill.\n",
+        "lang": "markdown",
+        "explanation": "Limitations set expectations and prevent support churn."
+      },
+      {
+        "question": "Document an endpoint error model example.",
+        "code": "{\n  \"error\": {\n    \"code\": \"invalid_request\",\n    \"message\": \"Missing required field: order_id\",\n    \"request_id\": \"req_123\"\n  }\n}",
+        "lang": "json",
+        "explanation": "Consistent error shape makes clients easier to build and debug."
+      },
+      {
+        "question": "Write a PR documentation checklist snippet.",
+        "code": "- [ ] README updated (if user-facing)\n- [ ] Runbook updated (if operational behavior changed)\n- [ ] ADR added (if architecture changed)\n- [ ] Examples verified\n",
+        "lang": "markdown",
+        "explanation": "Checklists operationalize docs as part of “done”."
+      },
+      {
+        "question": "Write an API usage example.",
+        "code": "```bash\ncurl -sS -H \"Authorization: Bearer $TOKEN\" \\\n  http://localhost:5000/v1/orders/123 | jq\n```\n",
+        "lang": "markdown",
+        "explanation": "Examples should include auth, formatting, and expected output shape."
+      },
+      {
+        "question": "Write a minimal “Architecture overview” paragraph.",
+        "code": "The system ingests events from the source DB, stores raw data in staging, transforms it into modeled tables, and serves metrics via an API and dashboards. The key design goal is idempotent loads and observable freshness.\n",
+        "lang": "markdown",
+        "explanation": "One paragraph should define boundaries and goals, not every component detail."
+      },
+      {
+        "question": "Write a short “How to verify a fix” section.",
+        "code": "## Verify\n\n- Confirm the service is healthy: `/healthz` returns 200\n- Run smoke test: create an order and fetch it\n- Check metrics: error rate returns to baseline\n",
+        "lang": "markdown",
+        "explanation": "Verification steps prevent “fixed” incidents that regress quickly."
+      },
+      {
+        "question": "Create a docs page outline for an API.",
+        "code": "# Orders API\n\n1. Overview\n2. Authentication\n3. Endpoints (reference)\n4. Errors\n5. Rate limits\n6. Examples\n7. Changelog\n",
+        "lang": "markdown",
+        "explanation": "A consistent outline makes large docs navigable."
+      },
+      {
+        "question": "Document a database table schema in prose.",
+        "code": "### fact_orders\n\nGrain: one row per order.\n\nColumns:\n- `order_id` (PK): source order identifier\n- `order_date`: date of the order in UTC\n- `gross_amount`: sum of line items\n",
+        "lang": "markdown",
+        "explanation": "For data docs, always include grain and semantics, not just types."
+      },
+      {
+        "question": "Write a one-paragraph deprecation notice.",
+        "code": "`/v1/legacy-orders` is deprecated and will be removed in v3.0. Use `/v2/orders` instead. The new endpoint supports pagination and consistent error codes.\n",
+        "lang": "markdown",
+        "explanation": "Include replacement and timeline; avoid vague “soon”."
+      },
+      {
+        "question": "Write a minimal contribution guide snippet.",
+        "code": "## Contributing\n\n1. Create a feature branch\n2. Run tests: `pytest`\n3. Open a PR with context and screenshots (if UI)\n\nWe require CI to pass and at least one approval.\n",
+        "lang": "markdown",
+        "explanation": "Set expectations for workflow and quality gates."
+      }
+    ]
+  }
+}

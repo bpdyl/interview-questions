@@ -1,0 +1,573 @@
+{
+  "topic": "Python",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is Python and what makes it popular?",
+        "answer": "Python is a high-level, dynamically-typed, interpreted language created by Guido van Rossum in 1991. Its readable syntax, large standard library, and broad ecosystem (data, web, ML) make it dominant for scripting and prototyping. The trade-off is runtime performance vs. compiled languages."
+      },
+      {
+        "question": "What's the difference between a list and a tuple?",
+        "answer": "Lists are mutable (<code>[1,2,3]</code>) and used for homogeneous, changing collections. Tuples are immutable (<code>(1,2,3)</code>) and typically used for fixed records or as dict keys. Tuples are slightly faster and hashable."
+      },
+      {
+        "question": "Mutable vs immutable types — give examples.",
+        "answer": "Immutable: <code>int, float, str, tuple, frozenset, bytes</code>. Mutable: <code>list, dict, set, bytearray</code>. Reassigning a variable doesn't mutate — it rebinds the name to a new object."
+      },
+      {
+        "question": "Difference between <code>==</code> and <code>is</code>?",
+        "answer": "<code>==</code> compares values (calls <code>__eq__</code>). <code>is</code> compares identity — whether two names point to the same object in memory. Use <code>is None</code>, never <code>== None</code>."
+      },
+      {
+        "question": "What is PEP 8?",
+        "answer": "PEP 8 is the official style guide for Python code: 4-space indentation, <code>snake_case</code> for variables/functions, <code>PascalCase</code> for classes, max ~79 chars per line, two blank lines between top-level definitions. Tools like <code>flake8</code>, <code>black</code>, and <code>ruff</code> enforce it."
+      },
+      {
+        "question": "How does Python manage memory?",
+        "answer": "CPython uses reference counting plus a generational garbage collector for cyclic references. Memory is managed in private heaps; small ints and short strings are cached. <code>sys.getrefcount()</code> can inspect counts."
+      },
+      {
+        "question": "What are *args and **kwargs?",
+        "answer": "<code>*args</code> packs extra positional arguments into a tuple; <code>**kwargs</code> packs keyword arguments into a dict. Useful for passing through arguments or building flexible APIs. The names are convention; <code>*</code>/<code>**</code> are what matter."
+      },
+      {
+        "question": "What is a list comprehension?",
+        "answer": "A concise way to build lists: <code>[x*2 for x in range(5) if x % 2 == 0]</code>. Faster than equivalent <code>for</code>+<code>append</code> loops because the work happens at C level inside the interpreter. Generator versions use <code>()</code> instead of <code>[]</code>."
+      },
+      {
+        "question": "Difference between <code>append()</code> and <code>extend()</code>?",
+        "answer": "<code>append(x)</code> adds <code>x</code> as a single element. <code>extend(iter)</code> iterates and adds each element. <code>[1,2].append([3,4])</code> → <code>[1,2,[3,4]]</code>; <code>extend</code> → <code>[1,2,3,4]</code>."
+      },
+      {
+        "question": "What does <code>range()</code> return?",
+        "answer": "In Python 3, <code>range</code> returns an immutable lazy sequence object — not a list. It computes values on demand, so <code>range(10**9)</code> uses constant memory. Wrap in <code>list()</code> to materialize."
+      },
+      {
+        "question": "What is the difference between <code>None</code>, <code>False</code>, and <code>0</code>?",
+        "answer": "<code>None</code> is the absence of value (its own type, <code>NoneType</code>). <code>False</code> is a boolean. <code>0</code> is an integer. All three are falsy but distinct identities — <code>None == 0</code> is <code>False</code>."
+      },
+      {
+        "question": "What's the difference between <code>print()</code> and <code>return</code>?",
+        "answer": "<code>print</code> writes to stdout — it's a side effect. <code>return</code> sends a value back to the caller. A function with no <code>return</code> implicitly returns <code>None</code>. Beginners often confuse the two when debugging."
+      },
+      {
+        "question": "How do you handle exceptions?",
+        "answer": "Use <code>try / except / else / finally</code>. Catch specific exceptions (<code>except ValueError as e</code>), not bare <code>except:</code>. <code>else</code> runs if no exception; <code>finally</code> always runs. Re-raise with bare <code>raise</code>."
+      },
+      {
+        "question": "What is a dictionary?",
+        "answer": "A hash-table-backed mapping of keys to values: <code>{'a': 1}</code>. Keys must be hashable (immutable). Average O(1) lookup. Insertion order is preserved since 3.7."
+      },
+      {
+        "question": "Difference between a shallow and deep copy?",
+        "answer": "<code>copy.copy(x)</code> copies the outer container; nested mutable objects are shared. <code>copy.deepcopy(x)</code> recursively copies everything. Mutating a nested list in a shallow copy mutates the original."
+      },
+      {
+        "question": "What are f-strings?",
+        "answer": "Formatted string literals (3.6+): <code>f\"x = {x:.2f}\"</code>. They evaluate expressions inline, support format specs, and are faster than <code>%</code> or <code>.format()</code>. Since 3.8 they support <code>{x=}</code> for debug-style output."
+      },
+      {
+        "question": "How do you read a file?",
+        "answer": "Use <code>with open(path, 'r', encoding='utf-8') as f: data = f.read()</code>. The <code>with</code> block handles closing even on errors. For large files, iterate line by line: <code>for line in f:</code>."
+      },
+      {
+        "question": "What's the difference between a module and a package?",
+        "answer": "A module is a single <code>.py</code> file. A package is a directory containing modules and an <code>__init__.py</code> (optional in Python 3 namespace packages). Packages can nest."
+      },
+      {
+        "question": "What does the <code>__name__ == \"__main__\"</code> idiom do?",
+        "answer": "<code>__name__</code> equals <code>\"__main__\"</code> only when the file is run directly, not when imported. It guards code (CLI entry, demos) so importing doesn't trigger side effects."
+      },
+      {
+        "question": "What is <code>pip</code>?",
+        "answer": "Python's package installer that fetches from PyPI. Common: <code>pip install requests</code>, <code>pip install -r requirements.txt</code>, <code>pip freeze</code>. Best practice: install inside a virtual environment (<code>venv</code>, <code>poetry</code>, or <code>uv</code>)."
+      },
+      {
+        "question": "Difference between an integer data type and a list data type",
+        "answer": "<code>int</code> is a single numeric value (immutable). <code>list</code> is an ordered collection (mutable).\nInts are used for scalar math; lists store many values and support indexing/slicing.\nExample: <code>x=5; x+=1</code> rebinds a new int, while <code>lst=[1]; lst.append(2)</code> mutates the same list object."
+      },
+      {
+        "question": "Can functions be passed as arguments in python",
+        "answer": "Yes. Functions are first-class objects, so you can pass them as arguments (callbacks).\nExample: <code>sorted(items, key=len)</code> or <code>def apply(f,x): return f(x)</code>."
+      },
+      {
+        "question": "f = lambda x: x * 2 Can't I write a simple variable assignment statement instead",
+        "answer": "<code>f = lambda x: x * 2</code> assigns a function to <code>f</code> (callable). Equivalent to <code>def f(x): return x*2</code>.\nA simple assignment like <code>f = x*2</code> assigns a value, not a callable, and only works if <code>x</code> is already defined."
+      },
+      {
+        "question": "In which cases would you want lambda functions",
+        "answer": "Use <code>lambda</code> for small one-off functions, usually as arguments: <code>sorted(rows, key=lambda r: r['score'])</code>.\nAvoid complex lambdas; prefer <code>def</code> for readability and debugging."
+      },
+      {
+        "question": "What is the output of the following code, and why",
+        "answer": "Code:\n<code>def add_item(item, lst=[]):\n    lst.append(item)\n    return lst\n\nprint(add_item(1))       # [1]\nprint(add_item(2, []))   # [2]\nprint(add_item(3))       # [1, 3]</code>\n\nWhy: default arguments are evaluated once at function definition time. The default <code>lst</code> is the same list across calls, so <code>add_item(1)</code> mutates it to <code>[1]</code>, and later <code>add_item(3)</code> appends to that same list. Passing <code>[]</code> creates a new list just for that call.\n\nFix: use <code>lst=None</code> and inside <code>lst = [] if lst is None else lst</code>."
+      }
+    ],
+    "average": [
+      {
+        "question": "What are decorators?",
+        "answer": "Functions that wrap other functions to add behavior. <code>@decorator</code> is sugar for <code>fn = decorator(fn)</code>. Common use cases: logging, caching (<code>@functools.lru_cache</code>), timing, auth checks. Use <code>functools.wraps</code> to preserve metadata."
+      },
+      {
+        "question": "Generators vs iterators?",
+        "answer": "An iterator implements <code>__iter__</code> and <code>__next__</code>. A generator is a special iterator built with <code>yield</code> — it pauses and resumes, holding constant memory. Generators are the easiest way to build custom iterators."
+      },
+      {
+        "question": "Explain the GIL.",
+        "answer": "CPython's Global Interpreter Lock allows only one thread to execute Python bytecode at a time, simplifying memory management. CPU-bound code doesn't scale across threads — use <code>multiprocessing</code> or release the GIL via C extensions/<code>numpy</code>. I/O-bound threading still helps. PEP 703 proposes a no-GIL build."
+      },
+      {
+        "question": "What are context managers?",
+        "answer": "Objects implementing <code>__enter__</code> and <code>__exit__</code>, used with <code>with</code>. They ensure setup/teardown — file handles, locks, db transactions. Build them quickly with <code>contextlib.contextmanager</code>."
+      },
+      {
+        "question": "Difference between <code>@classmethod</code>, <code>@staticmethod</code>, and instance methods?",
+        "answer": "Instance methods take <code>self</code>. <code>@classmethod</code> takes <code>cls</code> — useful for alternate constructors (<code>from_csv</code>). <code>@staticmethod</code> takes neither — it's just a function namespaced inside the class."
+      },
+      {
+        "question": "What is duck typing?",
+        "answer": "\"If it walks like a duck...\" — Python checks behavior, not type. A function that calls <code>obj.read()</code> works on any object with a <code>read</code> method. Encourages flexibility; <code>typing.Protocol</code> formalizes it for type checkers."
+      },
+      {
+        "question": "How does <code>functools.lru_cache</code> work?",
+        "answer": "Memoizes a function's results in an LRU dict keyed on arguments. Args must be hashable. <code>maxsize</code> caps entries; <code>maxsize=None</code> caches everything. Inspect with <code>fn.cache_info()</code>; clear with <code>fn.cache_clear()</code>."
+      },
+      {
+        "question": "What is monkey patching?",
+        "answer": "Replacing/modifying classes or functions at runtime — e.g., overriding a library method during tests. Convenient but risky: invisible side effects, version brittleness. <code>unittest.mock.patch</code> scopes it safely."
+      },
+      {
+        "question": "Difference between <code>__str__</code> and <code>__repr__</code>?",
+        "answer": "<code>__str__</code> is for end users (<code>print()</code>, <code>str()</code>). <code>__repr__</code> is for developers — should be unambiguous, ideally evaluable. If only one is defined, define <code>__repr__</code>; <code>__str__</code> falls back to it."
+      },
+      {
+        "question": "What are dataclasses?",
+        "answer": "<code>@dataclass</code> (3.7+) auto-generates <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code> from class annotations. Reduces boilerplate for record-like classes. Options: <code>frozen=True</code>, <code>slots=True</code>, default factories via <code>field(default_factory=list)</code>."
+      },
+      {
+        "question": "How do you measure execution time?",
+        "answer": "<code>time.perf_counter()</code> for wall time, <code>timeit.timeit</code> for micro-benchmarks (runs many iterations). For functions, profile with <code>cProfile</code>; for line-level, <code>line_profiler</code>."
+      },
+      {
+        "question": "What's the walrus operator?",
+        "answer": "<code>:=</code> (3.8+) assigns inside an expression: <code>if (n := len(data)) > 10: ...</code>. Saves redundant computation and tightens loops. Don't overuse — readability first."
+      },
+      {
+        "question": "Explain <code>*</code> and <code>/</code> in function signatures.",
+        "answer": "<code>def f(a, b, /, c, *, d):</code> — params before <code>/</code> are positional-only; after <code>*</code> are keyword-only. Lets you change parameter names without breaking callers and clarifies API intent."
+      },
+      {
+        "question": "How do you make a class iterable?",
+        "answer": "Implement <code>__iter__</code> returning an iterator (often <code>self</code> with <code>__next__</code>, or a generator). Or implement <code>__getitem__</code> with integer indexing — Python falls back to that."
+      },
+      {
+        "question": "What is a metaclass?",
+        "answer": "The class of a class. <code>type</code> is the default metaclass. Metaclasses customize class creation (e.g., auto-registering subclasses, enforcing API). Rarely needed — <code>__init_subclass__</code> covers most cases more cleanly."
+      },
+      {
+        "question": "Synchronous vs asynchronous code?",
+        "answer": "Sync: each call blocks until done. Async: <code>async def</code> coroutines yield control on <code>await</code>, letting an event loop run other work. Best for I/O-bound concurrency (HTTP, DB). Use <code>asyncio</code>, <code>aiohttp</code>, <code>asyncpg</code>."
+      },
+      {
+        "question": "What does <code>itertools</code> provide?",
+        "answer": "Memory-efficient iterators for combinatorics and pipelines: <code>chain</code>, <code>groupby</code>, <code>product</code>, <code>combinations</code>, <code>islice</code>, <code>cycle</code>, <code>tee</code>. Often replaces hand-rolled loops with one expressive line."
+      },
+      {
+        "question": "How do you handle dependencies in a project?",
+        "answer": "Pin them in <code>pyproject.toml</code> or <code>requirements.txt</code>, isolate with <code>venv</code>/<code>uv</code>/<code>poetry</code>. Use lockfiles for reproducibility (<code>uv.lock</code>, <code>poetry.lock</code>). Separate dev and prod dependency groups."
+      },
+      {
+        "question": "Type hints — what and why?",
+        "answer": "<code>def f(x: int) -> str:</code> — annotations checked by <code>mypy</code>/<code>pyright</code>, not at runtime. Improve IDE support, document intent, catch bugs early. Use <code>list[int]</code>, <code>dict[str, Any]</code> in 3.9+."
+      },
+      {
+        "question": "Explain Python's MRO.",
+        "answer": "Method Resolution Order — the linearization Python uses to look up attributes in inheritance chains. CPython uses C3 linearization. Inspect with <code>Cls.__mro__</code> or <code>Cls.mro()</code>. Determines how multiple inheritance resolves."
+      },
+      {
+        "question": "What is a lambda function in Python?",
+        "answer": "An anonymous, single-expression function: <code>f = lambda x: x * 2</code>. Equivalent to <code>def f(x): return x * 2</code>. Useful as a one-off argument to <code>map</code>, <code>filter</code>, <code>sorted(key=...)</code>, or pandas <code>apply</code>. Don't assign lambdas to a name — define a real function instead. Limited to a single expression; no statements."
+      },
+      {
+        "question": "Pass by value vs pass by reference — which does Python use?",
+        "answer": "Neither, exactly. Python uses \"pass by object reference\": the function receives a reference to the same object the caller has. Mutate the object (<code>list.append</code>) and the caller sees it; rebind the name (<code>x = [1,2,3]</code> inside the function) and the caller doesn't. The confusion comes from immutables (ints, strings, tuples) which can't be mutated, so they feel pass-by-value."
+      },
+      {
+        "question": "What are dunder methods? What is <code>__init__</code>?",
+        "answer": "\"Dunder\" = \"double underscore\" — special methods Python calls for built-in operations: <code>__init__</code> (constructor), <code>__str__</code>/<code>__repr__</code> (printing), <code>__len__</code>, <code>__eq__</code>, <code>__add__</code>, <code>__iter__</code>, etc. They let your classes integrate with Python syntax (<code>len(obj)</code>, <code>obj1 + obj2</code>, <code>for x in obj</code>). <code>__init__</code> runs after the instance is created to initialize state — not a true constructor; that's <code>__new__</code>."
+      },
+      {
+        "question": "What's the difference between <code>sort()</code> and <code>sorted()</code>?",
+        "answer": "<code>list.sort()</code> is a method — sorts in-place, returns <code>None</code>, only works on lists. <code>sorted(iterable)</code> is a built-in function — returns a new sorted list, works on any iterable (tuple, set, dict, string, generator). Both accept <code>key=</code> and <code>reverse=</code>. Use <code>sort()</code> when you own the list and want to mutate it (faster, no copy). Use <code>sorted()</code> when you need a new list or are sorting non-list iterables."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "How does CPython's reference counting interact with the cyclic GC?",
+        "answer": "Refcount frees objects immediately when count hits zero — fast and deterministic. But cycles (A→B→A) never reach zero; the generational GC scans tracked containers periodically to break those. Tune via <code>gc.set_threshold</code>; disable for short-lived scripts to avoid pauses."
+      },
+      {
+        "question": "Explain the difference between a coroutine and a generator.",
+        "answer": "Both use suspension, but generators produce values via <code>yield</code> (caller pulls). Coroutines (<code>async def</code>) await on awaitables; the event loop drives them. <code>send()</code> on a generator looks coroutine-like but is a different protocol. Native coroutines have <code>__await__</code>."
+      },
+      {
+        "question": "What's <code>__slots__</code> and when would you use it?",
+        "answer": "<code>__slots__ = ('x', 'y')</code> replaces a class's <code>__dict__</code> with a fixed descriptor layout. Saves memory for millions of small instances and prevents accidental attribute creation. Trade-off: no dynamic attrs, complicates multiple inheritance."
+      },
+      {
+        "question": "Describe the descriptor protocol.",
+        "answer": "Objects defining <code>__get__</code>/<code>__set__</code>/<code>__delete__</code> control attribute access on owning classes. <code>property</code>, <code>classmethod</code>, <code>staticmethod</code> are descriptors. Data descriptors (with <code>__set__</code>) take precedence over instance <code>__dict__</code>; non-data don't."
+      },
+      {
+        "question": "How does <code>asyncio</code>'s event loop schedule tasks?",
+        "answer": "It maintains a queue of ready callbacks and a heap of timed callbacks. <code>await</code> on an awaitable suspends the current task and registers a callback; when the awaitable completes (e.g., socket readable), the loop resumes the task. Tasks are cooperative — never block the loop with sync I/O or CPU work."
+      },
+      {
+        "question": "Threading vs multiprocessing vs asyncio — when?",
+        "answer": "Threading for I/O-bound with libraries that release the GIL, or simple background work. Multiprocessing for CPU-bound (each process has its own GIL). Asyncio for high-concurrency I/O (thousands of sockets). Choose based on bottleneck and library support."
+      },
+      {
+        "question": "How do you profile and optimize Python code?",
+        "answer": "Profile first with <code>cProfile</code>+<code>snakeviz</code> or <code>py-spy</code>. Find hot paths. Optimizations: vectorize with <code>numpy</code>, use built-ins (C), drop attribute lookups in inner loops, replace <code>list</code> with <code>deque</code>/<code>array</code>, JIT with <code>numba</code>, or rewrite in Cython/Rust."
+      },
+      {
+        "question": "Explain weak references.",
+        "answer": "<code>weakref.ref(obj)</code> holds a reference that doesn't increment refcount, so the object can still be collected. Used for caches and observer patterns to avoid keeping objects alive. <code>WeakValueDictionary</code>/<code>WeakKeyDictionary</code> are common."
+      },
+      {
+        "question": "What are abstract base classes?",
+        "answer": "<code>abc.ABC</code> + <code>@abstractmethod</code> declares an interface. Subclasses must implement abstract methods or instantiation fails. Useful for plugin contracts. <code>collections.abc</code> defines standard ABCs (Iterable, Mapping)."
+      },
+      {
+        "question": "How does string interning work?",
+        "answer": "CPython interns short strings and identifiers in a global table so equal strings can share memory and compare by identity. Force interning with <code>sys.intern(s)</code>. Useful for symbol-like keys in tight loops; rarely necessary."
+      },
+      {
+        "question": "Explain the difference between <code>__new__</code> and <code>__init__</code>.",
+        "answer": "<code>__new__(cls, ...)</code> creates and returns the instance (works on the class). <code>__init__(self, ...)</code> initializes it. Override <code>__new__</code> for immutable types (subclass <code>tuple</code>/<code>str</code>) or singletons. Most classes only need <code>__init__</code>."
+      },
+      {
+        "question": "What are <code>__getattr__</code> vs <code>__getattribute__</code>?",
+        "answer": "<code>__getattribute__</code> is called for every attribute access — overriding it is risky and recursive. <code>__getattr__</code> is called only when normal lookup fails — perfect for proxies, lazy attributes, or compatibility shims."
+      },
+      {
+        "question": "Why are tuples faster than lists for fixed data?",
+        "answer": "Tuples are immutable, so the interpreter can store them more compactly, cache small tuples internally, and skip overhead for resizing. Constants compile to literal tuples. Difference is small but real in tight loops."
+      },
+      {
+        "question": "How does <code>logging</code> hierarchy work?",
+        "answer": "Loggers form a tree by name (<code>app.db.pool</code>). A logger inherits handlers and effective level from ancestors unless set. Use <code>logging.getLogger(__name__)</code> per module; configure once at the root in entry points."
+      },
+      {
+        "question": "What's the difference between <code>concurrent.futures</code> Thread/ProcessPoolExecutor?",
+        "answer": "Same API, different workers. ThreadPool shares memory, low overhead, blocked by GIL for CPU work. ProcessPool spawns processes (pickling required for args/results), bypasses GIL, higher overhead. Choose by workload."
+      },
+      {
+        "question": "How do you avoid memory leaks in long-running Python services?",
+        "answer": "Watch for: caches without eviction, growing module-level lists, unclosed handles, listener registrations, and circular references with <code>__del__</code>. Profile with <code>tracemalloc</code> and <code>objgraph</code>. Use <code>weakref</code> in caches."
+      },
+      {
+        "question": "What is structural pattern matching?",
+        "answer": "<code>match</code>/<code>case</code> (3.10+) destructures values: <code>case Point(x=0, y=y):</code>. Patterns include literals, captures, classes, sequences, mappings, OR (<code>|</code>), guards. Replaces brittle <code>isinstance</code> chains for ASTs/messages."
+      },
+      {
+        "question": "Explain context variables.",
+        "answer": "<code>contextvars.ContextVar</code> is a thread- and async-safe alternative to thread-locals. Each <code>asyncio</code> task gets its own context, so request IDs/auth survive task switches without leaking across tasks. Replaces threading.local for async code."
+      },
+      {
+        "question": "How does <code>importlib</code> let you customize imports?",
+        "answer": "It exposes the import machinery: finders, loaders, the meta path. You can install custom finders to load modules from a database, encrypted file, or remote URL. <code>importlib.reload</code> reloads modules, with caveats (existing instances keep old class)."
+      },
+      {
+        "question": "What is the buffer protocol?",
+        "answer": "A C-level interface (<code>memoryview</code>, <code>bytes</code>, <code>numpy</code>) that lets objects share underlying memory without copying. Critical for high-performance numeric and binary I/O. <code>memoryview(bytearray(b'abc'))[1:]</code> slices in O(1)."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "Why did you pick Python for your last project?",
+        "answer": "Frame around fit: ecosystem (libraries available), team familiarity, time-to-prototype vs runtime constraints. Acknowledge trade-offs (perf, packaging) and how you mitigated them. Avoid 'because it's easy.'"
+      },
+      {
+        "question": "How do you stay current with the Python ecosystem?",
+        "answer": "Mention concrete sources: PEPs, release notes, PyCon talks, newsletters (Python Weekly, TalkPython), maintainers you follow. Show curiosity, not buzzword tracking."
+      },
+      {
+        "question": "Tell me about a bug that was hard to find.",
+        "answer": "Use STAR: situation, task, action, result. Pick something with diagnostic depth — a race condition, encoding bug, GC interaction. Highlight the tools used and the lesson learned."
+      },
+      {
+        "question": "How do you decide between writing your own utility vs using a library?",
+        "answer": "Trade-offs: maintenance cost vs dependency surface, license, maturity, transitive deps, performance, lock-in. Small one-off utility → write. Anything security-sensitive (crypto, parsing) → use a vetted library."
+      },
+      {
+        "question": "How do you onboard a junior to a Python codebase?",
+        "answer": "Walk them through entry points, give a small bug to fix end-to-end, pair on a code review, point to docs and conventions. Encourage reading test cases first."
+      },
+      {
+        "question": "How do you balance type hints vs flexibility?",
+        "answer": "Public APIs and library code: thoroughly typed. Quick scripts: skip. Use <code>Protocol</code>/<code>Any</code> at boundaries with dynamic data. Treat <code>mypy</code> errors as you'd treat compiler warnings — not gospel, but signal."
+      },
+      {
+        "question": "Describe a refactor you led.",
+        "answer": "Show the why (perf, bugs, growth), the plan (incremental, behind feature flags, test coverage), and the result (metrics). Mention pushback handled."
+      },
+      {
+        "question": "How do you write Python code that's friendly to non-Python teammates (e.g., analysts)?",
+        "answer": "Pick clear names, document I/O contracts, provide notebook entry points, avoid heavy abstractions for ad-hoc work, and surface results in formats analysts already use (CSV, parquet, dataframes)."
+      },
+      {
+        "question": "What's your approach to testing?",
+        "answer": "Unit tests for logic, integration tests for boundaries, end-to-end sparingly. <code>pytest</code> + fixtures + parametrize. Focus on behavior, not implementation. Track coverage but don't worship it; prioritize critical paths."
+      },
+      {
+        "question": "How do you handle disagreement on coding style?",
+        "answer": "Defer to tooling — <code>black</code>/<code>ruff</code>/<code>isort</code> remove most arguments. For real design disagreements, use ADRs or design docs to capture context, decide as a team, and revisit."
+      },
+      {
+        "question": "Tell me about a time you said no to a feature request.",
+        "answer": "Pick something where you protected scope, perf, or maintainability. Show how you proposed alternatives or staged the work. Decisions framed around outcomes, not opinion."
+      },
+      {
+        "question": "How do you debug production issues you can't reproduce locally?",
+        "answer": "Logs first (with correlation IDs), then metrics, then traces. Reproduce in staging with prod-shape data. Use <code>py-spy</code>/<code>strace</code>/<code>perf</code> for live processes if safe. Always file a follow-up to make the bug reproducible."
+      },
+      {
+        "question": "Have you contributed to open source?",
+        "answer": "Even small PRs count: doc fixes, type stubs, repro cases. Talk about what you learned about reviewers' standards, CI, and project culture. If not — say so honestly and what you'd contribute to next."
+      },
+      {
+        "question": "How do you decide between sync and async in a service?",
+        "answer": "Async pays off when concurrency is high and work is I/O-bound. For low-traffic services or CPU work, sync is simpler and easier to debug. Mixing both is a maintenance trap — pick one per process."
+      },
+      {
+        "question": "What's your relationship with technical debt?",
+        "answer": "Acknowledge it exists, log it explicitly (TODOs with tickets), prioritize debt that blocks features or causes incidents. Pair big rewrites with concrete user-facing wins."
+      },
+      {
+        "question": "How do you mentor someone struggling with Python concepts?",
+        "answer": "Diagnose first — is it syntax, model (mutability/scope), or ecosystem? Use small reproducible examples, the REPL, and live debuggers. Praise progress; don't dump book chapters."
+      },
+      {
+        "question": "What's a Python project you're proud of?",
+        "answer": "Pick something with clear impact. Talk about constraints, design choices, what you'd redo. Avoid CV recital — show ownership."
+      },
+      {
+        "question": "How do you handle code reviews?",
+        "answer": "As author: small PRs, descriptive titles, self-review first. As reviewer: ask questions before prescribing, separate must-fix from suggestion, and approve once correct — don't gatekeep style."
+      },
+      {
+        "question": "Tell me about a time you over-engineered something.",
+        "answer": "Pick something where you added abstractions before they paid off. Show how you noticed, reverted, and learned to start concrete. Self-awareness > perfection."
+      },
+      {
+        "question": "How do you decide when a script becomes a service?",
+        "answer": "When it's run on a schedule, has multiple consumers, needs observability, or its failure modes affect others. Promote with: tests, logging, configuration, and a deployment story."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Reverse a string without using <code>reversed()</code> or slicing tricks.",
+        "code": "def reverse_string(s: str) -> str:\n    chars = list(s)\n    i, j = 0, len(chars) - 1\n    while i < j:\n        chars[i], chars[j] = chars[j], chars[i]\n        i += 1\n        j -= 1\n    return ''.join(chars)\n\nassert reverse_string('hello') == 'olleh'",
+        "lang": "python",
+        "explanation": "Two-pointer in-place swap on a mutable list (strings are immutable). O(n) time, O(n) space for the list. The interview signal here is whether you reach for <code>s[::-1]</code> or actually solve the underlying problem."
+      },
+      {
+        "question": "Detect if a string is a palindrome, ignoring case and non-alphanumeric.",
+        "code": "def is_palindrome(s: str) -> bool:\n    cleaned = [c.lower() for c in s if c.isalnum()]\n    return cleaned == cleaned[::-1]\n\nassert is_palindrome('A man, a plan, a canal: Panama')\nassert not is_palindrome('race a car')",
+        "lang": "python",
+        "explanation": "Filter then compare. <code>cleaned[::-1]</code> reverses cheaply. Two-pointer variant avoids the extra list, important for very long strings — mention both approaches when asked."
+      },
+      {
+        "question": "FizzBuzz from 1 to 100.",
+        "code": "for n in range(1, 101):\n    out = ''\n    if n % 3 == 0: out += 'Fizz'\n    if n % 5 == 0: out += 'Buzz'\n    print(out or n)",
+        "lang": "python",
+        "explanation": "Concatenate so '15' naturally becomes 'FizzBuzz' without nested ifs. <code>print(out or n)</code> uses the falsy empty string to fall back to the number. Trivial but surprisingly common as a screen."
+      },
+      {
+        "question": "Find the most frequent element in a list.",
+        "code": "from collections import Counter\n\ndef most_common(xs):\n    if not xs:\n        return None\n    return Counter(xs).most_common(1)[0][0]\n\nassert most_common([1,2,2,3,2,4]) == 2",
+        "lang": "python",
+        "explanation": "<code>Counter</code> is a dict subclass purpose-built for this. Single pass, O(n). If asked to do it without Counter, use a manual dict with <code>get(k, 0) + 1</code>."
+      },
+      {
+        "question": "Flatten a nested list (arbitrary depth).",
+        "code": "def flatten(xs):\n    out = []\n    for x in xs:\n        if isinstance(x, list):\n            out.extend(flatten(x))\n        else:\n            out.append(x)\n    return out\n\nassert flatten([1, [2, [3, [4]], 5]]) == [1,2,3,4,5]",
+        "lang": "python",
+        "explanation": "Recursion with type check. For very deep lists, switch to iterative with a stack to avoid recursion limits. Alternative: a generator version with <code>yield from</code> is more memory-friendly."
+      },
+      {
+        "question": "Two-sum: indices of two numbers that add to target.",
+        "code": "def two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n\nassert two_sum([2,7,11,15], 9) == [0,1]",
+        "lang": "python",
+        "explanation": "Hash map of value → index. One pass, O(n) time and space. The naive O(n²) double loop is a red flag in any modern interview."
+      },
+      {
+        "question": "Implement a custom decorator that times a function.",
+        "code": "import time, functools\n\ndef timed(fn):\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        t0 = time.perf_counter()\n        try:\n            return fn(*args, **kwargs)\n        finally:\n            dt = (time.perf_counter() - t0) * 1000\n            print(f'{fn.__name__} took {dt:.2f}ms')\n    return wrapper\n\n@timed\ndef slow():\n    time.sleep(0.1)\n\nslow()",
+        "lang": "python",
+        "explanation": "<code>functools.wraps</code> preserves the original name/docstring. Use <code>perf_counter</code> (monotonic, high-res) over <code>time.time</code>. The <code>finally</code> ensures we report timing even on exception."
+      },
+      {
+        "question": "Group a list of dicts by a key.",
+        "code": "from collections import defaultdict\n\ndata = [\n    {'team': 'A', 'pts': 1}, {'team': 'B', 'pts': 3},\n    {'team': 'A', 'pts': 2}, {'team': 'B', 'pts': 1},\n]\n\ngroups = defaultdict(list)\nfor row in data:\n    groups[row['team']].append(row)\n\ntotals = {t: sum(r['pts'] for r in rows) for t, rows in groups.items()}\nassert totals == {'A': 3, 'B': 4}",
+        "lang": "python",
+        "explanation": "<code>defaultdict(list)</code> avoids the <code>if key not in d</code> dance. For sorted input, <code>itertools.groupby</code> is more memory-efficient but requires pre-sorting."
+      },
+      {
+        "question": "Read a CSV and print rows where column 'amount' > 100.",
+        "code": "import csv\n\nwith open('data.csv', newline='', encoding='utf-8') as f:\n    reader = csv.DictReader(f)\n    for row in reader:\n        if float(row['amount']) > 100:\n            print(row)",
+        "lang": "python",
+        "explanation": "<code>DictReader</code> handles headers. Always specify encoding (Excel CSVs are often <code>cp1252</code>). For real ETL: <code>pandas.read_csv</code> with <code>chunksize</code> for big files."
+      },
+      {
+        "question": "Implement a simple LRU cache without <code>functools.lru_cache</code>.",
+        "code": "from collections import OrderedDict\n\nclass LRU:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = OrderedDict()\n\n    def get(self, key):\n        if key not in self.data:\n            return None\n        self.data.move_to_end(key)\n        return self.data[key]\n\n    def put(self, key, value):\n        if key in self.data:\n            self.data.move_to_end(key)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            self.data.popitem(last=False)",
+        "lang": "python",
+        "explanation": "<code>OrderedDict.move_to_end</code> + <code>popitem(last=False)</code> gives O(1) get/put. Demonstrates knowledge of standard-library data structures and the LRU eviction rule."
+      },
+      {
+        "question": "Merge two sorted lists into one sorted list.",
+        "code": "def merge(a, b):\n    out = []\n    i = j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i]); i += 1\n        else:\n            out.append(b[j]); j += 1\n    out.extend(a[i:])\n    out.extend(b[j:])\n    return out\n\nassert merge([1,3,5], [2,4,6]) == [1,2,3,4,5,6]",
+        "lang": "python",
+        "explanation": "Classic merge step from merge-sort. O(n+m). Mention <code>heapq.merge</code> handles k sorted iterators lazily — better for streams."
+      },
+      {
+        "question": "Count word frequency in a paragraph.",
+        "code": "import re\nfrom collections import Counter\n\ntext = 'The rain in Spain stays mainly in the plain.'\nwords = re.findall(r\"[a-z']+\", text.lower())\nfreq = Counter(words)\nprint(freq.most_common(3))",
+        "lang": "python",
+        "explanation": "Regex tokenization handles punctuation cleanly. <code>Counter.most_common(k)</code> uses a heap internally — O(n log k). For real NLP, switch to <code>spaCy</code> or <code>nltk</code>."
+      },
+      {
+        "question": "Validate balanced brackets in a string.",
+        "code": "def balanced(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for c in s:\n        if c in '([{':\n            stack.append(c)\n        elif c in pairs:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n    return not stack\n\nassert balanced('([]{})')\nassert not balanced('([)]')",
+        "lang": "python",
+        "explanation": "Stack of opening brackets; on a closer, peek must match. Empty stack at the end means balanced. Linear time, constant extra space per nesting level."
+      },
+      {
+        "question": "Read a file lazily without loading it all into memory.",
+        "code": "def each_line(path):\n    with open(path, 'r', encoding='utf-8') as f:\n        for line in f:\n            yield line.rstrip('\\n')\n\nfor line in each_line('huge.log'):\n    if 'ERROR' in line:\n        print(line)",
+        "lang": "python",
+        "explanation": "Generators stream — file iteration is line-buffered. Critical for log scanning or multi-GB files. <code>rstrip('\\n')</code> avoids surprise blank lines downstream."
+      },
+      {
+        "question": "Implement a singleton.",
+        "code": "class Singleton:\n    _instance = None\n\n    def __new__(cls, *args, **kwargs):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n\na, b = Singleton(), Singleton()\nassert a is b",
+        "lang": "python",
+        "explanation": "Override <code>__new__</code>, not <code>__init__</code> (init still runs each call!). In practice, prefer module-level instances — modules are singletons in Python."
+      },
+      {
+        "question": "Chunk a list into N-sized pieces.",
+        "code": "def chunks(xs, n):\n    for i in range(0, len(xs), n):\n        yield xs[i:i+n]\n\nassert list(chunks([1,2,3,4,5], 2)) == [[1,2],[3,4],[5]]",
+        "lang": "python",
+        "explanation": "Generator; constant memory. <code>islice</code>+<code>iter</code> handles iterators (not just lists). Python 3.12+ has <code>itertools.batched</code> built in."
+      },
+      {
+        "question": "Find the second largest element in a list.",
+        "code": "def second_largest(xs):\n    first = second = float('-inf')\n    for x in xs:\n        if x > first:\n            second, first = first, x\n        elif first > x > second:\n            second = x\n    return second if second != float('-inf') else None\n\nassert second_largest([1, 5, 3, 5, 2]) == 3",
+        "lang": "python",
+        "explanation": "Single pass, O(n), no sort. Note edge cases: duplicates of the max, lists shorter than 2. Many candidates use <code>sorted(set(xs))[-2]</code> — works but O(n log n) and silently fails on small inputs."
+      },
+      {
+        "question": "Implement a context manager for a temporary directory.",
+        "code": "import os, shutil, tempfile\nfrom contextlib import contextmanager\n\n@contextmanager\ndef tmpdir():\n    path = tempfile.mkdtemp()\n    try:\n        yield path\n    finally:\n        shutil.rmtree(path, ignore_errors=True)\n\nwith tmpdir() as d:\n    print('Working in', d)",
+        "lang": "python",
+        "explanation": "<code>@contextmanager</code> turns a generator into a context manager. <code>finally</code> ensures cleanup on exception. <code>tempfile.TemporaryDirectory</code> already does this — but rolling it out shows you know the protocol."
+      },
+      {
+        "question": "Deduplicate a list while preserving order.",
+        "code": "def dedupe(xs):\n    seen = set()\n    out = []\n    for x in xs:\n        if x not in seen:\n            seen.add(x)\n            out.append(x)\n    return out\n\nassert dedupe([3,1,3,2,1]) == [3,1,2]",
+        "lang": "python",
+        "explanation": "<code>set</code> is O(1) membership test. Pythonic one-liner: <code>list(dict.fromkeys(xs))</code> — exploits dict ordering. Either is fine; explain why the naive double-loop is O(n²)."
+      },
+      {
+        "question": "Recursive Fibonacci with memoization.",
+        "code": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nassert fib(30) == 832040",
+        "lang": "python",
+        "explanation": "Without memoization, exponential — <code>fib(40)</code> takes seconds. With it, linear. Show you also know the iterative O(n) constant-space version, since interviewers often follow up: \"now without recursion or cache.\""
+      },
+      {
+        "question": "What is the output of this code, and why?<br><code>def add_item(item, lst=[]):<br>&nbsp;&nbsp;&nbsp;&nbsp;lst.append(item)<br>&nbsp;&nbsp;&nbsp;&nbsp;return lst<br>print(add_item(1))<br>print(add_item(2, []))<br>print(add_item(3))</code>",
+        "code": "def add_item(item, lst=[]):\n    lst.append(item)\n    return lst\n\nprint(add_item(1))      # [1]\nprint(add_item(2, []))  # [2]\nprint(add_item(3))      # [1, 3]   <-- the trap\n\n# Fix:\ndef add_item(item, lst=None):\n    if lst is None:\n        lst = []\n    lst.append(item)\n    return lst",
+        "lang": "python",
+        "explanation": "<strong>The mutable-default-argument trap.</strong> Default arguments are evaluated once, at function definition time — not on every call. So <code>lst=[]</code> creates one list shared across all calls that don't override it. The first call mutates that shared list to <code>[1]</code>. The second call passes its own <code>[]</code> so it's isolated. The third call again falls back to the shared list (now <code>[1]</code>) and appends 3, giving <code>[1, 3]</code>. The fix is the <code>None</code> sentinel pattern: defaults to <code>None</code>, then create a fresh list inside if needed."
+      },
+      {
+        "question": "Write Python code that takes a list of integers and returns a new list of only the even numbers.",
+        "code": "# List comprehension (idiomatic)\ndef evens(nums):\n    return [n for n in nums if n % 2 == 0]\n\n# Generator (memory-friendly for big inputs)\ndef evens_lazy(nums):\n    return (n for n in nums if n % 2 == 0)\n\n# Functional with filter + lambda\nevens_fn = lambda nums: list(filter(lambda n: n % 2 == 0, nums))\n\nassert evens([1, 2, 3, 4, 5, 6]) == [2, 4, 6]",
+        "lang": "python",
+        "explanation": "List comprehension is the Pythonic answer — clearer and faster than <code>filter</code>+<code>lambda</code>. Show the comprehension first; if asked for alternatives, mention generators for streaming and <code>filter</code> as the functional version. Edge cases: negative even numbers still pass (<code>-4 % 2 == 0</code>); zero is even."
+      }
+    ],
+    "buggy_examples": [
+      {
+        "question": "<strong>Syntax Error:</strong> Fix the missing colon in function definition",
+        "code": "def greet(name)\n    message = f\"Hello, {name}!\"\n    print(message)\n\ngreet(\"Alice\")",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> Missing colon (<code>:</code>) after function definition.<br><br><strong>Why it fails:</strong> Python requires a colon to mark the start of a code block (function, loop, conditional, etc.).<br><br><strong>Fix:</strong> Add <code>:</code> after <code>def greet(name)</code> → <code>def greet(name):</code>"
+      },
+      {
+        "question": "<strong>Logic Error:</strong> Accumulator not working — sum is wrong",
+        "code": "def sum_numbers(numbers):\n    total = 0\n    for num in numbers\n        total = num\n    return total\n\nresult = sum_numbers([1, 2, 3, 4, 5])\nprint(f\"Sum: {result}\")",
+        "lang": "python",
+        "explanation": "<strong>Problems:</strong><ul><li>Missing colon (<code>:</code>) after the <code>for</code> statement</li><li>Uses <code>=</code> (assignment) instead of <code>+=</code> (addition assignment)</li></ul><strong>Why:</strong> <code>total = num</code> overwrites the value each iteration instead of accumulating.<br><br><strong>Fix:</strong> Add colon and change to <code>total += num</code>"
+      },
+      {
+        "question": "<strong>IndexError:</strong> Accessing list element that doesn't exist",
+        "code": "fruits = [\"apple\", \"banana\", \"cherry\"]\nprint(f\"First: {fruits[0]}\")\nprint(f\"Second: {fruits[1]}\")\nprint(f\"Third: {fruits[2]}\")\nprint(f\"Fourth: {fruits[3]}\")\nprint(f\"Fifth: {fruits[4]}\")",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> List has only 3 elements (indices 0, 1, 2), but trying to access indices 3 and 4.<br><br><strong>Error:</strong> <code>IndexError: list index out of range</code><br><br><strong>Solutions:</strong><ul><li>Check length: <code>if len(fruits) > 3: print(fruits[3])</code></li><li>Use a loop: <code>for fruit in fruits: print(fruit)</code></li><li>Use enumerate: <code>for i, fruit in enumerate(fruits): print(f\"Item {i}: {fruit}\")</code></li></ul>"
+      },
+      {
+        "question": "<strong>KeyError:</strong> Dictionary key doesn't exist",
+        "code": "person = {\"name\": \"Alice\", \"age\": 30}\nprint(person[\"name\"])\nprint(person[\"age\"])\nprint(person[\"email\"])",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> Accessing dictionary key <code>\"email\"</code> that doesn't exist.<br><br><strong>Error:</strong> <code>KeyError: 'email'</code><br><br><strong>Solutions:</strong><ul><li>Use <code>.get()</code> with default: <code>person.get(\"email\", \"N/A\")</code></li><li>Add the key first: <code>person[\"email\"] = \"alice@example.com\"</code></li><li>Check first: <code>if \"email\" in person: print(person[\"email\"])</code></li></ul>"
+      },
+      {
+        "question": "<strong>TypeError:</strong> Can't concatenate string and integer",
+        "code": "name = \"Alice\"\nage = 30\nprint(\"Name: \" + name + \", Age: \" + age)",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> Trying to concatenate string with integer using <code>+</code> operator.<br><br><strong>Why:</strong> Python can only concatenate strings to strings, not strings to integers.<br><br><strong>Solutions:</strong><ul><li>Convert to string: <code>\"...\" + str(age)</code></li><li>Use f-strings: <code>f\"Name: {name}, Age: {age}\"</code></li><li>Use <code>.format()</code>: <code>\"Name: {}, Age: {}\".format(name, age)</code></li></ul>"
+      },
+      {
+        "question": "<strong>NameError:</strong> Variable used before assignment",
+        "code": "def process():\n    print(x)\n    x = 10\n    return x\n\nprocess()",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> Variable <code>x</code> is used before it's assigned a value.<br><br><strong>Error:</strong> <code>NameError: name 'x' is not defined</code><br><br><strong>Fix:</strong> Assign the variable before using it:<br><code>x = 10</code> (move to top)<br><code>print(x)</code>"
+      },
+      {
+        "question": "<strong>Indentation Error:</strong> Inconsistent indentation in if block",
+        "code": "x = 5\nif x > 3:\n    print(\"x is greater than 3\")\n  print(\"This line has wrong indentation\")",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> Lines inside the <code>if</code> block have different indentation levels (4 spaces vs 2 spaces).<br><br><strong>Python Rule:</strong> All lines in a code block must have the same indentation level.<br><br><strong>Fix:</strong> Use 4 spaces for both lines (or consistently use your chosen indent)"
+      },
+      {
+        "question": "<strong>Off-by-One Error:</strong> Range doesn't include the endpoint",
+        "code": "# Print numbers 1 to 10\nfor i in range(10):\n    print(i)",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> <code>range(10)</code> produces 0-9, not 1-10.<br><br><strong>Output:</strong> 0, 1, 2, 3, 4, 5, 6, 7, 8, 9<br><br><strong>Remember:</strong> <code>range()</code> is <strong>exclusive</strong> of the end value.<br><br><strong>Fix:</strong> Use <code>range(1, 11)</code> to get 1-10"
+      },
+      {
+        "question": "<strong>Mutable Default Argument Trap:</strong> Shared list across function calls",
+        "code": "def add_item(item, lst=[]):\n    lst.append(item)\n    return lst\n\nprint(add_item(1))\nprint(add_item(2, []))\nprint(add_item(3))",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> Default arguments are evaluated <strong>once at function definition</strong>, not each call.<br><br><strong>Result:</strong><ul><li><code>add_item(1)</code> → <code>[1]</code></li><li><code>add_item(2, [])</code> → <code>[2]</code> (new list)</li><li><code>add_item(3)</code> → <code>[1, 3]</code> (shared list!) ← unexpected</li></ul><strong>Fix:</strong> Use <code>None</code> sentinel:<br><code>def add_item(item, lst=None):<br>&nbsp;&nbsp;&nbsp;&nbsp;if lst is None: lst = []</code>"
+      },
+      {
+        "question": "<strong>Late Binding Closure:</strong> Loop variable captured incorrectly",
+        "code": "funcs = []\nfor i in range(3):\n    funcs.append(lambda: print(i))\n\nfuncs[0]()\nfuncs[1]()\nfuncs[2]()",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> Closures capture variables <strong>by reference</strong>, not by value.<br><br><strong>Result:</strong> All lambdas print <code>2</code> (the final value of <code>i</code), not 0, 1, 2.<br><br><strong>Fix:</strong> Capture the current value with a default argument:<br><code>lambda x=i: print(x)</code>"
+      },
+      {
+        "question": "<strong>Shallow Copy Mistake:</strong> Modifying nested list affects original",
+        "code": "import copy\noriginal = [[1, 2], [3, 4]]\nshallow = copy.copy(original)\nshallow[0].append(99)\n\nprint(original)\nprint(shallow)",
+        "lang": "python",
+        "explanation": "<strong>Problem:</strong> Shallow copy copies the outer list but shares references to nested objects.<br><br><strong>Result:</strong> Both print <code>[[1, 2, 99], [3, 4]]</code> — the original was modified!<br><br><strong>Why:</strong> <code>shallow[0]</code> and <code>original[0]</code> point to the same inner list.<br><br><strong>Fix:</strong> Use <code>copy.deepcopy(original)</code> to recursively copy everything"
+      }
+
+  
+    ]
+  }
+}

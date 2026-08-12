@@ -1,0 +1,325 @@
+{
+  "topic": "FastAPI",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is FastAPI and why would you use it?",
+        "answer": "<p><strong>FastAPI</strong> is a modern Python web framework for building APIs on top of <strong>ASGI</strong> (via Starlette) and <strong>Pydantic</strong>.</p><ul><li>Automatic OpenAPI/Swagger docs from type hints</li><li>Built-in request validation + serialization</li><li>Great async support (but sync routes are fine too)</li><li>Dependency injection with <code>Depends</code> for clean composition</li></ul>"
+      },
+      {
+        "question": "FastAPI vs Starlette vs Pydantic — how do they relate?",
+        "answer": "<ul><li><strong>Starlette</strong>: the ASGI toolkit (routing, middleware, responses, websockets).</li><li><strong>Pydantic</strong>: data validation + parsing (request bodies, response models, settings).</li><li><strong>FastAPI</strong>: the glue that uses type hints + Pydantic to generate OpenAPI docs and provide DI patterns on top of Starlette.</li></ul>"
+      },
+      {
+        "question": "How do you create a simple GET endpoint?",
+        "answer": "<p>Define a route function and decorate it:</p><p><code>from fastapi import FastAPI\napp = FastAPI()\n\n@app.get('/health')\ndef health():\n    return {'ok': True}</code></p><p>FastAPI will serialize the dict to JSON.</p>"
+      },
+      {
+        "question": "Path parameters vs query parameters — what’s the difference?",
+        "answer": "<ul><li><strong>Path params</strong> are part of the URL path and usually identify a resource: <code>/users/{user_id}</code>.</li><li><strong>Query params</strong> are optional filters/modifiers: <code>/users?limit=50&amp;active=true</code>.</li></ul><p>In FastAPI, both come from function parameters; path params must appear in the route template.</p>"
+      },
+      {
+        "question": "How do you accept a JSON request body?",
+        "answer": "<p>Use a Pydantic model as a parameter:</p><p><code>from pydantic import BaseModel\n\nclass UserIn(BaseModel):\n    name: str\n    age: int\n\n@app.post('/users')\ndef create_user(user: UserIn):\n    return user</code></p><p>If validation fails, FastAPI returns <code>422</code> with details.</p>"
+      },
+      {
+        "question": "What is <code>response_model</code> and why is it useful?",
+        "answer": "<p><code>response_model</code> tells FastAPI the shape of the response. It:</p><ul><li>Validates and serializes output (prevents leaking extra fields)</li><li>Generates accurate OpenAPI schemas</li><li>Makes contracts clear for clients</li></ul><p>Example: <code>@app.get('/users/{id}', response_model=UserOut)</code>.</p>"
+      },
+      {
+        "question": "How does FastAPI generate Swagger/OpenAPI docs?",
+        "answer": "<p>FastAPI inspects your routes + type hints + Pydantic models and builds an OpenAPI schema automatically.</p><ul><li>Swagger UI: <code>/docs</code></li><li>ReDoc: <code>/redoc</code></li><li>OpenAPI JSON: <code>/openapi.json</code></li></ul>"
+      },
+      {
+        "question": "What role do Python type hints play in FastAPI?",
+        "answer": "<p>Type hints drive:</p><ul><li>Request parsing (query/path/body)</li><li>Validation (via Pydantic)</li><li>Serialization</li><li>OpenAPI schema generation</li></ul><p>They’re not only for IDE/type-checkers — in FastAPI they become runtime API contracts.</p>"
+      },
+      {
+        "question": "What is dependency injection in FastAPI (<code>Depends</code>)?",
+        "answer": "<p><code>Depends</code> lets you declare reusable components for common concerns:</p><ul><li>DB session acquisition/cleanup</li><li>Authentication / current user</li><li>Feature flags / config</li><li>Shared validation (e.g., pagination params)</li></ul><p>It keeps endpoints small and testable.</p>"
+      },
+      {
+        "question": "How do you set status codes and headers?",
+        "answer": "<ul><li>Use decorator args: <code>@app.post(..., status_code=201)</code></li><li>Return Response objects: <code>from fastapi import Response</code></li><li>Or raise <code>HTTPException(status_code=...)</code></li></ul><p>For custom headers you can use <code>Response</code> or return a <code>JSONResponse</code>.</p>"
+      },
+      {
+        "question": "Why do you get HTTP 422 in FastAPI?",
+        "answer": "<p><code>422 Unprocessable Entity</code> means the request was syntactically valid JSON, but it failed validation (missing required fields, wrong types, constraints).</p><p>FastAPI returns a structured error body describing which field failed.</p>"
+      },
+      {
+        "question": "What is middleware in FastAPI?",
+        "answer": "<p>Middleware runs around each request (before and/or after the endpoint), commonly used for:</p><ul><li>CORS</li><li>Authentication</li><li>Request IDs / logging</li><li>Timing metrics</li></ul><p>Under the hood this is Starlette middleware.</p>"
+      },
+      {
+        "question": "How do you organize routes with <code>APIRouter</code>?",
+        "answer": "<p><code>APIRouter</code> groups endpoints by feature and lets you mount them with prefixes and tags.</p><p>Common layout: <code>app/routers/users.py</code>, then <code>app.include_router(users.router, prefix='/users', tags=['users'])</code>.</p>"
+      },
+      {
+        "question": "Sync vs async endpoints — when do you use <code>async def</code>?",
+        "answer": "<ul><li>Use <code>async def</code> when calling async I/O (async DB driver, HTTP client) so the event loop can do other work while waiting.</li><li>Use <code>def</code> for CPU-bound work or sync libraries; FastAPI will run it in a threadpool to avoid blocking the event loop.</li></ul><p>Big rule: don’t call blocking I/O inside <code>async def</code> without offloading it.</p>"
+      },
+      {
+        "question": "What are <code>BackgroundTasks</code> and when are they appropriate?",
+        "answer": "<p><code>BackgroundTasks</code> schedules work after returning the response (same process).</p><ul><li>Good for lightweight tasks (send email, enqueue to queue, audit log)</li><li>Not good for long-running or critical jobs (use Celery/RQ/worker)</li></ul><p>They are not a durable queue.</p>"
+      },
+      {
+        "question": "How do you handle file uploads and form fields?",
+        "answer": "<p>Use <code>UploadFile</code> for streaming uploads and <code>Form</code> for form fields:</p><p><code>from fastapi import UploadFile, File, Form\n\n@app.post('/upload')\ndef upload(file: UploadFile = File(...), note: str = Form(...)):</code></p><p><code>UploadFile</code> avoids loading the whole file into memory.</p>"
+      },
+      {
+        "question": "How do you run a FastAPI app in development?",
+        "answer": "<p>Use Uvicorn:</p><p><code>uvicorn app:app --reload</code></p><ul><li><code>--reload</code> restarts on file changes</li><li>In production, you typically run multiple workers behind a reverse proxy</li></ul>"
+      },
+      {
+        "question": "How do you test FastAPI endpoints?",
+        "answer": "<p>Use <code>fastapi.testclient.TestClient</code> (sync) or <code>httpx.AsyncClient</code> (async).</p><p>Tests usually assert status code + JSON body, and override dependencies to avoid hitting real databases.</p>"
+      },
+      {
+        "question": "How do you manage configuration (settings) in a FastAPI project?",
+        "answer": "<p>Common pattern: use Pydantic settings to parse environment variables.</p><ul><li>Define a <code>Settings</code> model (db URL, secrets, flags)</li><li>Load once at startup and inject via dependency</li><li>Keep secrets out of source control</li></ul>"
+      },
+      {
+        "question": "What is CORS and how do you enable it?",
+        "answer": "<p>CORS controls which browser origins can call your API. Enable via middleware:</p><p><code>from fastapi.middleware.cors import CORSMiddleware\napp.add_middleware(CORSMiddleware, allow_origins=['https://example.com'], allow_methods=['*'], allow_headers=['*'])</code></p>"
+      }
+    ],
+
+    "average": [
+      {
+        "question": "What is a <code>yield</code> dependency and why is it useful?",
+        "answer": "<p>A <code>yield</code> dependency lets you run setup and teardown around a request.</p><ul><li>Setup: create DB session / open connection</li><li><strong>yield</strong>: provide resource to endpoint</li><li>Teardown: close session / release connection</li></ul><p>This is the cleanest way to guarantee cleanup even on errors.</p>"
+      },
+      {
+        "question": "What are lifespan events (startup/shutdown) in FastAPI?",
+        "answer": "<p>Lifespan hooks are used to initialize global resources (DB pool, ML model) and close them on shutdown.</p><p>Prefer <strong>lifespan</strong> over older <code>@app.on_event('startup')</code> patterns for newer apps.</p>"
+      },
+      {
+        "question": "How do you implement JWT auth in FastAPI (high level)?",
+        "answer": "<p>Common approach:</p><ul><li>Client sends <code>Authorization: Bearer &lt;token&gt;</code></li><li>Dependency reads header, validates signature/expiry, loads user</li><li>Endpoint depends on <code>current_user</code></li></ul><p>Use <code>OAuth2PasswordBearer</code> to integrate with OpenAPI docs.</p>"
+      },
+      {
+        "question": "Authentication vs authorization — how do you model them with dependencies?",
+        "answer": "<ul><li><strong>Authn</strong> (who are you?): parse token/session and identify user.</li><li><strong>Authz</strong> (what can you do?): enforce permissions/roles/scopes.</li></ul><p>Implement authn as a dependency returning <code>User</code>, and authz as another dependency (or check) that raises <code>403</code> when not allowed.</p>"
+      },
+      {
+        "question": "How do you create custom exception handlers?",
+        "answer": "<p>Use <code>@app.exception_handler(ExceptionType)</code> to return consistent error shapes (e.g., RFC 7807 style).</p><p>Important: don’t leak internal stack traces; log them server-side and return safe messages to clients.</p>"
+      },
+      {
+        "question": "How do you structure a larger FastAPI project?",
+        "answer": "<p>Typical structure:</p><ul><li><code>app/main.py</code> (FastAPI instance)</li><li><code>app/routers/</code> (feature routers)</li><li><code>app/schemas/</code> (Pydantic models)</li><li><code>app/services/</code> (business logic)</li><li><code>app/db/</code> (session, models, repositories)</li></ul><p>Goal: keep endpoints thin and logic testable.</p>"
+      },
+      {
+        "question": "How do you do pagination in APIs?",
+        "answer": "<p>Common patterns:</p><ul><li><strong>Limit/offset</strong>: simple, but can be slow for deep pages.</li><li><strong>Cursor pagination</strong>: stable and fast (use an encoded cursor like last seen ID/timestamp).</li></ul><p>Expose a clear contract: <code>items</code>, <code>next_cursor</code>, and total count only if necessary.</p>"
+      },
+      {
+        "question": "How do you integrate SQLAlchemy with FastAPI (sync)?",
+        "answer": "<p>Use a dependency that yields a session per request:</p><p><code>def get_db():\n    db = SessionLocal()\n    try: yield db\n    finally: db.close()</code></p><p>Then <code>def endpoint(db=Depends(get_db))</code>.</p>"
+      },
+      {
+        "question": "How do you integrate an async database with FastAPI?",
+        "answer": "<p>Use async drivers (e.g., asyncpg) or SQLAlchemy async engine, and keep the full stack async.</p><ul><li>Use <code>async def</code> endpoints</li><li>Use <code>async with</code> sessions/connections</li><li>Avoid blocking calls inside async routes</li></ul>"
+      },
+      {
+        "question": "When should you use <code>BackgroundTasks</code> vs Celery/RQ?",
+        "answer": "<ul><li><code>BackgroundTasks</code>: in-process, best-effort, short tasks.</li><li>Celery/RQ/worker: durable queue, retries, long-running jobs, separate scaling.</li></ul><p>If the task must run even if the API restarts, don’t use <code>BackgroundTasks</code>.</p>"
+      },
+      {
+        "question": "How do you implement rate limiting (conceptually)?",
+        "answer": "<p>Rate limiting is usually done at the edge (API gateway / reverse proxy) or via middleware using Redis.</p><ul><li>Common algorithms: token bucket, leaky bucket, fixed window</li><li>Decide key: IP, user ID, API key</li></ul><p>In production, prefer gateway limits for reliability.</p>"
+      },
+      {
+        "question": "What is a streaming response and when do you use it?",
+        "answer": "<p>Streaming lets you send data progressively (large files, long computations, CSV exports) without buffering everything in memory.</p><p>Use <code>StreamingResponse</code> with an iterator/generator.</p>"
+      },
+      {
+        "question": "How do you add tags, summaries, and descriptions to improve docs?",
+        "answer": "<p>FastAPI supports OpenAPI metadata on routes and routers:</p><ul><li><code>tags=[...]</code>, <code>summary=...</code>, <code>description=...</code></li><li>Use router-level tags for consistency</li></ul><p>This improves discoverability for API consumers.</p>"
+      },
+      {
+        "question": "How do you control response fields (exclude nulls, hide secrets)?",
+        "answer": "<p>Use <code>response_model</code> and Pydantic config/exclude options.</p><ul><li><code>response_model_exclude_none=True</code></li><li>Separate <code>UserOut</code> from <code>UserIn</code> (never reuse models with secrets)</li></ul>"
+      },
+      {
+        "question": "How do you deploy FastAPI in production?",
+        "answer": "<p>Common setup:</p><ul><li>Run Uvicorn workers (or Gunicorn with Uvicorn workers)</li><li>Put Nginx / ALB / API gateway in front</li><li>Configure timeouts, body size limits, TLS, and health checks</li></ul><p>Scale horizontally; keep the app stateless.</p>"
+      },
+      {
+        "question": "How do you handle request timeouts and long-running requests?",
+        "answer": "<p>API timeouts are usually enforced by gateways/proxies. For long work:</p><ul><li>Move to background job and return a job ID</li><li>Use polling or callbacks/webhooks</li><li>Stream partial results if appropriate</li></ul>"
+      },
+      {
+        "question": "How do dependency overrides help in testing?",
+        "answer": "<p>FastAPI supports <code>app.dependency_overrides</code> so you can replace things like DB sessions or auth checks in tests.</p><p>This lets you test endpoints without real external dependencies.</p>"
+      },
+      {
+        "question": "What’s the right way to return consistent API errors?",
+        "answer": "<p>Define a standard error contract (e.g., <code>{code, message, details, request_id}</code>) and enforce it via:</p><ul><li>Custom exception handlers</li><li>Validation error formatting</li><li>Consistent status codes</li></ul><p>Clients should not have to guess error shapes per endpoint.</p>"
+      },
+      {
+        "question": "What are WebSockets and does FastAPI support them?",
+        "answer": "<p>WebSockets provide full-duplex connections (chat, live updates). FastAPI/Starlette supports WebSocket routes.</p><p>In production you’ll need to consider scaling (sticky sessions or pub/sub fanout) and timeouts.</p>"
+      }
+    ],
+
+    "advanced": [
+      {
+        "question": "What is ASGI and why does it matter for FastAPI?",
+        "answer": "<p><strong>ASGI</strong> is the async server interface for Python web apps (the successor to WSGI).</p><ul><li>Supports async concurrency</li><li>Supports WebSockets and long-lived connections</li><li>Enables high-throughput I/O-bound APIs</li></ul><p>FastAPI is ASGI-first; Uvicorn/Hypercorn serve it.</p>"
+      },
+      {
+        "question": "What happens if you call blocking code inside <code>async def</code> endpoints?",
+        "answer": "<p>You block the event loop, which reduces concurrency and can cause latency spikes/timeouts.</p><ul><li>Blocking I/O in async routes should be moved to async libraries</li><li>Or explicitly offloaded to a threadpool</li></ul><p>Rule: async code must remain non-blocking for the benefits to hold.</p>"
+      },
+      {
+        "question": "How do <code>yield</code> dependencies guarantee cleanup?",
+        "answer": "<p>FastAPI wraps <code>yield</code> dependencies so teardown runs even if:</p><ul><li>Validation fails</li><li>The endpoint raises an exception</li><li>The client disconnects mid-request</li></ul><p>This is crucial for DB sessions and locks.</p>"
+      },
+      {
+        "question": "How do you handle per-request context (request ID, user) across async calls?",
+        "answer": "<p>Options:</p><ul><li>Pass context explicitly through function parameters (most explicit)</li><li>Use <code>request.state</code> for request-scoped values</li><li>Use <code>contextvars</code> for logging correlation in async code</li></ul><p>Avoid globals; they break under concurrency.</p>"
+      },
+      {
+        "question": "What are good patterns for background job reliability?",
+        "answer": "<p>For critical jobs:</p><ul><li>Use a durable queue (Celery/RQ/Cloud Tasks)</li><li>Make jobs idempotent (safe to retry)</li><li>Use explicit retry/backoff policies</li><li>Store job state (pending/running/succeeded/failed)</li></ul><p>In-process background tasks cannot guarantee execution after crashes/restarts.</p>"
+      },
+      {
+        "question": "How do you stream large uploads/downloads safely?",
+        "answer": "<ul><li>Use <code>UploadFile</code> for uploads (spooled file, avoids loading entire body)</li><li>Use <code>StreamingResponse</code> for downloads</li><li>Enforce body size limits at the proxy/gateway</li><li>Validate content type and scan for malware where required</li></ul>"
+      },
+      {
+        "question": "How do you model multi-tenancy in FastAPI?",
+        "answer": "<p>Common multi-tenant strategies:</p><ul><li>Tenant in hostname (<code>tenant.example.com</code>)</li><li>Tenant in path (<code>/t/{tenant_id}/...</code>)</li><li>Tenant in token claims (JWT)</li></ul><p>Implement tenant resolution as a dependency; enforce row-level filters in the data layer.</p>"
+      },
+      {
+        "question": "How do you customize OpenAPI (e.g., add global security, hide endpoints)?",
+        "answer": "<p>You can:</p><ul><li>Set <code>openapi_tags</code> and router tags</li><li>Provide custom <code>app.openapi()</code> to modify the schema</li><li>Mark routes with <code>include_in_schema=False</code></li></ul><p>Useful for internal endpoints or admin routes.</p>"
+      },
+      {
+        "question": "What are common pitfalls when mixing sync and async dependencies?",
+        "answer": "<ul><li>Calling sync DB drivers inside async endpoints blocks the loop</li><li>Creating event loops inside threads is error-prone</li><li>Async sessions must be awaited/closed properly</li></ul><p>Pick an execution model per service (fully sync or fully async) unless you have a strong reason to mix.</p>"
+      },
+      {
+        "question": "How do you avoid leaking secrets in responses/logs?",
+        "answer": "<ul><li>Use separate response models (never return ORM objects directly)</li><li>Mask secrets in logs (tokens, passwords, API keys)</li><li>Disable debug tracebacks in production</li><li>Review OpenAPI examples for accidental secret inclusion</li></ul>"
+      },
+      {
+        "question": "How do you handle cancellation and client disconnects?",
+        "answer": "<p>In async apps, requests can be cancelled if the client disconnects or timeouts occur.</p><ul><li>Keep operations small and awaitable</li><li>Ensure cleanup via <code>yield</code> dependencies</li><li>Use timeouts for downstream calls (DB/HTTP)</li></ul><p>Design endpoints to be safe under partial execution.</p>"
+      },
+      {
+        "question": "What’s a good approach for API versioning?",
+        "answer": "<p>Options:</p><ul><li>Path-based: <code>/v1/...</code>, <code>/v2/...</code> (most common)</li><li>Header-based: <code>Accept: application/vnd...</code></li></ul><p>Keep versions explicit; support deprecation windows and document breaking changes.</p>"
+      },
+      {
+        "question": "How do you add observability (metrics, tracing) to a FastAPI service?",
+        "answer": "<ul><li>Structured logging (JSON), include request ID + user/tenant where safe</li><li>Metrics: Prometheus counters/histograms (latency, status codes)</li><li>Tracing: OpenTelemetry ASGI middleware</li><li>Dashboards + alerts on SLOs (p95 latency, error rate)</li></ul>"
+      },
+      {
+        "question": "How do you tune performance in FastAPI apps?",
+        "answer": "<ul><li>Eliminate blocking I/O in async routes</li><li>Use DB connection pooling correctly</li><li>Avoid unnecessary response model re-validation on very hot paths</li><li>Use caching (ETags, Redis) where appropriate</li><li>Measure with profiling and real traffic patterns</li></ul><p>Most wins come from database/query optimization, not the framework.</p>"
+      },
+      {
+        "question": "What are Server-Sent Events (SSE) and how do they compare to WebSockets?",
+        "answer": "<ul><li><strong>SSE</strong>: server -> client streaming over HTTP (one-way). Great for live feeds.</li><li><strong>WebSockets</strong>: two-way full duplex. Needed for chat/collaboration.</li></ul><p>SSE is simpler to deploy through proxies; WebSockets require more careful scaling.</p>"
+      },
+      {
+        "question": "How do you scale WebSockets horizontally?",
+        "answer": "<ul><li>Use sticky sessions so a client stays on one instance</li><li>Or use a pub/sub layer (Redis, NATS) for fanout</li><li>Keep connection state minimal; store shared state externally</li></ul><p>Also ensure load balancer supports WebSockets and has appropriate idle timeouts.</p>"
+      },
+      {
+        "question": "How do you make API endpoints idempotent?",
+        "answer": "<p>Idempotency means retries don’t create duplicates.</p><ul><li>Use natural unique keys or idempotency keys</li><li>Use upserts/unique constraints in the database</li><li>Ensure background jobs are safe to retry</li></ul><p>This is crucial for payment/order-style APIs and for resilient clients.</p>"
+      },
+      {
+        "question": "How do you test async FastAPI apps at scale?",
+        "answer": "<ul><li>Use <code>httpx.AsyncClient</code> + pytest async support</li><li>Override dependencies for DB/auth</li><li>Spin up ephemeral databases for integration tests</li><li>Run load tests (k6/locust) to validate p95/p99 latency</li></ul>"
+      },
+      {
+        "question": "How do you enforce a consistent error schema across services?",
+        "answer": "<p>Define an error contract (code/message/details/request_id) and enforce it via:</p><ul><li>Custom exception handlers</li><li>Consistent validation error formatting</li><li>Shared library or middleware used across services</li></ul><p>Clients should be able to handle errors uniformly.</p>"
+      },
+      {
+        "question": "What are common security hardening steps for FastAPI services?",
+        "answer": "<ul><li>Strict CORS and allowed origins</li><li>JWT validation (issuer/audience/expiry), rotate keys</li><li>Rate limiting + WAF at the edge</li><li>Input validation (FastAPI helps) + output shaping</li><li>Least-privilege IAM and secret management</li><li>Audit logging for sensitive endpoints</li></ul>"
+      }
+    ],
+
+    "non_technical": [
+      {
+        "question": "When would you choose FastAPI over Flask or Django?",
+        "answer": "<ul><li>Choose <strong>FastAPI</strong> when you need API-first development, strong typing/validation, async support, and great autogenerated docs.</li><li>Choose <strong>Django</strong> when you need a batteries-included monolith (admin, ORM, templates).</li><li>Choose <strong>Flask</strong> when you want minimalism and you control everything via extensions.</li></ul><p>Often: FastAPI for services/microservices, Django for full apps.</p>"
+      },
+      {
+        "question": "How do you design a clean API contract?",
+        "answer": "<ul><li>Model resources and nouns (<code>/users</code>, <code>/orders</code>)</li><li>Use consistent naming, pagination, filtering, and error shapes</li><li>Document status codes and edge cases</li><li>Make it easy to evolve: versioning + deprecation policy</li></ul>"
+      },
+      {
+        "question": "How do you handle breaking changes for API consumers?",
+        "answer": "<ul><li>Prefer additive changes (new fields, new endpoints)</li><li>Version breaking changes (<code>/v2</code>)</li><li>Communicate timelines and provide migration guides</li><li>Measure usage of old endpoints before removal</li></ul>"
+      },
+      {
+        "question": "How do you keep API documentation useful over time?",
+        "answer": "<ul><li>Keep schemas accurate (response models)</li><li>Add examples for common requests/responses</li><li>Document auth, rate limits, error codes</li><li>Treat docs like code: review and update with changes</li></ul>"
+      },
+      {
+        "question": "How do you approach security reviews for APIs?",
+        "answer": "<ul><li>Threat model: authn/authz, data exposure, injection, SSRF</li><li>Review logging for sensitive data leaks</li><li>Enforce least privilege and audit access</li><li>Validate inputs and constrain outputs</li></ul><p>Security is both code and operations (keys, gateways, monitoring).</p>"
+      },
+      {
+        "question": "How do you monitor and debug API performance regressions?",
+        "answer": "<ul><li>Track latency (p50/p95/p99), error rate, throughput</li><li>Use tracing to find slow dependencies (DB, downstream HTTP)</li><li>Compare deploys (before/after) and roll back quickly</li><li>Add load tests for known hot paths</li></ul>"
+      },
+      {
+        "question": "How do you handle incidents for an API service?",
+        "answer": "<ul><li>Stabilize first (scale, disable feature, rollback)</li><li>Communicate impact and status updates</li><li>Do a postmortem: root cause + action items</li><li>Add alerts/runbooks to reduce recurrence</li></ul>"
+      },
+      {
+        "question": "How do you coordinate API changes with frontend/mobile teams?",
+        "answer": "<ul><li>Use an API-first approach: OpenAPI schema as contract</li><li>Use backward-compatible changes and feature flags</li><li>Provide sandbox/staging environments</li><li>Communicate deprecations early</li></ul>"
+      },
+      {
+        "question": "What’s a good rollout strategy for risky API changes?",
+        "answer": "<ul><li>Deploy behind feature flags</li><li>Canary releases (small % traffic)</li><li>Shadow traffic to validate behavior</li><li>Fast rollback plan</li></ul><p>Measure success criteria before full rollout.</p>"
+      },
+      {
+        "question": "How do you keep a FastAPI service maintainable long-term?",
+        "answer": "<ul><li>Thin endpoints, strong service layer</li><li>Dependency injection for shared concerns</li><li>Consistent schemas and error contracts</li><li>CI: tests + linting + type checking</li><li>Observability: logs/metrics/traces</li></ul>"
+      }
+    ],
+
+    "on_the_spot": [
+      {
+        "question": "Build a small FastAPI app with one POST endpoint that validates input and returns a response model.",
+        "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass ItemIn(BaseModel):\n    name: str\n    qty: int\n\nclass ItemOut(BaseModel):\n    name: str\n    qty: int\n    total: int\n\n@app.post('/items', response_model=ItemOut, status_code=201)\ndef create_item(item: ItemIn):\n    return ItemOut(name=item.name, qty=item.qty, total=item.qty)\n",
+        "lang": "python",
+        "explanation": "Use Pydantic models for request/response. <code>response_model</code> shapes output and updates OpenAPI docs automatically."
+      },
+      {
+        "question": "Write a dependency that enforces an <code>X-API-Key</code> header.",
+        "code": "from fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\n\ndef require_api_key(x_api_key: str | None = Header(default=None)):\n    if x_api_key != 'secret':\n        raise HTTPException(status_code=401, detail='invalid api key')\n\n@app.get('/secure', dependencies=[Depends(require_api_key)])\ndef secure():\n    return {'ok': True}\n",
+        "lang": "python",
+        "explanation": "Dependencies are a clean way to implement reusable auth checks. In real apps, pull keys from config/DB and avoid hard-coding secrets."
+      },
+      {
+        "question": "Add middleware that injects a request ID header into every response.",
+        "code": "import uuid\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.middleware('http')\nasync def add_request_id(request: Request, call_next):\n    request_id = request.headers.get('x-request-id') or str(uuid.uuid4())\n    response = await call_next(request)\n    response.headers['x-request-id'] = request_id\n    return response\n",
+        "lang": "python",
+        "explanation": "Middleware runs around the request. A request ID makes logs/traces correlatable across services."
+      },
+      {
+        "question": "Create an upload endpoint that returns the file size in bytes.",
+        "code": "from fastapi import FastAPI, UploadFile, File\n\napp = FastAPI()\n\n@app.post('/upload')\nasync def upload(file: UploadFile = File(...)):\n    data = await file.read()\n    return {'filename': file.filename, 'bytes': len(data)}\n",
+        "lang": "python",
+        "explanation": "This is fine for small files. For large files, stream and avoid reading the entire file into memory."
+      },
+      {
+        "question": "Write a simple pytest test for a FastAPI endpoint using <code>TestClient</code>.",
+        "code": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n@app.get('/health')\ndef health():\n    return {'ok': True}\n\nclient = TestClient(app)\n\ndef test_health():\n    r = client.get('/health')\n    assert r.status_code == 200\n    assert r.json() == {'ok': True}\n",
+        "lang": "python",
+        "explanation": "TestClient runs the app in-process. For async-first stacks, you can also test with <code>httpx.AsyncClient</code>."
+      }
+    ]
+  }
+}

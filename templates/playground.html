@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Playground — Interview Prep{% endblock %}
+
+{% block breadcrumbs %}
+<a class="crumb" href="{{ url_for('index') }}">Topics</a>
+<span class="crumb-sep">/</span>
+<span class="crumb crumb-current">Playground</span>
+{% endblock %}
+
+{% block content %}
+
+<section class="playground">
+  <div class="container playground-container">
+    <div class="playground-editor-area">
+      <div class="playground-panel-head">
+        <span>Code</span>
+        <div class="playground-actions">
+          <button id="runBtn" class="playground-btn playground-btn--run" title="Run (Ctrl+Enter)">Run</button>
+          <button id="clearBtn" class="playground-btn playground-btn--clear" title="Clear output">Clear Output</button>
+          <button id="resetBtn" class="playground-btn playground-btn--reset" title="Reset code">Reset</button>
+        </div>
+      </div>
+      <textarea 
+        id="codeEditor" 
+        class="playground-editor" 
+        placeholder="# Enter Python code here&#10;print('Hello, World!')"
+        spellcheck="false"
+      ></textarea>
+    </div>
+
+    <div class="playground-output-area">
+      <div class="playground-panel-head">
+        <span>Output</span>
+        <span id="statusLabel" class="playground-status"></span>
+      </div>
+      <div id="outputPanel" class="playground-output">
+        <div class="playground-output-empty">Run code to see output here.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/playground.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,547 @@
+{
+  "topic": "ETL & Data Warehousing",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What does ETL stand for?",
+        "answer": "ETL = <strong>Extract</strong> data from sources, <strong>Transform</strong> it into the right shape/quality, and <strong>Load</strong> it into a target system (often a warehouse)."
+      },
+      {
+        "question": "ETL vs ELT — what’s the difference?",
+        "answer": "ETL transforms <em>before</em> loading (often in a processing layer). ELT loads raw into the warehouse/lakehouse and transforms <em>inside</em> it (SQL/dbt). Modern cloud warehouses made ELT common because compute scales on demand."
+      },
+      {
+        "question": "What is a data warehouse?",
+        "answer": "A centralized analytics store optimized for large read-heavy workloads and historical data. Warehouses typically support columnar storage, partitioning/clustering, and workload management for BI and reporting."
+      },
+      {
+        "question": "Data warehouse vs data lake — how do they differ?",
+        "answer": "A <strong>lake</strong> stores raw/semi-structured data cheaply (files/objects) with flexible schema-on-read. A <strong>warehouse</strong> stores curated, modeled data with schema-on-write and strong SQL performance. Many teams use a <strong>lakehouse</strong> approach: files + table format + warehouse-like governance."
+      },
+      {
+        "question": "What is a staging area in ETL?",
+        "answer": "A landing zone (tables/files) where raw extracts are stored before transformation. It helps with reproducibility, reprocessing, and isolating upstream instability from downstream models."
+      },
+      {
+        "question": "What is the difference between batch and streaming pipelines?",
+        "answer": "<strong>Batch</strong> processes data in chunks on a schedule (hourly/daily). <strong>Streaming</strong> processes events continuously (seconds/minutes). Streaming reduces latency but increases operational complexity (ordering, retries, exactly-once semantics)."
+      },
+      {
+        "question": "What is a star schema?",
+        "answer": "A dimensional model with a central <strong>fact</strong> table (metrics) connected to multiple <strong>dimension</strong> tables (descriptive attributes). It’s denormalized on purpose for fast BI queries."
+      },
+      {
+        "question": "Fact table vs dimension table?",
+        "answer": "Facts store measurable events (orders, clicks) at a defined <em>grain</em>. Dimensions store context (customer, product, date). Facts join to dimensions via keys."
+      },
+      {
+        "question": "What is grain (granularity) in a fact table?",
+        "answer": "The level of detail represented by one row (e.g., “one row per order line item”). Grain must be defined explicitly; most modeling errors are grain mismatches."
+      },
+      {
+        "question": "What is a surrogate key and why use it?",
+        "answer": "A warehouse-generated key (often an integer) used instead of a natural/business key. Benefits: stable joins, smaller storage, and supports slowly changing dimensions when business keys can change/reuse."
+      },
+      {
+        "question": "What is a Slowly Changing Dimension (SCD)?",
+        "answer": "A technique to track changes to dimensional attributes over time (e.g., customer address). Common types: <strong>SCD1</strong> overwrite, <strong>SCD2</strong> keep history with effective dates and current flag."
+      },
+      {
+        "question": "What is CDC (Change Data Capture)?",
+        "answer": "Capturing inserts/updates/deletes from a source system (often from database logs) and propagating them downstream. CDC enables incremental loads instead of full reloads."
+      },
+      {
+        "question": "What does “idempotent” mean in ETL jobs?",
+        "answer": "Idempotent means you can safely retry a job and get the same final result as running it once. It’s critical because pipelines fail and orchestrators retry. Design loads as <code>MERGE</code>/<code>UPSERT</code>, partition overwrite, or write-then-swap."
+      },
+      {
+        "question": "What is a data quality check?",
+        "answer": "A test to ensure data meets expectations: row counts, null rates, uniqueness, referential integrity, valid ranges, and freshness. Good checks are tied to business risk, not just “nice to have.”"
+      },
+      {
+        "question": "What is “schema evolution”?",
+        "answer": "When a source schema changes over time (new columns, type changes, renamed fields). Robust pipelines detect, version, and handle changes without silently corrupting downstream models."
+      },
+      {
+        "question": "What is partitioning and why is it used?",
+        "answer": "Partitioning physically groups data by a key (often date) so queries can skip irrelevant partitions (partition pruning). It improves performance and manageability for large tables."
+      },
+      {
+        "question": "What is a watermark in incremental loading?",
+        "answer": "A stored marker (timestamp/sequence) that indicates up to what point data has been processed. Next run fetches only records newer than the watermark. Correct watermarking must handle late-arriving data."
+      },
+      {
+        "question": "What is a backfill?",
+        "answer": "Reprocessing historical data (e.g., after a bug fix, late source delivery, or new logic). Backfills should be planned for in design: re-runnable steps, partition-based recompute, and cost controls."
+      },
+      {
+        "question": "What is a data mart?",
+        "answer": "A subject-area subset of the warehouse designed for a specific team or use case (e.g., finance mart, marketing mart). Marts package curated, business-friendly tables and definitions for consumption."
+      },
+      {
+        "question": "Why do warehouses often denormalize data?",
+        "answer": "Analytics workloads favor fast reads over write-time normalization. Denormalization reduces join complexity for BI tools and improves query performance (at the cost of some redundancy)."
+      },
+      {
+        "question": "If you have to structure a scalable ETL automation framework in Python, what are some of the most necessary components",
+        "answer": "Core building blocks for a scalable Python ETL framework:\n- Connectors: standardized extract/load interfaces (DB, APIs, files)\n- Config + secrets: env-based configs, vault/secret manager integration\n- Orchestration: scheduling, dependencies, backfills (Airflow/Dagster or built-in)\n- Idempotency + checkpointing: watermarks, retries, exactly-once/at-least-once strategy\n- Data quality: validation rules, schema checks, null/uniqueness checks\n- Observability: structured logs, metrics, alerting (SLA misses)\n- Error handling: retry policies, DLQ/quarantine, partial failure strategy\n- Testing + CI/CD: unit tests for transforms, integration tests with sample data"
+      },
+      {
+        "question": "Explain Data Lakehouse concept",
+        "answer": "A data lakehouse combines low-cost storage + open formats of a data lake with reliability/performance features of a warehouse.\n\nKey ideas:\n- Data stored in object storage (S3/ADLS/GCS) in open formats (Parquet)\n- Table formats (Delta Lake / Apache Iceberg / Hudi) add ACID transactions, schema evolution, time travel\n- Multiple compute engines can query the same data (Spark, Trino, warehouses)\n\nGoal: fewer copies of data, better governance, and one place for batch + streaming + BI."
+      },
+      {
+        "question": "You use Redshift right",
+        "answer": "Yes — Amazon Redshift is AWS’s managed MPP (massively parallel processing) columnar data warehouse.\nAt a glance:\n- Designed for analytical (OLAP) workloads over large datasets\n- Uses clusters (leader + compute nodes) and distributes data across slices\n- Performance tuning involves distribution style, sort keys, and workload management (WLM)\n- Common loading: <code>COPY</code> from S3, then transform into analytics models"
+      },
+      {
+        "question": "What kind of warehousing solution is that - Transactional or Analytical",
+        "answer": "Redshift is primarily an analytical (OLAP) warehouse.\n\nQuick contrast:\n- OLTP: many small reads/writes, high concurrency, row-level updates (e.g., Postgres/Aurora)\n- OLAP: fewer but heavy scans/aggregations over lots of rows (e.g., Redshift/Snowflake)\n\nRedshift supports transactions, but frequent single-row updates and OLTP-style concurrency are not its sweet spot."
+      },
+      {
+        "question": "What are distribution and sort keys in Redshift and why are they necessary",
+        "answer": "They control where data lives and how it’s physically ordered, which drives performance in MPP systems.\n\nDistribution (placement across nodes):\n- <code>KEY</code>: distribute by a column to colocate joins\n- <code>ALL</code>: replicate small dimension tables to all nodes\n- <code>EVEN</code>: round-robin; good default when unsure\n\nSort keys (on-disk order):\n- Improves range filters and joins via pruning\n- <code>COMPOUND</code> favors leading columns; <code>INTERLEAVED</code> for multi-column filtering\n\nGood keys reduce network shuffles and scanned blocks."
+      },
+      {
+        "question": "Difference between leader node and compute node in the context of MPP data warehouses like Redshift",
+        "answer": "Leader node: accepts client connections, parses SQL, creates the plan, coordinates execution, merges results.\nCompute nodes: store the distributed data and execute scan/join/aggregate steps in parallel.\n\nPerformance depends on minimizing data movement (good distribution) and reducing scanned data (good sort/pruning)."
+      },
+      {
+        "question": "Can Redshift handle transactional workloads",
+        "answer": "It can run transactions and support inserts/updates/deletes, but it’s not optimized for high-throughput OLTP.\n\nWhy: columnar storage favors batch loads over many tiny updates; locking/maintenance can become painful; latency targets are usually higher than OLTP systems.\n\nBest practice: ingest/merge in batches (staging + <code>MERGE</code>/<code>DELETE+INSERT</code>) and keep OLTP in Aurora/RDS."
+      },
+      {
+        "question": "What grain should an inventory table have",
+        "answer": "The grain is the unique level of detail per row and must match the questions you want to answer. Common choices:\n- Snapshot grain: <code>(date, sku/product, location)</code> for daily on-hand reporting\n- Movement grain: <code>(event_id)</code> or <code>(timestamp, sku, location, transaction_type)</code> for auditability\n\nOften you keep both: a movement ledger (source of truth) and a derived daily snapshot for fast BI."
+      },
+      {
+        "question": "Show him the inventory question to solve",
+        "answer": "Typical exercise: Given inventory movements (receipts/shipments/adjustments) with <code>sku</code>, <code>location</code>, <code>qty_change</code>, <code>event_time</code>, build a daily on-hand snapshot.\n\nHigh-level solution: define grain (date, sku, location), aggregate daily net movement, then compute a running sum over time.\n\nSQL hint: <code>SUM(qty_change) OVER (PARTITION BY sku, location ORDER BY date)</code>."
+      },
+      {
+        "question": "What is normalization and denormalization? What are the benefits for each of them?",
+        "answer": "Normalization reduces redundancy (separate entities into tables; enforce relationships). Pros: integrity, fewer update anomalies (great for OLTP). Cons: many joins.\n\nDenormalization duplicates/pre-joins data for simpler/faster reads. Pros: fewer joins, faster BI queries. Cons: redundancy, heavier ETL, risk of inconsistent definitions.\n\nCommon pattern: normalize in source/raw, denormalize into star schemas/marts for consumption."
+      },
+      {
+        "question": "What is a conformed dimension and a degenerate dimension",
+        "answer": "Conformed dimension: shared dimension used consistently across facts (same keys/definitions), enabling cross-domain analysis.\nDegenerate dimension: a dimension attribute stored in the fact table without a separate dimension table (often an identifier like <code>order_id</code>)."
+      },
+      {
+        "question": "Difference between SCD Type 1 and Type 2",
+        "answer": "SCD strategies:\n- Type 1: overwrite the attribute (no history).\n- Type 2: keep history by inserting a new row version and tracking validity (<code>effective_from</code>, <code>effective_to</code>, <code>is_current</code>).\n\nUse Type 2 when historical reporting must reflect the value at the time (e.g., customer segment at purchase time)."
+      },
+      {
+        "question": "Surrogate keys usage in type 2",
+        "answer": "In SCD Type 2, a surrogate key uniquely identifies each version of a dimension row.\nWhy it matters: facts can join to the correct historical version; natural keys can change; joins are faster with integers.\n\nTypical columns: <code>surrogate_key</code>, <code>natural_key</code>, <code>effective_from</code>, <code>effective_to</code>, <code>is_current</code>."
+      },
+      {
+        "question": "We use Snowflake as our data warehouse",
+        "answer": "Snowflake is a cloud data warehouse with separation of storage and compute.\n- Virtual warehouses = independent compute per workload\n- Automatic micro-partitioning/pruning for performance\n- Features: Time Travel, cloning, secure sharing, semi-structured (<code>VARIANT</code>)\n\nBest practices: separate warehouses by workload, set auto-suspend, monitor credits, and design models for pruning (date filters / clustering when needed)."
+      },
+      {
+        "question": "Can you explain the difference between ETL and ELT",
+        "answer": "ETL: transform before loading into the warehouse (useful when you must cleanse/mask/filter before landing).\nELT: load raw first, then transform inside the warehouse with SQL/dbt (common in cloud warehouses due to elastic compute + centralized governance)."
+      },
+      {
+        "question": "Which one would you prefer, especially in today's infras",
+        "answer": "Usually ELT for analytics in modern cloud stacks (simpler operations; leverages warehouse scalability).\nPrefer ETL when transformations must happen before landing (PII handling), or when heavy non-SQL processing is required."
+      },
+      {
+        "question": "What do you call the approach for data processing where the data is processed as soon it arrives in staging or source",
+        "answer": "Stream processing / real-time (event-driven) processing: events are processed continuously as they arrive instead of waiting for a batch window. Key concerns: ordering, deduplication, late events, and exactly-once vs at-least-once semantics."
+      },
+      {
+        "question": "Batch processing vs stream processing",
+        "answer": "Batch: scheduled chunks; simpler/cheaper; easier backfills; higher latency.\nStream: continuous low-latency; more complex (state, ordering, retries); better for real-time alerts and operational metrics.\nMany systems are hybrid: streaming ingestion + micro-batch transforms + daily reconciliation."
+      },
+      {
+        "question": "Structured data (RDBMS, data warehouse), unstructured (images, video, audio) and semi structured (json, xml, parquet) data examples",
+        "answer": "Structured: fixed schema rows/columns (Postgres tables, warehouse facts/dims).\nSemi-structured: flexible schema (JSON, XML, Parquet/Avro); often stored as JSON/VARIANT then parsed.\nUnstructured: no consistent schema (images, audio, PDFs, free text); needs specialized processing (OCR/NLP)."
+      },
+      {
+        "question": "How do you detect new or changed data",
+        "answer": "Approaches: log-based CDC (WAL/binlog), source change tables/streams, <code>updated_at</code> watermarks, monotonic IDs/file checkpoints, or hash diffing. Always handle late updates via a lookback window + dedup so reruns don’t double-count."
+      },
+      {
+        "question": "What is full load vs delta load",
+        "answer": "Full load: reprocess everything (simple but expensive). Delta/incremental: process only new/changed records (faster but needs correct change detection + idempotent merge logic). Best practice: incremental by default + planned backfills/reconciliation."
+      },
+      {
+        "question": "Difference between staging, intermediate, and marts models",
+        "answer": "Staging: cleaned/typed 1:1 with sources. Intermediate: reusable joins/derived keys/dedup blocks. Marts: business-facing fact/dimension tables used by BI. Separation improves testability, reuse, and stability for dashboards."
+      }
+    ],
+    "average": [
+      {
+        "question": "How do you design a robust incremental load?",
+        "answer": "Use a reliable change signal (CDC log position, monotonically increasing ID, or <code>updated_at</code> with source guarantees). Store a watermark, include a small lookback window, deduplicate by business key + latest timestamp, and write idempotently (merge/overwrite)."
+      },
+      {
+        "question": "How do you handle late-arriving data?",
+        "answer": "Use event-time (not ingest-time) for partitioning logic, add a lookback window (e.g., reprocess last 3 days), and make transformations deterministic so reprocessing converges. Track “lateness” metrics so you can tune the window."
+      },
+      {
+        "question": "How do you deduplicate events in a pipeline?",
+        "answer": "Pick a natural key (<code>event_id</code> or composite), then keep the latest record using a deterministic rule (max ingestion timestamp, max version). In SQL: window <code>ROW_NUMBER()</code> over the key and filter to 1."
+      },
+      {
+        "question": "What’s the difference between conformed and non-conformed dimensions?",
+        "answer": "A <strong>conformed</strong> dimension is shared consistently across facts (same keys/definitions), enabling cross-domain analysis (sales + support). Non-conformed dimensions differ by domain and make cross-fact comparisons misleading."
+      },
+      {
+        "question": "What’s the difference between Kimball and Inmon approaches?",
+        "answer": "Kimball: dimensional modeling (star schemas) per business process, often faster to deliver. Inmon: enterprise data warehouse in 3NF as a central hub, with marts downstream. Many modern stacks are Kimball-ish for consumption with raw/staging upstream."
+      },
+      {
+        "question": "How do you model many-to-many relationships in a star schema?",
+        "answer": "Use a bridge table (factless fact) between the fact and the dimension (e.g., order ↔ promotions). The bridge stores the mapping and sometimes weights (allocation)."
+      },
+      {
+        "question": "What is a factless fact table?",
+        "answer": "A fact table that records events/coverage without numeric measures (e.g., student attendance, product eligibility). It’s used for counting and for modeling many-to-many bridges."
+      },
+      {
+        "question": "How do you choose primary keys in warehouse tables?",
+        "answer": "For dimensions: surrogate key + business key columns. For facts: often a surrogate key plus a natural uniqueness constraint (e.g., <code>order_id</code>+<code>line_number</code>). Always enforce uniqueness for idempotency and auditability."
+      },
+      {
+        "question": "How do you implement SCD Type 2 at a high level?",
+        "answer": "Maintain one row per version with <code>effective_from</code>, <code>effective_to</code>, and <code>is_current</code>. When an attribute changes: expire current row (set <code>effective_to</code>) and insert a new row version with a new surrogate key."
+      },
+      {
+        "question": "What is a slowly changing dimension “type 1” vs “type 2” tradeoff?",
+        "answer": "SCD1 is simpler and cheaper (overwrite) but loses history. SCD2 preserves history and enables “as-of” reporting but increases storage, requires more complex joins, and needs a clear definition of when changes start/stop."
+      },
+      {
+        "question": "How do you monitor ETL pipelines?",
+        "answer": "Monitor <strong>freshness</strong> (last updated), <strong>volume</strong> (row counts), <strong>distribution</strong> (null rates, min/max), <strong>latency</strong> (end-to-end), and <strong>failures</strong>. Alerts should be actionable and aligned with SLAs."
+      },
+      {
+        "question": "What are good SLAs/SLOs for data?",
+        "answer": "Define timeliness (e.g., “orders fact updated within 30 minutes”), completeness (no missing partitions), and correctness (key constraints, known-reconciliation). Make them user-facing: what decisions break if the SLO is missed?"
+      },
+      {
+        "question": "How do you handle schema changes from upstream sources?",
+        "answer": "Detect changes early (contract tests, schema registry), keep raw immutable, version the parsed model, and roll out changes with backward compatibility when possible. Fail loudly on breaking changes rather than silently dropping columns."
+      },
+      {
+        "question": "What are data contracts?",
+        "answer": "Agreements between producers and consumers about schema, semantics, and SLAs (e.g., field meanings, allowed nulls). Contracts reduce surprise breakages and make ownership explicit."
+      },
+      {
+        "question": "How do you handle PII in warehouses?",
+        "answer": "Classify fields, restrict access via RBAC/ABAC, mask/tokenize where possible, encrypt at rest/in transit, and provide aggregated or de-identified views for broad access. Audit access and implement retention policies."
+      },
+      {
+        "question": "What are audit columns and why add them?",
+        "answer": "Typical: <code>created_at</code>, <code>updated_at</code>, <code>ingested_at</code>, <code>source_system</code>, <code>batch_id</code>, <code>row_hash</code>. They enable debugging, replay, lineage, and deduplication."
+      },
+      {
+        "question": "How do you validate aggregates against a source system?",
+        "answer": "Build reconciliation checks: totals per day, counts per status, and key metric sums. Compare to source-of-truth reports. Differences should be explained (filters, timezone, late data) and tracked over time."
+      },
+      {
+        "question": "What is a semantic layer?",
+        "answer": "A curated layer that standardizes metric definitions and dimensions (e.g., “active user”, “net revenue”) so BI tools and analysts reuse consistent logic. It prevents “metric drift” across dashboards."
+      },
+      {
+        "question": "What is orchestration in ETL?",
+        "answer": "Coordinating tasks with dependencies, retries, scheduling, and observability (Airflow, Dagster, Prefect, etc.). Orchestration is about <em>control flow</em>; transformation tools handle <em>data logic</em>."
+      },
+      {
+        "question": "How do you make pipelines retry-safe?",
+        "answer": "Design writes to be idempotent, use transactional loads (stage then swap), avoid non-deterministic transforms, and record run metadata. Retries should not create duplicates or partial states."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "Exactly-once vs at-least-once — why does it matter?",
+        "answer": "At-least-once delivery can duplicate events; exactly-once guarantees no duplicates but is harder/expensive. Most real systems aim for at-least-once + idempotent processing (dedup by key) because it’s simpler and robust."
+      },
+      {
+        "question": "How do lakehouse table formats (Delta/Iceberg/Hudi) help ETL?",
+        "answer": "They add ACID transactions, schema evolution, time travel, and efficient <code>MERGE</code>/<code>UPSERT</code> on top of files in object storage. This reduces “small files” pain and makes pipelines more reliable and auditable."
+      },
+      {
+        "question": "What is a bitemporal model and when is it needed?",
+        "answer": "Bitemporal tracking stores both <strong>valid time</strong> (when the fact is true in the real world) and <strong>system time</strong> (when you learned/recorded it). Needed for compliance, corrections, and accurate “as-of” reporting."
+      },
+      {
+        "question": "How do you implement point-in-time correctness for features/metrics?",
+        "answer": "Ensure every join uses data available <em>as of</em> the prediction/report time. Use effective-dated dimensions, event-time windows, and avoid joining to “latest” tables without time constraints (classic leakage bug)."
+      },
+      {
+        "question": "What is data skew and how does it impact ETL?",
+        "answer": "Skew occurs when a few keys dominate the data (one customer has 80% of events). In distributed processing it causes stragglers and OOMs. Fix with salting, repartitioning by a better key, or splitting heavy keys into a separate path."
+      },
+      {
+        "question": "What is compaction and why do you need it in data lakes?",
+        "answer": "Streaming and incremental writes create many small files that hurt scan performance. Compaction rewrites them into fewer larger files, improving throughput and reducing metadata overhead."
+      },
+      {
+        "question": "How do you handle deletes in CDC pipelines?",
+        "answer": "You must propagate tombstones. Options: soft-delete flag, merge that deletes matching keys, or store change history and materialize current state. The choice affects auditability and downstream expectations."
+      },
+      {
+        "question": "What is a “merge pattern” and why is it common in warehouses?",
+        "answer": "A pattern where you load new/changed rows into a staging table and then <code>MERGE</code> into the target (insert new, update changed). It’s the canonical idempotent incremental load technique."
+      },
+      {
+        "question": "What are the main warehouse performance levers?",
+        "answer": "Partitioning/clustering, pruning-friendly predicates, avoiding data explosion in joins, pre-aggregations/materializations, choosing correct distribution keys (where applicable), and keeping statistics/metadata fresh."
+      },
+      {
+        "question": "When can partitioning hurt performance?",
+        "answer": "Over-partitioning creates too many small partitions, increasing overhead. A bad partition key can prevent pruning (queries scan everything). For high-cardinality keys, clustering/sorting can be better than partitioning."
+      },
+      {
+        "question": "How do you design for cost in cloud warehouses?",
+        "answer": "Separate dev/prod workloads, use incremental models, prune scans with partitioning, cache heavy aggregates, avoid cross joins, and schedule batch transforms off-peak. Track cost per dataset/metric and treat it like an SLO."
+      },
+      {
+        "question": "What is a Data Vault model and why would you use it?",
+        "answer": "Data Vault separates <strong>hubs</strong> (business keys), <strong>links</strong> (relationships), and <strong>satellites</strong> (attributes over time). It’s good for highly changeable enterprise sources and auditability, but dimensional models are usually better for BI consumption."
+      },
+      {
+        "question": "How do you handle “schema drift” in semi-structured data (JSON)?",
+        "answer": "Keep raw immutable, parse into a typed model with explicit casting and defaults, quarantine unknown fields, and version your parsing logic. Add monitoring for new keys and type changes."
+      },
+      {
+        "question": "What is data lineage and why does it matter?",
+        "answer": "Lineage tracks where data came from and how it transformed (source → models → dashboards). It enables impact analysis, debugging, governance, and trustworthy ownership when something breaks."
+      },
+      {
+        "question": "How would you implement SCD2 efficiently at scale?",
+        "answer": "Use hashes to detect changes, process only impacted keys, and write with set-based operations (merge) instead of row-by-row updates. Partition by effective date, and consider a snapshot + incremental delta approach for large dimensions."
+      },
+      {
+        "question": "How do you avoid double-counting when building facts from events?",
+        "answer": "Define the event-to-fact mapping and uniqueness key (e.g., one conversion per order). Use dedup windows, enforce uniqueness constraints, and be explicit about replays and retries."
+      },
+      {
+        "question": "What is a “replay” and how do you support it safely?",
+        "answer": "Replaying means reprocessing historical raw inputs to rebuild derived tables. Support it by retaining raw, making transforms deterministic, versioning code, and using partitioned overwrite or full rebuild in an isolated schema before swapping."
+      },
+      {
+        "question": "What are common failure modes in ETL systems?",
+        "answer": "Silent schema changes, duplicates from retries, late-arriving data, timezone mistakes, partial loads, and brittle assumptions about ordering. The antidote is contracts + idempotency + observability + staged writes."
+      },
+      {
+        "question": "How do you model time in warehouses correctly?",
+        "answer": "Pick a canonical timezone (often UTC), store event timestamps in UTC, and provide converted local-time dimensions when needed. Use a date dimension for business calendars (fiscal weeks, holidays). Be explicit about inclusive/exclusive boundaries."
+      },
+      {
+        "question": "What is “data freshness” and how do you measure it?",
+        "answer": "Freshness is how recently a dataset was updated relative to expectation. Measure as <code>now - max(event_time)</code> or <code>now - max(ingested_at)</code>, depending on the contract. Alert on sustained breaches, not single blips."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you explain ETL concepts to non-technical stakeholders?",
+        "answer": "Use the mental model: <em>collect → clean → organize → report</em>. Emphasize outcomes (trustworthy numbers, faster decisions) and trade-offs (freshness vs cost, flexibility vs governance)."
+      },
+      {
+        "question": "Tell me about a time a data pipeline incident impacted the business.",
+        "answer": "Good answer structure: impact (what broke), detection (how you found it), mitigation (stop-the-bleed), root cause (why it happened), and prevention (tests, alerts, contracts). Emphasize learning and system improvements, not heroics."
+      },
+      {
+        "question": "How do you prioritize what data models to build first?",
+        "answer": "Start from the highest-value decisions and the smallest reliable inputs. Build a “thin slice” end-to-end: one fact table + essential dimensions + one dashboard. Expand coverage after the pipeline is stable and metrics are trusted."
+      },
+      {
+        "question": "How do you handle disagreements about metric definitions?",
+        "answer": "Treat metrics like product APIs: write definitions, examples, and edge cases. Align on one “source of truth” semantic layer. If teams need variants, name them explicitly (e.g., <code>active_user_strict</code> vs <code>active_user_loose</code>)."
+      },
+      {
+        "question": "How do you communicate uncertainty or data limitations?",
+        "answer": "Be explicit: coverage gaps, known delays, sampling bias, backfills in progress. Provide confidence ranges when appropriate. Trust increases when you surface limitations before stakeholders discover them."
+      },
+      {
+        "question": "What does “data ownership” mean in practice?",
+        "answer": "Clear owners for source systems, datasets, and definitions. Owners maintain contracts, respond to incidents, and approve breaking changes. Without ownership, quality problems become everyone’s problem and no one’s responsibility."
+      },
+      {
+        "question": "How do you work with upstream teams to prevent breaking changes?",
+        "answer": "Establish contracts, require change announcements, add automated schema/contract tests in CI, and provide a migration path. The goal is to make the safe path the easy path for producers."
+      },
+      {
+        "question": "Tell me about a time you improved data quality.",
+        "answer": "Strong examples: added uniqueness constraints, fixed dedup logic, introduced freshness/volume monitoring, standardized timezones, or created reconciliation checks that caught revenue mismatch. Quantify impact (fewer incidents, faster decisions)."
+      },
+      {
+        "question": "How do you respond when a stakeholder says “your numbers don’t match mine”?",
+        "answer": "Start by aligning definitions and filters (time window, timezone, exclusions). Then trace lineage from raw → modeled → dashboard. Add a reconciliation query and document the agreed definition so the mismatch doesn’t recur."
+      },
+      {
+        "question": "How do you balance speed vs correctness in data delivery?",
+        "answer": "Ship a minimal, correct slice early, then iterate. If you must ship fast, label it clearly as “beta” and add monitoring. Silent wrong data is worse than delayed data — it drives bad decisions."
+      },
+      {
+        "question": "What’s your approach to documenting pipelines?",
+        "answer": "Document inputs/outputs, freshness expectations, owners, key transformations, and known caveats. Focus on what users need: definitions, join keys, and how to interpret fields. Keep docs close to code (dbt docs, README per dataset)."
+      },
+      {
+        "question": "How do you estimate the effort of a new data integration?",
+        "answer": "Break it into: source access, schema understanding, extraction method (API vs DB), incremental strategy (CDC/watermark), transformation complexity, quality checks, and consumer needs. Hidden work is usually in edge cases and backfills."
+      },
+      {
+        "question": "How do you handle productionizing a one-off analysis?",
+        "answer": "Convert the logic into a repeatable model with version control, tests, and scheduling. Add monitoring and ownership. The key shift is from “works once” to “works forever under change.”"
+      },
+      {
+        "question": "Describe a trade-off between a normalized model and a star schema.",
+        "answer": "Normalized models reduce redundancy and update anomalies, but can be hard for BI tools and can slow queries with many joins. Star schemas duplicate some data but make analytics simpler and faster. In practice: normalize in raw/staging, dimensionalize for consumption."
+      },
+      {
+        "question": "How do you handle sensitive data requests from analysts?",
+        "answer": "Provide the minimum needed: masked views, aggregated tables, or a secure enclave with audit logs. Work with security/compliance to define acceptable access patterns. Don’t “just give access” to unblock someone."
+      },
+      {
+        "question": "Tell me about a time you reduced pipeline cost.",
+        "answer": "Examples: partition pruning, incremental models, removing redundant scans, caching aggregates, or moving heavy joins to precomputed tables. Show you measured before/after and didn’t regress correctness."
+      },
+      {
+        "question": "How do you onboard new team members to a data platform?",
+        "answer": "Provide a “golden path”: how to run locally, where to find docs, how to add a model, and how to deploy safely. Pair on the first change. A good platform makes the right thing easy and the wrong thing hard."
+      },
+      {
+        "question": "How do you handle a request for “real-time dashboards”?",
+        "answer": "Clarify latency needs (seconds vs minutes) and business value. Real-time adds cost and complexity. Often a 5–15 minute micro-batch is enough. If truly real-time, design for event-time, dedup, and clear “data still arriving” UI cues."
+      },
+      {
+        "question": "What questions do you ask before building a new warehouse dataset?",
+        "answer": "Who will use it, for what decisions, what is the metric definition, what is the expected freshness, what are the source-of-truth systems, what are key joins and grain, and what are the known edge cases (refunds, deletions, timezones)?"
+      },
+      {
+        "question": "How do you make data trustworthy over the long term?",
+        "answer": "Treat it like software: version control, tests, CI, observability, contracts, and ownership. Add guardrails (semantic layer, certified datasets). The goal is to reduce “tribal knowledge” and make correctness the default."
+      },
+      {
+        "question": "What are the problems you came across while working on healthcare data and HIPAA and how did you resolve them",
+        "answer": "Common HIPAA/healthcare challenges: protecting PHI and proving auditability.\nMitigations: least-privilege roles, row/column masking, encryption in transit/at rest, access logging/audits, de-identification/tokenization, governed sharing (no uncontrolled extracts), and strict retention/deletion policies.\nProcess-wise: document controls, run security reviews, and ensure PHI never lands in non-compliant environments."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "SQL: Deduplicate to the latest record per business key.",
+        "code": "WITH ranked AS (\n  SELECT\n    *,\n    ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn\n  FROM staging_customers\n)\nSELECT *\nFROM ranked\nWHERE rn = 1;",
+        "lang": "sql",
+        "explanation": "Window + <code>ROW_NUMBER</code> is the standard dedup pattern. Make the ordering deterministic (include a tie-breaker) to avoid flapping results."
+      },
+      {
+        "question": "SQL: Build a date dimension for the next 365 days (Postgres-style).",
+        "code": "SELECT\n  d::date AS date_key,\n  EXTRACT(YEAR FROM d)  AS year,\n  EXTRACT(MONTH FROM d) AS month,\n  EXTRACT(DAY FROM d)   AS day,\n  TO_CHAR(d, 'Dy')      AS dow\nFROM generate_series(CURRENT_DATE, CURRENT_DATE + INTERVAL '364 days', INTERVAL '1 day') AS d;",
+        "lang": "sql",
+        "explanation": "A date dimension encodes business calendars and avoids re-deriving date logic in every query. For other warehouses, use their generator (e.g., <code>SEQUENCE</code>)."
+      },
+      {
+        "question": "SQL: Incremental load using a stored watermark.",
+        "code": "-- watermark_table has one row per dataset\nSELECT *\nFROM source_orders\nWHERE updated_at > (\n  SELECT last_watermark\n  FROM watermark_table\n  WHERE dataset = 'orders'\n);",
+        "lang": "sql",
+        "explanation": "Watermarking is simple, but you usually need a lookback window to handle late updates and clock skew."
+      },
+      {
+        "question": "SQL: Create a lookback window for late-arriving updates (last 2 days).",
+        "code": "SELECT *\nFROM source_orders\nWHERE updated_at >= (\n  SELECT last_watermark - INTERVAL '2 days'\n  FROM watermark_table\n  WHERE dataset = 'orders'\n);",
+        "lang": "sql",
+        "explanation": "Lookback trades cost for correctness. Pair with dedup (latest per key) so reprocessing doesn’t double-count."
+      },
+      {
+        "question": "SQL: Upsert into a warehouse table using MERGE (generic form).",
+        "code": "MERGE INTO dim_customer AS tgt\nUSING staging_customer AS src\n  ON tgt.customer_bk = src.customer_bk\nWHEN MATCHED AND (tgt.name <> src.name OR tgt.email <> src.email) THEN\n  UPDATE SET name = src.name, email = src.email, updated_at = CURRENT_TIMESTAMP\nWHEN NOT MATCHED THEN\n  INSERT (customer_bk, name, email, created_at, updated_at)\n  VALUES (src.customer_bk, src.name, src.email, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);",
+        "lang": "sql",
+        "explanation": "MERGE gives idempotent loads: retries converge. Real syntax differs slightly per engine; the idea is the same."
+      },
+      {
+        "question": "SQL: SCD Type 2 pattern — expire current row and insert new version.",
+        "code": "-- Assume src has latest attributes per business key\n-- 1) expire current\nUPDATE dim_customer d\nSET effective_to = CURRENT_DATE - INTERVAL '1 day',\n    is_current   = FALSE\nFROM staging_customer src\nWHERE d.customer_bk = src.customer_bk\n  AND d.is_current = TRUE\n  AND (d.name <> src.name OR d.email <> src.email);\n\n-- 2) insert new current version\nINSERT INTO dim_customer (customer_sk, customer_bk, name, email, effective_from, effective_to, is_current)\nSELECT\n  nextval('dim_customer_sk_seq'),\n  src.customer_bk, src.name, src.email,\n  CURRENT_DATE, DATE '9999-12-31', TRUE\nFROM staging_customer src\nLEFT JOIN dim_customer d\n  ON d.customer_bk = src.customer_bk AND d.is_current = TRUE\nWHERE d.customer_bk IS NULL\n   OR (d.name <> src.name OR d.email <> src.email);",
+        "lang": "sql",
+        "explanation": "Core SCD2 idea: keep history with effective dates. In practice you’d do this set-based in one transaction and choose a consistent effective-to convention (inclusive vs exclusive)."
+      },
+      {
+        "question": "SQL: Create a fact table at a specific grain (one row per order).",
+        "code": "INSERT INTO fact_orders (order_id, customer_sk, order_date_key, gross_amount)\nSELECT\n  o.order_id,\n  c.customer_sk,\n  o.order_date::date AS order_date_key,\n  SUM(ol.qty * ol.unit_price) AS gross_amount\nFROM orders o\nJOIN order_lines ol ON ol.order_id = o.order_id\nJOIN dim_customer c\n  ON c.customer_bk = o.customer_id AND c.is_current = TRUE\nGROUP BY 1,2,3;",
+        "lang": "sql",
+        "explanation": "Define grain first (“one row per order”). Aggregate line items to that grain. Join to the correct dimension version (current vs as-of) based on reporting needs."
+      },
+      {
+        "question": "SQL: Prevent double counting by enforcing uniqueness in a staging table.",
+        "code": "-- Example: keep only one row per (order_id, line_number)\nWITH ranked AS (\n  SELECT\n    *,\n    ROW_NUMBER() OVER (PARTITION BY order_id, line_number ORDER BY ingested_at DESC) AS rn\n  FROM staging_order_lines\n)\nSELECT *\nFROM ranked\nWHERE rn = 1;",
+        "lang": "sql",
+        "explanation": "If your pipeline can re-ingest the same record, dedup at the natural key before aggregating."
+      },
+      {
+        "question": "SQL: Data quality check — find duplicate business keys.",
+        "code": "SELECT customer_bk, COUNT(*) AS n\nFROM dim_customer\nWHERE is_current = TRUE\nGROUP BY customer_bk\nHAVING COUNT(*) > 1;",
+        "lang": "sql",
+        "explanation": "In an SCD2 dimension, you generally want exactly one <code>is_current</code> row per business key."
+      },
+      {
+        "question": "SQL: Freshness check — dataset is late if max event_time is older than 2 hours.",
+        "code": "SELECT\n  MAX(event_time) AS max_event_time,\n  (CURRENT_TIMESTAMP - MAX(event_time)) AS lag\nFROM fact_events\nHAVING CURRENT_TIMESTAMP - MAX(event_time) > INTERVAL '2 hours';",
+        "lang": "sql",
+        "explanation": "Freshness checks are operational guardrails. Alerting can key off this query returning a row."
+      },
+      {
+        "question": "SQL: Create a bridge table for a many-to-many relationship.",
+        "code": "-- Example: orders can have many promotions; promotions apply to many orders\nCREATE TABLE bridge_order_promo (\n  order_id      BIGINT NOT NULL,\n  promo_code    TEXT   NOT NULL,\n  applied_at    TIMESTAMP NOT NULL,\n  PRIMARY KEY (order_id, promo_code)\n);",
+        "lang": "sql",
+        "explanation": "Bridge tables preserve the relationship without stuffing multi-valued fields into a dimension (anti-pattern)."
+      },
+      {
+        "question": "Python: Compute a stable row hash for change detection.",
+        "code": "import hashlib\n\ndef row_hash(values):\n    joined = '|'.join('' if v is None else str(v) for v in values)\n    return hashlib.sha256(joined.encode('utf-8')).hexdigest()\n\nprint(row_hash([123, 'Alice', 'alice@example.com']))",
+        "lang": "python",
+        "explanation": "Row hashes help detect changes efficiently (SCD2 / merge). Always normalize types and separators to avoid false diffs."
+      },
+      {
+        "question": "Python: Validate required columns exist in a CSV extract.",
+        "code": "import csv\n\nrequired = {'order_id', 'customer_id', 'updated_at'}\n\nwith open('orders.csv', newline='', encoding='utf-8') as f:\n    reader = csv.DictReader(f)\n    missing = required - set(reader.fieldnames or [])\n    if missing:\n        raise ValueError(f'Missing columns: {sorted(missing)}')\n    for row in reader:\n        pass  # process rows",
+        "lang": "python",
+        "explanation": "Fail fast on schema mismatch. Silent missing columns are a common cause of downstream null explosions."
+      },
+      {
+        "question": "Python: Implement a simple watermark store (JSON file).",
+        "code": "import json\nfrom pathlib import Path\n\npath = Path('watermarks.json')\n\ndef get_watermark(dataset, default=None):\n    if not path.exists():\n        return default\n    data = json.loads(path.read_text(encoding='utf-8'))\n    return data.get(dataset, default)\n\ndef set_watermark(dataset, value):\n    data = {}\n    if path.exists():\n        data = json.loads(path.read_text(encoding='utf-8'))\n    data[dataset] = value\n    path.write_text(json.dumps(data, indent=2), encoding='utf-8')\n\nset_watermark('orders', '2026-01-01T00:00:00Z')\nprint(get_watermark('orders'))",
+        "lang": "python",
+        "explanation": "In production you’d store watermarks transactionally in the warehouse or a metadata DB. The important concept: persist state between runs."
+      },
+      {
+        "question": "SQL: Identify late-arriving events (ingested much later than event_time).",
+        "code": "SELECT\n  COUNT(*) AS late_events\nFROM fact_events\nWHERE ingested_at - event_time > INTERVAL '6 hours';",
+        "lang": "sql",
+        "explanation": "This metric helps pick a lookback window size. If late events spike, your watermark logic needs adjustment."
+      },
+      {
+        "question": "SQL: Build an “as-of” join to an effective-dated dimension.",
+        "code": "SELECT\n  f.order_id,\n  d.customer_sk,\n  d.segment\nFROM fact_orders f\nJOIN dim_customer d\n  ON d.customer_bk = f.customer_id\n AND f.order_date BETWEEN d.effective_from AND d.effective_to;",
+        "lang": "sql",
+        "explanation": "This is the core pattern for historical correctness: join facts to the dimension version that was valid at the event date."
+      },
+      {
+        "question": "SQL: Reconciliation — compare warehouse vs source totals by day.",
+        "code": "WITH src AS (\n  SELECT order_date::date AS d, SUM(amount) AS src_total\n  FROM source_orders\n  GROUP BY 1\n), wh AS (\n  SELECT order_date_key AS d, SUM(gross_amount) AS wh_total\n  FROM fact_orders\n  GROUP BY 1\n)\nSELECT\n  COALESCE(src.d, wh.d) AS d,\n  src_total,\n  wh_total,\n  (wh_total - src_total) AS diff\nFROM src\nFULL OUTER JOIN wh USING (d)\nORDER BY d;",
+        "lang": "sql",
+        "explanation": "Reconciliations catch missing partitions, filter mismatches, and time boundary bugs. Track diffs over time, not just once."
+      },
+      {
+        "question": "SQL: Partition-friendly filter (don’t wrap partition column in functions).",
+        "code": "-- Good: filter directly on the partition column\nSELECT *\nFROM fact_events\nWHERE event_date >= DATE '2026-01-01'\n  AND event_date <  DATE '2026-02-01';\n\n-- Risky: functions may disable pruning in some engines\n-- WHERE DATE_TRUNC('month', event_ts) = DATE '2026-01-01'",
+        "lang": "sql",
+        "explanation": "Partition pruning often requires simple predicates on the partition key. Compute derived values in a CTE if needed."
+      },
+      {
+        "question": "Python: Basic data quality checks (null rate + uniqueness).",
+        "code": "import pandas as pd\n\ndf = pd.DataFrame({\n  'order_id': [1,2,2,3],\n  'amount': [10.0, None, 5.0, 7.0]\n})\n\nnull_rate = df['amount'].isna().mean()\ndupes = df['order_id'].duplicated().sum()\n\nprint('null_rate(amount)=', null_rate)\nprint('duplicate order_id rows=', dupes)\n\nif null_rate > 0.01:\n    raise ValueError('Too many null amounts')\nif dupes > 0:\n    raise ValueError('Duplicate order_id detected')",
+        "lang": "python",
+        "explanation": "Keep checks simple and risk-based. Gate critical datasets; for non-critical, log and alert instead of failing hard."
+      },
+      {
+        "question": "SQL: Compute a daily snapshot (SCD-like) of current dimension state.",
+        "code": "INSERT INTO dim_customer_snapshot (snapshot_date, customer_bk, name, email)\nSELECT\n  CURRENT_DATE, customer_bk, name, email\nFROM dim_customer\nWHERE is_current = TRUE;",
+        "lang": "sql",
+        "explanation": "Snapshots are useful when you need a point-in-time view but don’t want full SCD2 complexity everywhere."
+      }
+    ]
+  }
+}

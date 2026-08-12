@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Interview Questions — Topics{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1 class="hero-title">
+      Interview <em>Questions.</em>
+    </h1>
+    <p class="hero-sub">
+      {{ topics|length }} tracks.
+      Click a card to drop into a topic, pick a level, and expand answers as you go.
+    </p>
+  </div>
+</section>
+
+<section class="topics">
+  <div class="container">
+    <div class="section-head">
+      <h2>Tracks</h2>
+      <span class="rule"></span>
+      <p class="section-meta">{{ topics|length }} tracks</p>
+    </div>
+    <div class="topic-grid">
+      {% for t in topics %}
+      {% if t.ready %}
+      <a class="topic-card" href="{{ url_for('topic', slug=t.slug) }}">
+        <div class="topic-card-head">
+          <span class="topic-mark">{{ t.icon }}</span>
+          <span class="topic-arrow" aria-hidden="true">→</span>
+        </div>
+        <h3 class="topic-title">{{ t.title }}</h3>
+        <p class="topic-blurb">{{ t.blurb }}</p>
+      </a>
+      {% else %}
+      <div class="topic-card topic-card--pending" aria-disabled="true">
+        <div class="topic-card-head">
+          <span class="topic-mark">{{ t.icon }}</span>
+          <span class="topic-status">soon</span>
+        </div>
+        <h3 class="topic-title">{{ t.title }}</h3>
+        <p class="topic-blurb">{{ t.blurb }}</p>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

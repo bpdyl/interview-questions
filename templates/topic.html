@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }} — Interview Prep{% endblock %}
+
+{% block breadcrumbs %}
+<a class="crumb" href="{{ url_for('index') }}">Topics</a>
+<span class="crumb-sep">/</span>
+<span class="crumb crumb-current">{{ topic.title }}</span>
+{% endblock %}
+
+{% block content %}
+<section class="topic-hero">
+  <div class="container">
+    <p class="hero-eyebrow">Track</p>
+    <h1 class="topic-hero-title">
+      <span class="topic-hero-mark">{{ topic.icon }}</span>
+      {{ topic.title }}
+    </h1>
+    <p class="hero-sub">{{ topic.blurb }} Choose a depth below.</p>
+  </div>
+</section>
+
+<section class="categories">
+  <div class="container">
+    <div class="section-head">
+      <h2>Depths</h2>
+      <span class="rule"></span>
+      <p class="section-meta">five tiers · expand answers in place</p>
+    </div>
+    <div class="category-grid">
+      {% for c in categories %}
+      <a class="category-card" href="{{ url_for('category', slug=topic.slug, category=c.slug) }}">
+        <div class="category-num">{{ '%02d' % (loop.index) }}</div>
+        <h3 class="category-title">{{ c.title }}</h3>
+        <p class="category-blurb">{{ c.blurb }}</p>
+        <div class="category-foot">
+          <span class="category-count">{{ counts.get(c.slug, 0) }} questions</span>
+          <span class="category-arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

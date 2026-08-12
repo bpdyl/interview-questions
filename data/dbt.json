@@ -1,0 +1,471 @@
+{
+  "topic": "dbt",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is dbt?",
+        "answer": "dbt (data build tool) is a transformation framework that lets you build analytics models using SQL + version control + testing + documentation. It’s commonly used for ELT in warehouses."
+      },
+      {
+        "question": "What problem does dbt solve?",
+        "answer": "It turns ad-hoc SQL into a maintainable software workflow: modular models, dependency graph, tests, docs, and consistent deployments."
+      },
+      {
+        "question": "What is a dbt model?",
+        "answer": "A model is a SQL select statement that dbt materializes as a table/view in the warehouse. Models can reference other models using <code>ref()</code>."
+      },
+      {
+        "question": "What is <code>ref()</code> and why use it?",
+        "answer": "<code>ref('model')</code> declares a dependency and gives the correct relation name per environment/schema. It also builds the DAG and enables selective runs."
+      },
+      {
+        "question": "What is a source in dbt?",
+        "answer": "A source represents raw upstream tables/files managed outside dbt. Defining sources lets you test freshness and document lineage from raw → models."
+      },
+      {
+        "question": "What is a dbt project?",
+        "answer": "A repo containing models, macros, tests, and configuration (<code>dbt_project.yml</code>). It defines where models live, how they materialize, and how to connect to the warehouse."
+      },
+      {
+        "question": "What are materializations (view/table/incremental)?",
+        "answer": "Materializations determine how dbt builds a model: view (computed at query time), table (fully built), incremental (append/merge changes), ephemeral (inlined CTE)."
+      },
+      {
+        "question": "What is an incremental model?",
+        "answer": "A model that processes only new/changed data instead of full rebuild. It’s essential for large datasets, but must be designed to be idempotent and correct with late data."
+      },
+      {
+        "question": "What is a dbt test?",
+        "answer": "A test is a SQL query that returns failing rows. dbt includes generic tests (not_null, unique, relationships) and supports custom SQL tests."
+      },
+      {
+        "question": "What is <code>schema.yml</code> used for?",
+        "answer": "YAML files define model and source metadata: descriptions, columns, tests, and docs. They power docs sites and enforce quality checks."
+      },
+      {
+        "question": "What is <code>dbt run</code> vs <code>dbt test</code>?",
+        "answer": "<code>dbt run</code> builds models. <code>dbt test</code> runs tests. In CI you often run both, sometimes with selectors to limit scope."
+      },
+      {
+        "question": "What is a dbt macro?",
+        "answer": "A macro is a Jinja-templated function that generates SQL. Macros remove repetition, implement cross-database patterns, and centralize logic."
+      },
+      {
+        "question": "What is Jinja in dbt?",
+        "answer": "Jinja is the templating language used in dbt SQL files for control flow, variables, and macro calls. It lets you generate SQL dynamically."
+      },
+      {
+        "question": "What is an ephemeral model?",
+        "answer": "Ephemeral models are not materialized; dbt inlines them as CTEs into downstream queries. Useful for small reusable logic but can make compiled SQL large."
+      },
+      {
+        "question": "What is a dbt seed?",
+        "answer": "A seed is a CSV file loaded into the warehouse by dbt. It’s used for small reference datasets (mappings, static dimensions)."
+      },
+      {
+        "question": "What is a snapshot in dbt?",
+        "answer": "A snapshot tracks slowly changing records over time (SCD2-like). dbt snapshots store historical versions based on a unique key + updated_at or a hash strategy."
+      },
+      {
+        "question": "What is <code>dbt docs</code>?",
+        "answer": "dbt can generate documentation sites from your project metadata: model descriptions, column docs, and lineage graphs."
+      },
+      {
+        "question": "What is the dbt DAG?",
+        "answer": "The directed acyclic graph of dependencies between models/sources. dbt uses it to determine build order and to run subsets of models."
+      },
+      {
+        "question": "What is a selector in dbt?",
+        "answer": "A selector chooses models by tags, paths, parents/children, etc. Example: <code>dbt run -s my_model+</code> runs a model plus downstream dependents."
+      },
+      {
+        "question": "What is the difference between staging, intermediate, and mart models?",
+        "answer": "A common layering pattern: staging = cleaned 1:1 from sources, intermediate = joined/transformed building blocks, marts = business-friendly final models for BI."
+      },
+      {
+        "question": "What is dbt and where does it fit in the ETL pipeline",
+        "answer": "dbt (data build tool) is a transformation tool used in modern ELT. It runs SQL (and Jinja macros) inside the warehouse to turn raw/staged data into clean, modeled tables for analytics.\n\nWhere it fits (typical):\n1) Extract/Load (Fivetran/Airbyte/CDC) -> raw tables\n2) dbt -> staging/intermediate/marts (business-ready models)\n3) BI/ML -> dashboards, metrics, features\n\ndbt adds version-control-friendly modeling, tests, documentation, and lineage; orchestration is usually handled by Airflow/Dagster/dbt Cloud jobs."
+      },
+      {
+        "question": "Can you explain the difference between models, sources, and seeds in dbt",
+        "answer": "In dbt:\n- <code>sources</code>: declarations of existing upstream tables/views (usually raw ingested data). They enable freshness checks, source tests, and references like <code>source('schema','table')</code>.\n- <code>models</code>: your transformation SQL files that dbt materializes as views/tables/incremental models. They represent derived datasets (staging/intermediate/marts).\n- <code>seeds</code>: small CSV files versioned in the repo that dbt loads into the warehouse (mappings, static reference lists).\n\nRule of thumb: sources = external truth, models = derived truth, seeds = tiny reference data you own."
+      },
+      {
+        "question": "What's your strategy for full refresh vs incremental rebuilds",
+        "answer": "I choose based on size, change patterns, and correctness risk.\n\nIncremental (preferred for large facts):\n- Use a stable unique key + merge/delete+insert strategy\n- Store a watermark and include a lookback window for late updates\n- Deduplicate deterministically (latest per key) so reruns converge\n\nFull refresh (safe for small tables / big logic changes):\n- Use when transformations change fundamentally, backfills are needed, or incremental logic is complex\n- Schedule periodic full rebuilds to validate incremental correctness\n\nOperationally: run incremental frequently, and do targeted backfills by partition/date when needed (not always a whole-table rebuild)."
+      },
+      {
+        "question": "Default and custom materialization in dbt",
+        "answer": "Materializations define how a model is built in the warehouse. Common built-ins:\n- <code>view</code>: stored query, lightweight\n- <code>table</code>: persisted table, faster reads\n- <code>incremental</code>: append/merge only new/changed rows\n- <code>ephemeral</code>: not created as a relation; inlined as a CTE\n(plus snapshots for change tracking).\n\nCustom materializations are macros that implement a repeatable build pattern (e.g., create+swap tables, partition overwrite, special merge logic). Use them when you need consistent behavior across many models."
+      }
+    ],
+    "average": [
+      {
+        "question": "How do you structure a dbt project for maintainability?",
+        "answer": "Use a clear folder structure (staging/intermediate/marts), consistent naming, and explicit grain definitions. Document models and add tests at each boundary."
+      },
+      {
+        "question": "How do you design incremental models safely?",
+        "answer": "Choose a reliable incremental key, include a lookback window for late data, deduplicate, and use a merge strategy where possible. Always test full refresh equivalence periodically."
+      },
+      {
+        "question": "What are dbt exposures?",
+        "answer": "Exposures declare downstream dependencies like dashboards or notebooks. They help track what depends on a model and support impact analysis."
+      },
+      {
+        "question": "What are dbt metrics (or semantic models) conceptually?",
+        "answer": "A way to define business metrics centrally (calculation, dimensions, time grains) so tools reuse the same definitions. This prevents “metric drift”."
+      },
+      {
+        "question": "How do you handle environment separation (dev/stage/prod) in dbt?",
+        "answer": "Use profiles/targets and schemas per environment, plus CI that builds in an isolated schema. Promote code through environments via Git branches and deploy jobs."
+      },
+      {
+        "question": "What is the difference between <code>dbt build</code> and <code>dbt run</code>?",
+        "answer": "<code>dbt build</code> runs models + tests + snapshots + seeds as appropriate (a broader command). <code>dbt run</code> only builds models."
+      },
+      {
+        "question": "How do you test relationships in dbt?",
+        "answer": "Use the <code>relationships</code> generic test to ensure foreign keys exist in the referenced model. It’s a key guardrail for warehouse correctness."
+      },
+      {
+        "question": "What are “packages” in dbt?",
+        "answer": "Reusable collections of macros/models you can install (e.g., <code>dbt_utils</code>). Packages standardize patterns but should be version-pinned to avoid breaking changes."
+      },
+      {
+        "question": "How do you document columns effectively?",
+        "answer": "Describe semantics, not just type. Include grain assumptions, allowed nulls, and edge cases. Column docs are most valuable for high-use datasets."
+      },
+      {
+        "question": "What are “tags” used for in dbt?",
+        "answer": "Tags group models for selection and scheduling (e.g., <code>tag:hourly</code>). Tags help orchestrate runs by freshness/cost rather than folder paths."
+      },
+      {
+        "question": "How do you handle slowly changing dimensions in dbt?",
+        "answer": "Use snapshots for SCD2-like tracking, or implement SCD2 logic in models with effective dates. Choose based on whether you need full history and how you query it."
+      },
+      {
+        "question": "What is <code>dbt run --full-refresh</code> used for?",
+        "answer": "It forces incremental models to rebuild from scratch. Useful for backfills, bug fixes, or when incremental state is suspect."
+      },
+      {
+        "question": "What is a “state-based” selection?",
+        "answer": "State compares current code to a previous manifest to run only modified models and their dependents. It speeds CI by limiting work to changed areas."
+      },
+      {
+        "question": "How do you manage “late arriving” data in dbt models?",
+        "answer": "Use event-time partitions, reprocess a lookback window, and deduplicate by business key. Add freshness/volume monitoring so the window can be tuned."
+      },
+      {
+        "question": "How do you keep dbt CI fast?",
+        "answer": "Use selectors (changed models + downstream), limit data via dev sampling, and use ephemeral or small test datasets. Cache deps and avoid full-refresh in every PR."
+      },
+      {
+        "question": "What is <code>on-run-start</code> / <code>on-run-end</code>?",
+        "answer": "Project hooks that run SQL at the start/end of dbt runs (e.g., set session variables, logging). Use sparingly; hidden side effects can surprise."
+      },
+      {
+        "question": "What are common dbt naming conventions?",
+        "answer": "Prefix staging models with <code>stg_</code>, intermediate with <code>int_</code>, marts with <code>dim_</code>/<code>fact_</code>. Consistency improves discoverability."
+      },
+      {
+        "question": "How do you handle “source of truth” logic?",
+        "answer": "Keep raw immutable, do minimal cleaning in staging, and put business logic in marts/semantic definitions. Document decisions with ADRs when definitions matter."
+      },
+      {
+        "question": "How do you debug a failing dbt model?",
+        "answer": "Look at compiled SQL, run the model alone (<code>-s model</code>), inspect upstream row counts, and isolate the failing CTE. Most failures are schema/data assumptions."
+      },
+      {
+        "question": "How do you use dbt docs for governance?",
+        "answer": "Require descriptions for key models, annotate owners, and publish docs. The lineage graph helps impact analysis, and tests provide minimum quality guarantees."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "How do you implement an incremental merge strategy conceptually?",
+        "answer": "Load increment rows into a temp relation, then <code>MERGE</code> into the target based on a unique key. Ensure deterministic “latest row wins” behavior and handle deletes if required."
+      },
+      {
+        "question": "What is “micro-batch” processing and how does it relate to dbt?",
+        "answer": "Micro-batch processes small time windows frequently (e.g., every 5 minutes). In dbt, this often means incremental models partitioned by event_time with small lookback windows and careful cost control."
+      },
+      {
+        "question": "How do you handle deletes from sources in dbt incremental models?",
+        "answer": "Incremental append alone won’t remove rows. You need merge + tombstones, partition overwrite, or a periodic full refresh. Document the delete semantics explicitly."
+      },
+      {
+        "question": "What are the risks of too many ephemeral models?",
+        "answer": "They expand into large compiled SQL, which can exceed warehouse limits, slow compilation, and make query plans complex. Materialize key boundaries when needed."
+      },
+      {
+        "question": "How do you design for “full refresh equivalence”?",
+        "answer": "Your incremental logic should converge to the same result as a full rebuild. Validate by running periodic full refreshes in staging and diffing results."
+      },
+      {
+        "question": "What is “data contract testing” in dbt?",
+        "answer": "Treat sources as contracts: expected columns/types/nullability. Fail fast if the contract breaks. You can enforce via schema tests, source freshness, and custom tests."
+      },
+      {
+        "question": "How do you implement SCD2 with dbt snapshots (strategy differences)?",
+        "answer": "Timestamp strategy uses <code>updated_at</code> to detect changes. Check strategy hashes selected columns. Choose based on source reliability: if <code>updated_at</code> is trustworthy, timestamp is efficient."
+      },
+      {
+        "question": "How do you handle multi-warehouse portability in dbt?",
+        "answer": "Use adapter-aware macros, avoid vendor-specific SQL when possible, and centralize dialect differences in macros. Test on each target environment."
+      },
+      {
+        "question": "What is “model contract” enforcement?",
+        "answer": "Defining and enforcing model schemas (columns/types) so downstream consumers get stable contracts. It reduces accidental breaking changes in analytics tables."
+      },
+      {
+        "question": "How do you prevent “silent failures” in dbt pipelines?",
+        "answer": "Add freshness checks, volume anomaly tests, and reconciliation tests. Also alert on missing partitions and unexpected null spikes. Pure “did the job run” monitoring is insufficient."
+      },
+      {
+        "question": "How do you handle very large backfills in dbt?",
+        "answer": "Backfill by partition (date windows), throttle concurrency, and write into an isolated schema before swapping. Monitor cost and ensure retries are idempotent."
+      },
+      {
+        "question": "What is “defer” / “deferral” conceptually?",
+        "answer": "Deferral lets dbt in dev/CI use existing relations from a production environment for unmodified upstream models, building only changed parts. It speeds builds and reduces compute."
+      },
+      {
+        "question": "How do you manage dbt macros safely?",
+        "answer": "Macros are code: version them, test them, and keep them small. A macro bug can corrupt many models, so treat macro changes as high-risk."
+      },
+      {
+        "question": "How do you approach warehouse cost optimization with dbt?",
+        "answer": "Use incremental models, partition pruning, avoid repeated scans, materialize heavy joins/aggregations, and schedule expensive jobs. Track cost per model/tag."
+      },
+      {
+        "question": "What is the “semantic layer” relationship with dbt?",
+        "answer": "dbt builds the modeled tables; a semantic layer standardizes metric definitions on top. dbt can participate by defining metrics/semantic models so BI tools reuse consistent logic."
+      },
+      {
+        "question": "How do you handle non-determinism in transformations?",
+        "answer": "Avoid using “current timestamp” in model logic without controlling it; prefer deterministic inputs. Non-determinism makes diffs and debugging painful."
+      },
+      {
+        "question": "How do you implement “unit tests” for transformations?",
+        "answer": "Use small fixture datasets (seeds) and assert exact outputs with custom tests. Keep fixtures tiny and focused on edge cases (nulls, duplicates, late data)."
+      },
+      {
+        "question": "How do you scale a dbt project to hundreds of models?",
+        "answer": "Clear layering, consistent naming, ownership, selectors/tags for orchestration, and strong CI. Also invest in docs and lineage to keep the graph understandable."
+      },
+      {
+        "question": "What are common failure modes in dbt projects?",
+        "answer": "Hidden grain changes, incremental drift, stale sources, under-tested joins, and ambiguous metric definitions. Prevent with tests at boundaries and good documentation."
+      },
+      {
+        "question": "How do you keep dbt deployments safe?",
+        "answer": "Use PR reviews + CI, deploy to staging, run tests on modified models + dependents, and promote with a controlled job. Protect production schemas and avoid ad-hoc writes."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you explain dbt to a non-technical stakeholder?",
+        "answer": "dbt is like “build tooling” for analytics: it turns raw data into trustworthy tables with tests and documentation, so dashboards are consistent and reliable."
+      },
+      {
+        "question": "Tell me about a time a dbt test caught a real problem.",
+        "answer": "Good stories: relationship test caught missing dimension keys, unique test caught duplicates from a retry, freshness test caught an upstream delay. Focus on impact and prevention."
+      },
+      {
+        "question": "How do you prioritize models to build first in dbt?",
+        "answer": "Start with high-value metrics and a thin slice: one fact + key dimensions + one dashboard. Expand iteratively after you establish correctness and monitoring."
+      },
+      {
+        "question": "How do you collaborate with analysts using dbt?",
+        "answer": "Use PRs, doc reviews, and shared metric definitions. Analysts can contribute SQL; engineers help with testing, orchestration, and performance."
+      },
+      {
+        "question": "How do you handle disputes about metric definitions?",
+        "answer": "Write definitions in docs/YAML, add examples and edge cases, and keep one canonical definition. If variants exist, name them explicitly."
+      },
+      {
+        "question": "How do you manage ownership in a large dbt project?",
+        "answer": "Assign model owners (team/contact), use tags/domains, and ensure owners get alerted on failures. Without ownership, tests become noise."
+      },
+      {
+        "question": "How do you communicate data freshness to stakeholders?",
+        "answer": "Publish freshness SLAs (hourly/daily), show “last updated” timestamps in dashboards, and alert when freshness breaches occur."
+      },
+      {
+        "question": "How do you handle “rush requests” for new tables?",
+        "answer": "Deliver a minimal correct table quickly, label it as beta, then add tests/docs. Wrong data shipped fast creates lasting distrust."
+      },
+      {
+        "question": "How do you onboard new contributors to dbt?",
+        "answer": "Teach the layering pattern, how to run locally, how to add tests/docs, and how to use selectors. Pair on the first model change."
+      },
+      {
+        "question": "How do you keep dbt from becoming a “SQL dumping ground”?",
+        "answer": "Enforce conventions, code review, and tests. Define boundaries: staging is 1:1, marts are business logic. If everything is “just SQL”, quality decays."
+      },
+      {
+        "question": "Tell me about a time you improved dbt performance.",
+        "answer": "Examples: converted full-refresh to incremental, added partition filters, materialized a heavy join, reduced repeated scans, or fixed a fanout join causing row explosion."
+      },
+      {
+        "question": "How do you manage dbt releases?",
+        "answer": "Use version control branches, CI for PRs, and scheduled deploy jobs to prod. Avoid manual prod runs; treat prod builds as controlled releases."
+      },
+      {
+        "question": "How do you handle data incidents related to dbt?",
+        "answer": "Stop the bleed (pause downstream, communicate), identify scope via lineage, fix logic, backfill, and add tests/alerts so it doesn’t happen again."
+      },
+      {
+        "question": "How do you explain “lineage” value to leadership?",
+        "answer": "Lineage enables faster impact analysis and incident resolution. When a source breaks, you know which dashboards and teams are impacted immediately."
+      },
+      {
+        "question": "How do you decide test strictness (fail build vs warn)?",
+        "answer": "Fail builds for critical invariants (unique keys, not null) on certified models. Use warnings for exploratory datasets. Align strictness with business risk."
+      },
+      {
+        "question": "How do you handle sensitive data in dbt?",
+        "answer": "Limit access in the warehouse, avoid exposing PII in marts, and document classification. Tests/docs should not leak sensitive values."
+      },
+      {
+        "question": "How do you measure success for a dbt adoption?",
+        "answer": "Fewer dashboard discrepancies, faster onboarding, reduced ad-hoc “what does this mean?”, fewer incidents, and faster time-to-add a new metric/table."
+      },
+      {
+        "question": "How do you keep documentation from lagging behind models?",
+        "answer": "Require descriptions in PRs, publish docs automatically, and block merges when key models lack docs/tests. Automation makes compliance easy."
+      },
+      {
+        "question": "How do you handle “quick fixes” directly in prod tables?",
+        "answer": "Avoid it. Fix in code, rebuild/backfill, and document. Manual prod edits create hidden state and future inconsistencies."
+      },
+      {
+        "question": "How do you communicate model changes to consumers?",
+        "answer": "Use changelogs, data release notes, and dbt exposures to identify impacted dashboards. Provide migration steps for breaking changes."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Write a simple dbt model using <code>ref()</code>.",
+        "code": "SELECT\n  o.order_id,\n  o.customer_id,\n  o.order_date\nFROM {{ ref('stg_orders') }} o",
+        "lang": "sql",
+        "explanation": "<code>ref</code> declares dependency and resolves the correct relation name."
+      },
+      {
+        "question": "Add generic tests for a model in <code>schema.yml</code>.",
+        "code": "version: 2\n\nmodels:\n  - name: dim_customer\n    columns:\n      - name: customer_id\n        tests: [not_null, unique]\n",
+        "lang": "yaml",
+        "explanation": "Unique + not_null on the key is the baseline for dimensions."
+      },
+      {
+        "question": "Define a source and add freshness.",
+        "code": "version: 2\n\nsources:\n  - name: raw\n    database: analytics\n    schema: raw\n    tables:\n      - name: orders\n        freshness:\n          warn_after: {count: 2, period: hour}\n          error_after: {count: 6, period: hour}\n",
+        "lang": "yaml",
+        "explanation": "Freshness alerts detect upstream delays before dashboards look wrong."
+      },
+      {
+        "question": "Create an incremental model skeleton.",
+        "code": "{{ config(materialized='incremental', unique_key='order_id') }}\n\nSELECT *\nFROM {{ ref('stg_orders') }}\n\n{% if is_incremental() %}\n  WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})\n{% endif %}",
+        "lang": "sql",
+        "explanation": "This is a common pattern; add lookback + dedup for late updates."
+      },
+      {
+        "question": "Write a relationship test between fact and dimension.",
+        "code": "version: 2\n\nmodels:\n  - name: fact_orders\n    columns:\n      - name: customer_id\n        tests:\n          - relationships:\n              to: ref('dim_customer')\n              field: customer_id\n",
+        "lang": "yaml",
+        "explanation": "Prevents orphan keys and broken joins."
+      },
+      {
+        "question": "Tag a model for scheduling.",
+        "code": "{{ config(tags=['hourly']) }}\n\nSELECT ...",
+        "lang": "sql",
+        "explanation": "Tags power selectors like <code>-s tag:hourly</code>."
+      },
+      {
+        "question": "Select a model plus its parents.",
+        "code": "dbt run -s +fact_orders",
+        "lang": "bash",
+        "explanation": "The <code>+</code> prefix includes upstream dependencies."
+      },
+      {
+        "question": "Select a model plus its children.",
+        "code": "dbt run -s fact_orders+",
+        "lang": "bash",
+        "explanation": "The suffix <code>+</code> includes downstream dependents."
+      },
+      {
+        "question": "Write a custom SQL test (failing rows returned).",
+        "code": "-- tests/no_negative_amounts.sql\nSELECT *\nFROM {{ ref('fact_orders') }}\nWHERE gross_amount < 0",
+        "lang": "sql",
+        "explanation": "If this returns rows, the test fails. Keep tests small and purposeful."
+      },
+      {
+        "question": "Define a snapshot for SCD2-like tracking.",
+        "code": "{% snapshot snap_customers %}\n{{\n  config(\n    target_schema='snapshots',\n    unique_key='customer_id',\n    strategy='timestamp',\n    updated_at='updated_at'\n  )\n}}\n\nSELECT * FROM {{ source('raw', 'customers') }}\n\n{% endsnapshot %}",
+        "lang": "sql",
+        "explanation": "Snapshots store historical versions when rows change."
+      },
+      {
+        "question": "Write a simple macro.",
+        "code": "{% macro safe_divide(numer, denom) %}\n  CASE WHEN {{ denom }} = 0 THEN NULL ELSE {{ numer }} / {{ denom }} END\n{% endmacro %}",
+        "lang": "sql",
+        "explanation": "Macros centralize reusable SQL patterns."
+      },
+      {
+        "question": "Call a macro inside a model.",
+        "code": "SELECT {{ safe_divide('revenue', 'orders') }} AS rev_per_order\nFROM {{ ref('daily_metrics') }}",
+        "lang": "sql",
+        "explanation": "Macros help avoid copy/paste bugs across models."
+      },
+      {
+        "question": "Generate and serve dbt docs.",
+        "code": "dbt docs generate\ndbt docs serve",
+        "lang": "bash",
+        "explanation": "Publishing docs makes models discoverable and definitions reusable."
+      },
+      {
+        "question": "Run only models modified since the last state (conceptual CI).",
+        "code": "dbt build --select state:modified+ --state path/to/previous/manifest",
+        "lang": "bash",
+        "explanation": "State-based selection speeds CI by limiting scope to changed models."
+      },
+      {
+        "question": "Create a seed and load it.",
+        "code": "# data/country_codes.csv\n# then:\ndbt seed",
+        "lang": "bash",
+        "explanation": "Seeds are best for small static mappings; avoid large data in seeds."
+      },
+      {
+        "question": "Add a model description and column docs.",
+        "code": "version: 2\n\nmodels:\n  - name: fact_orders\n    description: 'Order facts at grain = one row per order.'\n    columns:\n      - name: order_id\n        description: 'Unique order identifier.'\n",
+        "lang": "yaml",
+        "explanation": "Descriptions improve trust and reduce repeated questions."
+      },
+      {
+        "question": "Run dbt with a specific target.",
+        "code": "dbt run --target prod",
+        "lang": "bash",
+        "explanation": "Targets map to warehouse connections and schemas for environments."
+      },
+      {
+        "question": "Compile models (generate SQL without running).",
+        "code": "dbt compile",
+        "lang": "bash",
+        "explanation": "Compilation helps debug Jinja and inspect compiled SQL."
+      },
+      {
+        "question": "Investigate lineage for a model.",
+        "code": "dbt ls --select fact_orders+",
+        "lang": "bash",
+        "explanation": "Listing selections helps understand what a run will touch."
+      },
+      {
+        "question": "Create an ephemeral helper model.",
+        "code": "{{ config(materialized='ephemeral') }}\n\nSELECT customer_id, MAX(updated_at) AS last_seen\nFROM {{ ref('stg_orders') }}\nGROUP BY 1",
+        "lang": "sql",
+        "explanation": "Ephemeral models inline as CTEs; use for small reusable transformations."
+      }
+    ]
+  }
+}

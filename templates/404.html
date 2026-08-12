@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Not found — Interview Prep{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <p class="hero-eyebrow">404</p>
+    <h1 class="hero-title">That page wandered off.</h1>
+    <p class="hero-sub">Try heading <a href="{{ url_for('index') }}">back to the topics</a>.</p>
+  </div>
+</section>
+{% endblock %}

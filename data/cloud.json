@@ -1,0 +1,475 @@
+{
+  "topic": "Cloud (AWS / Azure / GCP)",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is cloud computing?",
+        "answer": "On-demand delivery of compute, storage, networking, and managed services over the internet, billed by usage. Replaces capital expense on hardware with operating expense, with elasticity and global reach."
+      },
+      {
+        "question": "What are the three cloud service models?",
+        "answer": "<strong>IaaS</strong> (infra: VMs, storage — EC2, Azure VM, GCE), <strong>PaaS</strong> (managed runtime: App Service, Cloud Run, Elastic Beanstalk), <strong>SaaS</strong> (full apps: Office 365, Salesforce). Spectrum of who manages what."
+      },
+      {
+        "question": "What's a region vs an availability zone?",
+        "answer": "A region is a geographic area (us-east-1, eastus). An AZ is an isolated data center (or cluster) within a region with independent power/network. Multi-AZ deployments survive a single AZ outage."
+      },
+      {
+        "question": "What is AWS S3?",
+        "answer": "Object storage: virtually unlimited, durable (11 nines), cheap. Stores files as objects in buckets accessed by HTTP. Storage classes: Standard, IA, Glacier. Used for static sites, backups, data lakes, ML datasets."
+      },
+      {
+        "question": "Azure equivalent of S3?",
+        "answer": "Azure Blob Storage. GCP's equivalent is Cloud Storage. All three offer object storage with similar capabilities — tiers, lifecycle policies, SDKs."
+      },
+      {
+        "question": "What is EC2?",
+        "answer": "Elastic Compute Cloud — AWS virtual machines. Choose instance type (CPU/memory/network ratio), AMI (image), VPC, security group. Pay per second/hour. Equivalents: Azure Virtual Machines, GCE Compute Engine."
+      },
+      {
+        "question": "What is IAM?",
+        "answer": "Identity and Access Management — controls who (users, services) can do what (actions) on which resources. Principle of least privilege. Roles + policies. Misconfigured IAM is the #1 cloud breach cause."
+      },
+      {
+        "question": "What's a VPC?",
+        "answer": "Virtual Private Cloud — isolated network in AWS. Subnets, route tables, internet/NAT gateways, security groups. Azure VNet and GCP VPC are equivalents. Architecture starts with VPC design."
+      },
+      {
+        "question": "What is a security group?",
+        "answer": "AWS stateful virtual firewall attached to instances. Rules based on source CIDR/SG and ports. Default-deny inbound, allow outbound. Azure NSGs and GCP firewall rules play similar roles."
+      },
+      {
+        "question": "What is autoscaling?",
+        "answer": "Automatically adjusting capacity based on metrics (CPU, queue depth) or schedules. AWS Auto Scaling Groups, Azure VMSS, GCP managed instance groups. Pair with load balancer."
+      },
+      {
+        "question": "What is a load balancer?",
+        "answer": "Distributes incoming traffic across backend instances. Layer 4 (TCP) or 7 (HTTP). Provides health checks, SSL termination, sticky sessions. AWS ALB/NLB, Azure Load Balancer/Application Gateway, GCP Cloud Load Balancing."
+      },
+      {
+        "question": "What is Lambda?",
+        "answer": "AWS Function as a Service — run code without provisioning servers. Triggered by events (API Gateway, S3 upload, queue message). Pay per invocation + duration. Azure Functions and GCP Cloud Functions are equivalents."
+      },
+      {
+        "question": "What is RDS?",
+        "answer": "Relational Database Service — managed PostgreSQL/MySQL/SQL Server/Oracle/MariaDB on AWS. Backups, patching, failover, read replicas. Azure SQL Database, GCP Cloud SQL are similar."
+      },
+      {
+        "question": "What is DynamoDB?",
+        "answer": "AWS managed NoSQL key-value/document store. Single-digit ms latency, scales horizontally. On-demand or provisioned capacity. Azure Cosmos DB and GCP Firestore/Bigtable cover similar use cases."
+      },
+      {
+        "question": "What is CloudWatch?",
+        "answer": "AWS monitoring/observability — metrics, logs, alarms, dashboards. Azure Monitor and GCP Cloud Monitoring/Logging are counterparts. Foundation of operational visibility."
+      },
+      {
+        "question": "What is a CDN?",
+        "answer": "Content Delivery Network — caches static content at edge locations close to users. Reduces latency and origin load. AWS CloudFront, Azure CDN, GCP Cloud CDN, plus third-party (Cloudflare, Fastly)."
+      },
+      {
+        "question": "What is a managed Kubernetes service?",
+        "answer": "AWS EKS, Azure AKS, GCP GKE. The cloud manages the control plane (API server, etcd, scheduler); you bring nodes and workloads. Removes the operational burden of running Kubernetes from scratch."
+      },
+      {
+        "question": "What is an SLA?",
+        "answer": "Service Level Agreement — provider's contractual uptime promise (e.g., 99.99% for multi-AZ DB). Falling short triggers credits. SLOs are your internal targets, often stricter than the SLA."
+      },
+      {
+        "question": "What is the shared responsibility model?",
+        "answer": "Cloud provider secures the cloud (hardware, hypervisor, network). You secure what's in the cloud (OS patches, app code, IAM, data). Misunderstanding this is a top cause of breaches."
+      },
+      {
+        "question": "What's the difference between AWS and Azure pricing models?",
+        "answer": "Both offer pay-as-you-go, reservations (1-3 year discounts), and spot/preemptible (cheap but interruptible). Surface differs (Savings Plans vs Reservations, etc). All three reward commitment with sizable discounts."
+      }
+    ],
+    "average": [
+      {
+        "question": "Explain the difference between SQS and SNS.",
+        "answer": "<strong>SQS</strong> is a queue (point-to-point, polled). <strong>SNS</strong> is pub/sub (fan-out, pushed). Common pattern: SNS topic → many SQS queues for decoupled fanout. Azure equivalents: Service Bus + Event Grid. GCP: Pub/Sub does both."
+      },
+      {
+        "question": "What is a NAT gateway?",
+        "answer": "Allows private subnet instances to reach the internet for outbound traffic without being publicly accessible. AWS NAT Gateway is HA per AZ; charged per hour + GB. Azure NAT Gateway, GCP Cloud NAT serve the same role."
+      },
+      {
+        "question": "Explain S3 storage classes.",
+        "answer": "Standard (frequent), IA (cheaper, retrieval cost), One Zone-IA (single AZ), Glacier (archive, hours to retrieve), Glacier Deep Archive (cheapest, 12+ hr retrieve), Intelligent-Tiering (auto). Lifecycle policies move objects between classes."
+      },
+      {
+        "question": "Difference between IAM users and roles?",
+        "answer": "<strong>Users</strong> have long-term credentials (access key/password). <strong>Roles</strong> are assumed temporarily — by services, federated users, or other accounts — and produce short-lived credentials. Prefer roles; rotate user keys aggressively."
+      },
+      {
+        "question": "What is Terraform vs CloudFormation?",
+        "answer": "Both define infra as code. CloudFormation is AWS-native YAML/JSON. Terraform is multi-cloud HCL with a richer ecosystem. Choose Terraform for portability and state management features; CloudFormation for tight AWS integration."
+      },
+      {
+        "question": "Explain blue-green deployment.",
+        "answer": "Run two identical environments (blue = current, green = new). Switch traffic via load balancer/DNS once green is verified. Instant rollback by switching back. Trades infra cost for safety. AWS CodeDeploy, Azure Traffic Manager support this."
+      },
+      {
+        "question": "What is a VPC peering?",
+        "answer": "Network connection between two VPCs allowing private IP traffic. Non-transitive (A-B and B-C doesn't give A-C). Modern alternatives: Transit Gateway (AWS), Virtual WAN (Azure), Network Connectivity Center (GCP)."
+      },
+      {
+        "question": "What's an S3 bucket policy vs ACL vs IAM policy?",
+        "answer": "<strong>Bucket policy</strong>: resource-based, on the bucket. <strong>ACL</strong>: legacy per-object/bucket grants — avoid for new work. <strong>IAM policy</strong>: identity-based, on principals. AWS recommends bucket policies + IAM, with ACLs disabled."
+      },
+      {
+        "question": "What is CloudFront's origin shield?",
+        "answer": "An additional caching layer between edge POPs and your origin, reducing origin load when many edges request the same content. Adds latency for cache misses but huge wins on hot content."
+      },
+      {
+        "question": "Difference between Aurora and RDS?",
+        "answer": "Aurora is AWS's MySQL/Postgres-compatible engine with separated compute and storage — auto-scaling storage to 128TB, faster failover, replicas read from same storage. More expensive but stronger HA. Aurora Serverless v2 scales compute too."
+      },
+      {
+        "question": "What is Step Functions / Logic Apps / Workflows?",
+        "answer": "Orchestration services for multi-step processes — state machines with retries, branching, parallel. AWS Step Functions, Azure Logic Apps/Durable Functions, GCP Workflows. Shine for long-running serverless workflows with error handling."
+      },
+      {
+        "question": "Explain Azure Active Directory (Entra ID).",
+        "answer": "Microsoft's cloud identity service — SSO, MFA, conditional access, app registrations for OAuth/OIDC. Backbone for both M365 and Azure RBAC. Distinct from on-prem AD but can sync via Azure AD Connect."
+      },
+      {
+        "question": "What's the difference between a managed disk and unmanaged storage in Azure?",
+        "answer": "Managed disks: Azure handles the storage account behind the disk — HA, simpler scaling. Unmanaged: you manage your own storage account (legacy). Always use managed for new VMs."
+      },
+      {
+        "question": "How does AWS billing work for data transfer?",
+        "answer": "Inbound: free. Outbound to internet: charged per GB by region. Cross-AZ: charged. Cross-region: charged more. Same-AZ same-VPC: free. Egress is often the biggest surprise on a cloud bill — design with this in mind."
+      },
+      {
+        "question": "What is a service principal in Azure?",
+        "answer": "Identity for an application or automation tool to authenticate to Azure resources. Equivalent of AWS IAM role for service. Grant via RBAC, authenticate via cert or secret. Managed identities are the preferred form (no secret to manage)."
+      },
+      {
+        "question": "Explain AWS Cognito.",
+        "answer": "Managed user identity service — User Pools (auth) and Identity Pools (federated AWS access). Sign-up, sign-in, MFA, social login. Often cheaper and more flexible than Auth0 for AWS-native apps. Azure equivalent: Azure AD B2C; GCP: Identity Platform."
+      },
+      {
+        "question": "Difference between Lambda and Fargate?",
+        "answer": "Lambda: short-lived (15 min max), event-driven, no infra. Fargate: serverless containers, longer running (hours), runs ECS/EKS tasks. Choose Fargate when Lambda's runtime model doesn't fit (long jobs, custom runtime, larger images)."
+      },
+      {
+        "question": "What is Azure Resource Manager?",
+        "answer": "The deployment and management layer for Azure — every operation goes through ARM. ARM templates (JSON) and Bicep (newer DSL) define resources declaratively. Equivalent to AWS CloudFormation/CDK."
+      },
+      {
+        "question": "What is GCP's IAM model?",
+        "answer": "Members (users, groups, service accounts) granted roles on resources. Resources inherit policies down the hierarchy: organization → folder → project → resource. Roles can be primitive, predefined, or custom. Generally cleaner than AWS's policy soup."
+      },
+      {
+        "question": "What is an SSL/TLS certificate manager?",
+        "answer": "AWS ACM, Azure Key Vault Certs, GCP Certificate Manager — auto-provision and rotate TLS certs for load balancers and CDNs. Free for cloud-fronted services. Use these instead of buying/rotating certs manually."
+      },
+      {
+        "question": "What kind of data warehouse is Redshift — transactional or analytical?",
+        "answer": "<strong>Analytical</strong> (OLAP). Redshift is column-oriented, MPP (massively parallel processing), built for big aggregate scans across millions of rows — sums, group-bys, joins on fact tables. It's not designed for OLTP-style workloads (high-concurrency single-row inserts/updates), where row-stores like Postgres/MySQL win. Single-row reads/writes work but are slower and waste Redshift's strengths."
+      },
+      {
+        "question": "What are distribution and sort keys in Redshift, and why do they matter?",
+        "answer": "<strong>Distribution key</strong>: how rows are spread across compute nodes. Choose it to co-locate frequently joined rows (e.g., distribute orders and order_items by <code>order_id</code>) — avoids expensive shuffles. Options: KEY (by column), ALL (replicate everywhere, only for small dims), EVEN (round-robin). <strong>Sort key</strong>: physical order within each node's slice. Range-based queries (date filters) skip blocks that fall outside the filter — like a built-in partition pruning. Picking the wrong keys is the #1 cause of slow Redshift queries."
+      },
+      {
+        "question": "Difference between leader node and compute nodes in Redshift (or any MPP warehouse)?",
+        "answer": "<strong>Leader node</strong>: parses SQL, plans the query, distributes work, aggregates results from compute nodes, returns to the client. There's only one. <strong>Compute nodes</strong>: hold the data slices, execute the parallel work, return partial results to the leader. You scale by adding more compute nodes (resize). The leader is shared across all queries — bad SQL with massive result sets bottlenecks here. Same architecture in Greenplum, Vertica; Snowflake/BigQuery hide it behind serverless abstractions."
+      },
+      {
+        "question": "Can Redshift handle transactional workloads? Is it recommended?",
+        "answer": "Technically yes — Redshift supports <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, transactions. But not recommended. Single-row writes are slow (columnar storage rewrites column blocks), commits are expensive, and concurrent transactional load competes with analytical queries on the same cluster. For OLTP needs, keep an RDS/Aurora/Postgres database; pipe data into Redshift via batched ETL (or near-real-time CDC) for analytics. Don't make Redshift do both jobs."
+      },
+      {
+        "question": "How is Snowflake different from Redshift?",
+        "answer": "<strong>Architecture</strong>: Snowflake separates storage (S3-style, shared) from compute (independent virtual warehouses); Redshift originally coupled them (RA3 nodes now separate too, but less cleanly). <strong>Concurrency</strong>: Snowflake spins up multiple warehouses per workload — no contention. Redshift uses workload management queues. <strong>Tuning</strong>: Snowflake auto-clusters and auto-scales; Redshift needs you to pick dist/sort keys. <strong>Pricing</strong>: Snowflake per-second compute + storage; Redshift hourly nodes (or RA3 separated). <strong>Multi-cloud</strong>: Snowflake runs on AWS/Azure/GCP; Redshift is AWS-only. Snowflake feels more managed; Redshift gives more control."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "Design a highly available web app on AWS.",
+        "answer": "Multi-AZ ALB → ASG of EC2 (or Fargate) across 2-3 AZs → Aurora Multi-AZ → ElastiCache → S3 for assets, CloudFront in front. Route 53 health checks for DNS failover. Add WAF, Shield. IaC via Terraform/CDK. Disaster recovery to a second region."
+      },
+      {
+        "question": "Explain DynamoDB consistency models.",
+        "answer": "<strong>Eventually consistent</strong> reads (default, half cost, may return stale data). <strong>Strongly consistent</strong> reads (within a region). <strong>Transactional</strong> reads/writes (ACID across multiple items, 2x cost). Global tables relax further across regions."
+      },
+      {
+        "question": "What is AWS Outposts / Azure Stack / GCP Anthos?",
+        "answer": "On-premises extensions of the cloud — hardware/software that runs cloud APIs in your datacenter. For data residency, low-latency, and hybrid workloads. Pay rent, get cloud experience locally."
+      },
+      {
+        "question": "How does S3 achieve 11 nines durability?",
+        "answer": "Erasure coding objects across multiple devices in multiple AZs, continuous integrity checks, automatic repair. Loss requires simultaneous failure of independent facilities. 11 nines ≠ availability — single-AZ classes are durable but less available."
+      },
+      {
+        "question": "Explain VPC Flow Logs.",
+        "answer": "Per-network-interface records of accepted/rejected traffic. Sent to S3, CloudWatch Logs, or Kinesis. Used for security forensics, IDS, and troubleshooting connectivity issues. Sample-rate tunable; full logs are expensive at scale."
+      },
+      {
+        "question": "How would you handle a hot partition in DynamoDB?",
+        "answer": "Adaptive capacity helps but isn't a panacea. Approaches: write-sharding (suffix the key with a random prefix); avoid sequential keys; use a higher-cardinality partition key; cache reads with DAX. Long term, redesign access patterns and re-key."
+      },
+      {
+        "question": "Design an event-driven architecture on AWS.",
+        "answer": "Producers → EventBridge / SNS → consumers (SQS, Lambda, Step Functions). Use SQS DLQs for poison messages. Idempotent consumers. EventBridge schemas/registry for contracts. For ordering, Kinesis or FIFO SQS. Trace with X-Ray."
+      },
+      {
+        "question": "Explain AWS WAF and DDoS protection.",
+        "answer": "WAF: layer-7 firewall with managed rules (OWASP top 10), rate-limiting, geo-block. AWS Shield Standard is automatic infra-DDoS protection; Shield Advanced ($3K/mo) adds 24/7 DDoS response team and cost protection. Pair with CloudFront + WAF for layered defense."
+      },
+      {
+        "question": "How does AWS Lambda cold start work?",
+        "answer": "First invocation in a fresh container: download code, init runtime, run global init, then handler. Subsequent invocations reuse the warm container. Cold starts are larger for VPC, large packages, JVM. Provisioned concurrency keeps containers warm at cost."
+      },
+      {
+        "question": "What is Azure Synapse Analytics?",
+        "answer": "Unified analytics service combining data warehousing (dedicated SQL pools), big data (Spark pools), data integration (pipelines), and serverless SQL over data lake. Competitor to Snowflake/Databricks/BigQuery. Tightly integrated with Azure Data Lake Storage."
+      },
+      {
+        "question": "Explain BigQuery's architecture.",
+        "answer": "Separated compute (Dremel) and storage (Colossus). Columnar, distributed query execution. No infrastructure to manage. Pay per query (TB scanned) or for slots (reserved capacity). Slot reservations stabilize cost for steady workloads."
+      },
+      {
+        "question": "How do you implement zero-downtime deployments on Kubernetes?",
+        "answer": "Rolling updates (default), readiness probes that pass before serving, graceful termination handlers, surge/maxUnavailable tuning, PodDisruptionBudgets, and canary/blue-green via Argo Rollouts/Flagger. Pre-warm caches before exposing the new pod."
+      },
+      {
+        "question": "What is AWS Direct Connect?",
+        "answer": "Dedicated network link from your DC to AWS — predictable bandwidth and lower latency than VPN. 1/10/100 Gbps. Pair with Transit Gateway for multi-VPC connectivity. Azure ExpressRoute and GCP Cloud Interconnect serve the same role."
+      },
+      {
+        "question": "Explain S3 strong read-after-write consistency.",
+        "answer": "Since 2020, S3 provides strong read-after-write for new objects and overwrites globally — the next read sees the latest write. Earlier eventual consistency surprised many ETL pipelines. Now you can rely on a write being visible immediately."
+      },
+      {
+        "question": "What is service mesh and when would you use one?",
+        "answer": "Layer of sidecar proxies (Envoy) that handle service-to-service traffic — mTLS, retries, observability, traffic shaping. Istio, Linkerd, Consul. Use at scale where library-based solutions across many languages become unmanageable."
+      },
+      {
+        "question": "How do you secure secrets in cloud-native apps?",
+        "answer": "Use a secrets manager (AWS Secrets Manager / Parameter Store, Azure Key Vault, GCP Secret Manager). Inject at runtime via IAM-authenticated API call or sidecar. Never commit, never bake into images. Rotate automatically where possible."
+      },
+      {
+        "question": "Explain serverless cold start mitigation strategies.",
+        "answer": "Provisioned concurrency (keeps containers warm), reduce package size, choose lightweight runtimes (Go, Python), avoid VPC unless needed (or use Hyperplane ENIs), lazy-load heavy modules. Or move to Fargate / containers if cold start is a deal-breaker."
+      },
+      {
+        "question": "What is FinOps?",
+        "answer": "Discipline of cloud cost management combining engineering, finance, and ops. Tag everything for chargeback, dashboards per team, regular review of unused resources, commit-discount strategy. Tools: AWS Cost Explorer, Vantage, CloudHealth, native cost dashboards."
+      },
+      {
+        "question": "How do you handle multi-region active-active?",
+        "answer": "Latency-based DNS routing, replicate data (Aurora Global, DynamoDB Global Tables, Cosmos DB multi-region), idempotent writes, conflict resolution strategy (LWW, CRDTs, app-level), regional health checks. Expensive and complex — only when 99.99%+ requires it."
+      },
+      {
+        "question": "Explain the trade-offs of multi-cloud.",
+        "answer": "Avoidance: vendor lock-in, leverage in negotiation, regional availability. Costs: 2x learning curve, weakest-common-denominator architectures, networking complexity, more failure modes. Most multi-cloud is actually multi-cloud for different products, not the same workload across two clouds."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you choose between AWS, Azure, and GCP?",
+        "answer": "Existing skills (huge factor), workload fit (Microsoft shop → Azure, ML-heavy → GCP, broadest services → AWS), pricing for your use case, regulatory/regional. Run a real-world POC before committing."
+      },
+      {
+        "question": "How do you handle cloud cost overruns?",
+        "answer": "Investigate (which service, which team), tag-based attribution, identify quick wins (idle instances, oversized DBs, inter-AZ traffic, unused EBS volumes), then structural fixes (rightsizing, spot, reserved, architecture). Set guardrails — budgets and alerts — to catch early next time."
+      },
+      {
+        "question": "How do you decide between serverless and containers?",
+        "answer": "Serverless: spiky, event-driven, low ops, short tasks. Containers: long-running, custom runtimes, predictable load, more control. Total cost can favor containers above ~30% sustained utilization. Skills available also matter."
+      },
+      {
+        "question": "Tell me about a cloud migration you led.",
+        "answer": "Pick a real one. Cover assessment (lift-and-shift vs replatform vs refactor), business case, phased plan, risks, what surprised you, what you'd redo. Migration is 80% organizational, 20% technical."
+      },
+      {
+        "question": "How do you architect for compliance (HIPAA, PCI, GDPR)?",
+        "answer": "Use cloud's compliance offerings (BAAs, scopes), encryption at rest/in transit, audit logging, data residency, segregated VPCs, IAM scoping, regular access reviews. Compliance is process + tech — pair with an auditor early."
+      },
+      {
+        "question": "How do you keep cloud costs predictable?",
+        "answer": "Reserved instances/savings plans for baseline, spot for elastic, auto-shutdown of dev resources, budgets with alerts, regular reviews, FinOps culture. Surface costs to engineering teams owning the resources."
+      },
+      {
+        "question": "What's your approach to disaster recovery?",
+        "answer": "Define RPO and RTO per workload. Backup strategy (cross-region, cross-account). Tested DR runbooks — untested DR doesn't exist. Choose approach by criticality: backup-restore (cheapest), pilot light, warm standby, active-active (most expensive)."
+      },
+      {
+        "question": "How do you onboard a team to the cloud?",
+        "answer": "Strong landing zone (org structure, accounts, networking, IAM baseline), guardrails (SCPs/Azure Policy), CI/CD with IaC, observability defaults, training, paired POC with a real workload. Don't dump them into an empty AWS account."
+      },
+      {
+        "question": "How do you evaluate a managed service vs self-hosting?",
+        "answer": "Total cost (incl. ops time), feature gap, vendor lock-in tolerance, scale (some self-host gets cheaper at scale), team skills, support quality. Default to managed for non-differentiating infra; self-host where you have specific needs."
+      },
+      {
+        "question": "How do you handle vendor lock-in concerns?",
+        "answer": "Acknowledge it, accept some lock-in for higher-level services (worth it), abstract behind well-defined interfaces where switching cost matters, use cloud-agnostic IaC (Terraform), and have an exit-plan exercise occasionally. Total avoidance costs more than it's worth."
+      },
+      {
+        "question": "What's your security mindset in cloud?",
+        "answer": "Least privilege by default. Defense in depth (network + IAM + app + data). Audit trails. Automate compliance checks (Config, Security Hub, Defender for Cloud). Patch quickly. Assume breach mentality — limit blast radius."
+      },
+      {
+        "question": "Tell me about a cloud incident you handled.",
+        "answer": "Pick something concrete. Detection, triage, mitigation, root cause, postmortem, follow-ups. What you'd add to detect it earlier or prevent recurrence. Show calm methodical thinking."
+      },
+      {
+        "question": "How do you keep up with cloud changes?",
+        "answer": "Provider blogs (AWS What's New, Azure Updates), re:Invent/Build/Next announcements, podcasts (Last Week in AWS), HN. Hands-on with new services on personal projects. Cert paths force breadth."
+      },
+      {
+        "question": "Should startups go multi-cloud?",
+        "answer": "Almost never at the start — pick one and master it. Multi-cloud is a tax most startups can't afford. Re-evaluate at significant scale or compliance need."
+      },
+      {
+        "question": "How do you communicate cloud costs to non-engineers?",
+        "answer": "Per-team / per-product views, unit economics (cost per active user, per request), trend over time, why-it's-changing summaries. Avoid raw service-level breakdowns — they don't map to business decisions."
+      },
+      {
+        "question": "How do you manage cloud accounts at scale?",
+        "answer": "AWS Organizations / Azure Management Groups / GCP Folders. One account per environment per workload. Centralized logging, billing, identity. Account vending automation for new teams. SCPs/Azure Policy as guardrails."
+      },
+      {
+        "question": "Have you used Kubernetes in production?",
+        "answer": "Be honest about scale. Mention areas: cluster ops, observability, autoscaling tuning, ingress/networking, secrets, GitOps (Argo/Flux). Note when k8s was overkill — most teams don't need it on day one."
+      },
+      {
+        "question": "What do you wish people understood about cloud?",
+        "answer": "It's not magically cheaper or simpler. It's a different set of trade-offs. Same architectural mistakes still cost — they just appear on a different invoice. Operational excellence still matters more than tools."
+      },
+      {
+        "question": "How do you handle regulatory data residency?",
+        "answer": "Region selection per data type, encryption with regional KMS, data classification + access controls, compliance certifications matching geography. Some workloads end up region-pinned regardless of latency cost."
+      },
+      {
+        "question": "How do you build a culture of cloud ownership?",
+        "answer": "Teams own their infrastructure end-to-end (you build it, you run it). Centralized platform team provides paved roads, not gates. Cost and reliability surfaced to teams. Postmortems blameless. Slow improvement compounds."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Write a Terraform snippet for an S3 bucket with versioning + encryption.",
+        "code": "resource \"aws_s3_bucket\" \"data\" {\n   bucket = \"my-app-data-${var.env}\"\n }\n \n resource \"aws_s3_bucket_versioning\" \"data\" {\n   bucket = aws_s3_bucket.data.id\n   versioning_configuration { status = \"Enabled\" }\n }\n \n resource \"aws_s3_bucket_server_side_encryption_configuration\" \"data\" {\n   bucket = aws_s3_bucket.data.id\n   rule {\n     apply_server_side_encryption_by_default { sse_algorithm = \"AES256\" }\n   }\n }\n \n resource \"aws_s3_bucket_public_access_block\" \"data\" {\n   bucket                  = aws_s3_bucket.data.id\n   block_public_acls       = true\n   block_public_policy     = true\n   ignore_public_acls      = true\n   restrict_public_buckets = true\n }",
+        "lang": "hcl",
+        "explanation": "Modern Terraform AWS provider splits config into separate resources — keeps state changes minimal. Always include a public-access-block; default-deny public is non-negotiable. For KMS, swap <code>AES256</code> for <code>aws:kms</code> + <code>kms_master_key_id</code>."
+      },
+      {
+        "question": "AWS CLI: list S3 buckets larger than 10 GB.",
+        "code": "aws s3api list-buckets --query 'Buckets[].Name' --output text \\\n  | tr '\\t' '\\n' \\\n  | while read b; do\n      size=$(aws s3 ls --summarize --recursive \"s3://$b\" 2>/dev/null \\\n             | tail -1 | awk '{print $3}')\n      gb=$(( ${size:-0} / 1024 / 1024 / 1024 ))\n      [ \"$gb\" -gt 10 ] && echo \"$b: ${gb} GB\"\n  done",
+        "lang": "bash",
+        "explanation": "<code>list-buckets</code> + per-bucket recursive ls. Slow for accounts with many buckets — for production, use S3 Storage Lens or CloudWatch metrics (BucketSizeBytes). Always demonstrate awareness of tool cost."
+      },
+      {
+        "question": "Write a Lambda function that processes an S3 upload event.",
+        "code": "import json\nimport boto3\nimport urllib.parse\n\ns3 = boto3.client('s3')\n\ndef handler(event, context):\n    for record in event['Records']:\n        bucket = record['s3']['bucket']['name']\n        key = urllib.parse.unquote_plus(record['s3']['object']['key'])\n        try:\n            obj = s3.get_object(Bucket=bucket, Key=key)\n            content_type = obj['ContentType']\n            size = obj['ContentLength']\n            print(f'Got {key}: {size} bytes, type={content_type}')\n            # process...\n        except Exception as e:\n            print(f'Error processing {key}: {e}')\n            raise  # let Lambda retry / DLQ handle\n    return {'statusCode': 200}",
+        "lang": "python",
+        "explanation": "Always <code>unquote_plus</code> the key — S3 URL-encodes special characters. Iterate <code>Records</code> — single events can batch. Re-raise so Lambda retries; configure a DLQ for poison messages. For ordering or huge files, consider Step Functions instead."
+      },
+      {
+        "question": "Bash: launch an EC2 spot instance with user data.",
+        "code": "aws ec2 run-instances \\\n  --image-id ami-0abcd1234 \\\n  --instance-type t3.medium \\\n  --instance-market-options 'MarketType=spot' \\\n  --security-group-ids sg-xxx \\\n  --subnet-id subnet-xxx \\\n  --iam-instance-profile Name=app-role \\\n  --user-data file://bootstrap.sh \\\n  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=worker}]'",
+        "lang": "bash",
+        "explanation": "Spot saves 60-90% but can be interrupted with 2-min warning. Use for fault-tolerant workloads. <code>user-data</code> runs on first boot — install deps, register with autoscaler, etc. Always tag — untagged resources are budget anonymity."
+      },
+      {
+        "question": "Write an IAM policy that lets a Lambda read from one S3 bucket only.",
+        "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:GetObject\", \"s3:ListBucket\"],\n      \"Resource\": [\n        \"arn:aws:s3:::my-data-bucket\",\n        \"arn:aws:s3:::my-data-bucket/*\"\n      ]\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\"logs:CreateLogGroup\", \"logs:CreateLogStream\", \"logs:PutLogEvents\"],\n      \"Resource\": \"arn:aws:logs:*:*:*\"\n    }\n  ]\n}",
+        "lang": "json",
+        "explanation": "ListBucket needs the bucket ARN; GetObject needs the <code>/*</code>. Logs perms are required for any Lambda. <code>Resource: \"*\"</code> on logs is acceptable but tighter (<code>:log-group:/aws/lambda/myFn:*</code>) is better. Always principle-of-least-privilege."
+      },
+      {
+        "question": "Azure CLI: deploy a container to Azure Container Instances.",
+        "code": "az container create \\\n  --resource-group myrg \\\n  --name myapp \\\n  --image myregistry.azurecr.io/myapp:1.0 \\\n  --cpu 1 --memory 2 \\\n  --registry-login-server myregistry.azurecr.io \\\n  --registry-username $ACR_USER \\\n  --registry-password $ACR_PASS \\\n  --dns-name-label myapp-prod \\\n  --ports 80 \\\n  --environment-variables ENV=prod",
+        "lang": "bash",
+        "explanation": "ACI is the simplest container option — no orchestrator. For multi-container or scaling, use AKS or Container Apps. Prefer managed identity to inline registry creds in real deployments."
+      },
+      {
+        "question": "GCP: deploy a Cloud Run service.",
+        "code": "gcloud run deploy myservice \\\n  --image gcr.io/my-project/myservice:v2 \\\n  --region us-central1 \\\n  --platform managed \\\n  --allow-unauthenticated \\\n  --concurrency 80 \\\n  --memory 512Mi \\\n  --cpu 1 \\\n  --max-instances 10 \\\n  --set-env-vars LOG_LEVEL=INFO",
+        "lang": "bash",
+        "explanation": "Cloud Run is GCP's serverless container — scales to zero, pay per request. <code>--concurrency 80</code> means each instance handles 80 in flight. Drop <code>--allow-unauthenticated</code> for private services and use IAM."
+      },
+      {
+        "question": "DynamoDB: query items by partition key + sort key range.",
+        "code": "import boto3\n from boto3.dynamodb.conditions import Key\n \n table = boto3.resource('dynamodb').Table('Orders')\n \n response = table.query(\n     KeyConditionExpression=Key('CustomerId').eq('C123') \n         & Key('OrderDate').between('2025-01-01', '2025-12-31'),\n     ScanIndexForward=False,  # descending\n     Limit=20\n )\n items = response['Items']",
+        "lang": "python",
+        "explanation": "<code>KeyConditionExpression</code> uses fluent operators. <code>ScanIndexForward=False</code> for newest-first. Always paginate with <code>LastEvaluatedKey</code> in production. Never use <code>scan</code> on big tables — it reads everything."
+      },
+      {
+        "question": "Set up an ALB with HTTPS and a redirect from HTTP.",
+        "code": "# Listener 80 -> redirect to 443\nresource \"aws_lb_listener\" \"http\" {\n   load_balancer_arn = aws_lb.main.arn\n   port              = 80\n   protocol          = \"HTTP\"\n   default_action {\n     type = \"redirect\"\n     redirect {\n       port        = \"443\"\n       protocol    = \"HTTPS\"\n       status_code = \"HTTP_301\"\n     }\n   }\n}\n\n# Listener 443 -> forward to target group\nresource \"aws_lb_listener\" \"https\" {\n   load_balancer_arn = aws_lb.main.arn\n   port              = 443\n   protocol          = \"HTTPS\"\n   ssl_policy        = \"ELBSecurityPolicy-TLS13-1-2-2021-06\"\n   certificate_arn   = aws_acm_certificate.cert.arn\n   default_action {\n     type             = \"forward\"\n     target_group_arn = aws_lb_target_group.app.arn\n   }\n}",
+        "lang": "hcl",
+        "explanation": "301 redirect at the listener — clients always upgrade to TLS. Use a modern <code>ssl_policy</code>; TLS 1.0/1.1 are deprecated. Cert from ACM (free, auto-renews) attached to the listener."
+      },
+      {
+        "question": "Cost: identify unattached EBS volumes.",
+        "code": "aws ec2 describe-volumes \\\n   --filters 'Name=status,Values=available' \\\n   --query 'Volumes[].{Id:VolumeId,Size:Size,Created:CreateTime,Type:VolumeType}' \\\n   --output table",
+        "lang": "bash",
+        "explanation": "<code>status=available</code> means not attached to any instance. These accumulate when instances terminate without volume cleanup. Tag everything with owner/purpose so you can decide; don't blindly delete — could be intentional snapshots-to-be."
+      },
+      {
+        "question": "CloudFormation snippet for an SQS queue with DLQ.",
+        "code": "Resources:\n   MainQueue:\n     Type: AWS::SQS::Queue\n     Properties:\n       QueueName: orders\n       VisibilityTimeout: 60\n       RedrivePolicy:\n         deadLetterTargetArn: !GetAtt DLQ.Arn\n         maxReceiveCount: 5\n   \n   DLQ:\n     Type: AWS::SQS::Queue\n     Properties:\n       QueueName: orders-dlq\n       MessageRetentionPeriod: 1209600  # 14 days",
+        "lang": "yaml",
+        "explanation": "<code>maxReceiveCount</code>: after N failed receives, message goes to DLQ. <code>VisibilityTimeout</code> > processing time avoids duplicate receives. DLQ retention should be the max so you have time to investigate poison messages."
+      },
+      {
+        "question": "Write a Python script to copy data between two S3 buckets across accounts.",
+        "code": "import boto3\n\n# Source account\n src = boto3.Session(profile_name='source').client('s3')\n # Destination account\n dst = boto3.Session(profile_name='dest').client('s3')\n\nSRC_BUCKET = 'src-bucket'\nDST_BUCKET = 'dst-bucket'\n\npaginator = src.get_paginator('list_objects_v2')\nfor page in paginator.paginate(Bucket=SRC_BUCKET):\n    for obj in page.get('Contents', []):\n        key = obj['Key']\n        body = src.get_object(Bucket=SRC_BUCKET, Key=key)['Body'].read()\n        dst.put_object(Bucket=DST_BUCKET, Key=key, Body=body)\n        print(f'copied {key}')",
+        "lang": "python",
+        "explanation": "For real cross-account, prefer S3 Replication or DataSync — orders of magnitude faster, no egress costs if same region. The boto approach works for one-offs; add <code>concurrent.futures</code> and stream large objects via <code>copy_object</code> instead of get/put."
+      },
+      {
+        "question": "Bash: tail CloudWatch logs in real time.",
+        "code": "aws logs tail /aws/lambda/my-function --follow --since 5m\n# Filter:\naws logs tail /aws/lambda/my-function --follow --filter-pattern 'ERROR'",
+        "lang": "bash",
+        "explanation": "<code>aws logs tail</code> beats the old <code>filter-log-events</code> dance. <code>--since</code> accepts <code>5m</code>, <code>1h</code>, or ISO timestamp. Pipe to <code>jq</code> for structured logs. <code>saw</code> and <code>awslogs</code> are also popular."
+      },
+      {
+        "question": "Set up CloudWatch alarm on Lambda errors.",
+        "code": "resource \"aws_cloudwatch_metric_alarm\" \"lambda_errors\" {\n   alarm_name          = \"${var.fn_name}-errors\"\n   comparison_operator = \"GreaterThanThreshold\"\n   evaluation_periods  = 2\n   metric_name         = \"Errors\"\n   namespace           = \"AWS/Lambda\"\n   period              = 300\n   statistic           = \"Sum\"\n   threshold           = 5\n   dimensions = { FunctionName = var.fn_name }\n   alarm_actions = [aws_sns_topic.alerts.arn]\n   treat_missing_data = \"notBreaching\"\n}",
+        "lang": "hcl",
+        "explanation": "Alarm on Sum, not Average — averaging errors is meaningless. <code>treat_missing_data</code> avoids alarm flapping when no invocations occur. Wire SNS to PagerDuty/Slack. Set sensible thresholds — alarm fatigue trains people to ignore."
+      },
+      {
+        "question": "Calculate average response time from ALB access logs.",
+        "code": "aws s3 cp s3://alb-logs/today.log.gz - | gunzip | \\\n   awk '{ sum += $7; n++ } END { print sum/n \"s avg\" }'",
+        "lang": "bash",
+        "explanation": "ALB log field 7 is <code>request_processing_time</code>. For p99/p95, pipe to <code>sort -n</code> + awk percentile, or load into Athena and use <code>approx_percentile</code>. Athena over S3 logs is the production answer."
+      },
+      {
+        "question": "Detect public S3 buckets in an account.",
+        "code": "for b in $(aws s3api list-buckets --query 'Buckets[].Name' --output text); do\n   policy_status=$(aws s3api get-bucket-policy-status --bucket \"$b\" --query 'PolicyStatus.IsPublic' --output text 2>/dev/null)\n   acl_grants=$(aws s3api get-bucket-acl --bucket \"$b\" --query 'Grants[?Grantee.URI==`http://acs.amazonaws.com/groups/global/AllUsers`]' --output text 2>/dev/null)\n   if [ \"$policy_status\" = \"True\" ] || [ -n \"$acl_grants\" ]; then\n     echo \"PUBLIC: $b\"\n   fi\n done",
+        "lang": "bash",
+        "explanation": "Two attack surfaces: bucket policy and ACL. AWS Trusted Advisor / Config / Security Hub do this account-wide and continuously — preferred for ongoing posture. This script is for a quick audit."
+      },
+      {
+        "question": "Use Kubernetes to deploy an app behind an Ingress.",
+        "code": "apiVersion: apps/v1\n kind: Deployment\n metadata: { name: web }\n spec:\n   replicas: 3\n   selector: { matchLabels: { app: web } }\n   template:\n     metadata: { labels: { app: web } }\n     spec:\n       containers:\n       - name: web\n         image: myapp:1.2\n         ports: [{ containerPort: 8080 }]\n         readinessProbe:\n           httpGet: { path: /health, port: 8080 }\n         resources:\n           requests: { cpu: 100m, memory: 128Mi }\n           limits:   { cpu: 500m, memory: 512Mi }\n ---\n apiVersion: v1\n kind: Service\n metadata: { name: web }\n spec:\n   selector: { app: web }\n   ports: [{ port: 80, targetPort: 8080 }]\n ---\n apiVersion: networking.k8s.io/v1\n kind: Ingress\n metadata:\n   name: web\n   annotations:\n     kubernetes.io/ingress.class: alb\n spec:\n   rules:\n   - host: app.example.com\n     http:\n       paths:\n       - path: /\n         pathType: Prefix\n         backend: { service: { name: web, port: { number: 80 } } }",
+        "lang": "yaml",
+        "explanation": "Always set <code>readinessProbe</code> — without it, traffic hits unready pods. Resource <code>requests</code> drive scheduling; <code>limits</code> prevent runaway. Ingress controller (ALB / NGINX / Traefik) provides the LB."
+      },
+      {
+        "question": "Set up cross-region backup of an RDS snapshot.",
+        "code": "# Lambda triggered daily by EventBridge\nimport boto3, datetime\nrds = boto3.client('rds')\n\ndef handler(event, context):\n    snap_id = f'auto-{datetime.date.today().isoformat()}'\n    rds.create_db_snapshot(\n        DBSnapshotIdentifier=snap_id,\n        DBInstanceIdentifier='prod-db'\n    )\n    waiter = rds.get_waiter('db_snapshot_completed')\n    waiter.wait(DBSnapshotIdentifier=snap_id)\n    \n    rds_dst = boto3.client('rds', region_name='us-west-2')\n    rds_dst.copy_db_snapshot(\n        SourceDBSnapshotIdentifier=f'arn:aws:rds:us-east-1:123:snapshot:{snap_id}',\n        TargetDBSnapshotIdentifier=snap_id,\n        SourceRegion='us-east-1',\n        KmsKeyId='alias/rds-backup-key-west'\n    )",
+        "lang": "python",
+        "explanation": "RDS supports cross-region automated backups natively now — prefer that. This pattern still applies for one-off DR snapshots. Always specify a destination KMS key — RDS encrypts cross-region copies separately. Add lifecycle policy to expire old snapshots."
+      },
+      {
+        "question": "Compute per-region cost from Cost Explorer.",
+        "code": "aws ce get-cost-and-usage \\\n   --time-period Start=2025-01-01,End=2025-02-01 \\\n   --granularity MONTHLY \\\n   --metrics UnblendedCost \\\n   --group-by Type=DIMENSION,Key=REGION \\\n   --query 'ResultsByTime[0].Groups[].[Keys[0],Metrics.UnblendedCost.Amount]' \\\n   --output table",
+        "lang": "bash",
+        "explanation": "Cost Explorer API has rate limits ($0.01/request) — cache results. <code>UnblendedCost</code> = on-demand pricing applied; <code>BlendedCost</code> averages across linked accounts. For team-level, group by tag (after enabling tag-based cost allocation)."
+      },
+      {
+        "question": "Quick check: am I in the right AWS account?",
+        "code": "aws sts get-caller-identity\n# Output:\n# {\n#   \"UserId\": \"AROAxxxx:user@example.com\",\n#   \"Account\": \"123456789012\",\n#   \"Arn\": \"arn:aws:sts::123456789012:assumed-role/...\"\n# }",
+        "lang": "bash",
+        "explanation": "First command before any destructive operation. Aliases like <code>alias whoami-aws='aws sts get-caller-identity'</code> save futures. For multi-account, set up named profiles in <code>~/.aws/config</code> and prefix shell prompts with the active profile."
+      }
+    ]
+  }
+}

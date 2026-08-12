@@ -1,0 +1,445 @@
+{
+  "topic": "Go",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is Go and what is it best known for?",
+        "answer": "Go is a compiled, statically typed language designed for simplicity, fast builds, and concurrency. It is popular for backend services, tooling, and cloud infrastructure."
+      },
+      {
+        "question": "How do you declare a variable in Go?",
+        "answer": "Use <code>var name type</code> or short declaration <code>name := value</code> inside functions."
+      },
+      {
+        "question": "What are Go's basic types?",
+        "answer": "Common types include <code>bool</code>, <code>string</code>, <code>int</code>, <code>int64</code>, <code>float64</code>, and <code>byte</code> (alias for <code>uint8</code>)."
+      },
+      {
+        "question": "What is the zero value?",
+        "answer": "Every variable has a default value: numbers are <code>0</code>, booleans are <code>false</code>, strings are empty, pointers are <code>nil</code>."
+      },
+      {
+        "question": "What is a slice and how is it different from an array?",
+        "answer": "Arrays have fixed length; slices are dynamic views over arrays with length and capacity. Slices are used far more often."
+      },
+      {
+        "question": "What does <code>make</code> do?",
+        "answer": "<code>make</code> initializes slices, maps, and channels with allocated internal structures. It returns a ready-to-use value."
+      },
+      {
+        "question": "What is a <code>map</code> in Go?",
+        "answer": "A map is a hash table mapping keys to values, declared as <code>map[keyType]valueType</code>."
+      },
+      {
+        "question": "How do you write a function in Go?",
+        "answer": "Use <code>func name(params) returnType { ... }</code>. Multiple return values are supported."
+      },
+      {
+        "question": "What is a struct?",
+        "answer": "A struct is a composite type that groups fields. It is Go's primary way to model data."
+      },
+      {
+        "question": "What is an interface?",
+        "answer": "An interface defines a set of method signatures. Any type that implements those methods satisfies the interface implicitly."
+      },
+      {
+        "question": "What is a pointer in Go?",
+        "answer": "A pointer holds the address of a value. Use <code>*T</code> to declare a pointer and <code>&amp;</code> to take an address."
+      },
+      {
+        "question": "What are multiple return values used for?",
+        "answer": "Go functions often return a result and an error, e.g., <code>value, err := fn()</code>."
+      },
+      {
+        "question": "What is a package and how is it used?",
+        "answer": "Packages group code and control visibility. Exported identifiers start with a capital letter."
+      },
+      {
+        "question": "What is the difference between <code>len</code> and <code>cap</code> for slices?",
+        "answer": "<code>len</code> is the number of elements in use; <code>cap</code> is the total capacity before reallocation."
+      },
+      {
+        "question": "What does <code>append</code> do?",
+        "answer": "<code>append</code> adds elements to a slice and may allocate a new backing array if capacity is exceeded."
+      },
+      {
+        "question": "What is the blank identifier <code>_</code> used for?",
+        "answer": "It discards values you do not need, such as ignoring one return value from a function."
+      },
+      {
+        "question": "How does <code>if</code> with a short statement work?",
+        "answer": "You can declare and scope a variable in <code>if</code>: <code>if v := f(); v &gt; 0 { ... }</code>."
+      },
+      {
+        "question": "What is a type alias?",
+        "answer": "A type alias gives an existing type a new name: <code>type ID = string</code>. It is not a new distinct type."
+      },
+      {
+        "question": "What is a type definition?",
+        "answer": "A type definition creates a new distinct type: <code>type UserID string</code>. It requires explicit conversions."
+      },
+      {
+        "question": "What is the difference between <code>fmt.Print</code> and <code>fmt.Println</code>?",
+        "answer": "<code>Print</code> writes without a trailing newline; <code>Println</code> adds a newline and spaces between operands."
+      }
+    ],
+    "average": [
+      {
+        "question": "Explain Go's error handling style.",
+        "answer": "Errors are values returned from functions. The common pattern is <code>if err != nil { ... }</code> with explicit handling."
+      },
+      {
+        "question": "What are goroutines?",
+        "answer": "Goroutines are lightweight threads managed by the Go runtime. You start one with <code>go fn()</code>."
+      },
+      {
+        "question": "What are channels?",
+        "answer": "Channels provide typed communication between goroutines. They can be buffered or unbuffered."
+      },
+      {
+        "question": "Buffered vs unbuffered channels?",
+        "answer": "Unbuffered channels synchronize sender and receiver. Buffered channels allow sends to proceed until the buffer is full."
+      },
+      {
+        "question": "What is the <code>defer</code> keyword used for?",
+        "answer": "<code>defer</code> schedules a function call to run when the surrounding function returns, commonly used for cleanup."
+      },
+      {
+        "question": "How does <code>range</code> work over slices and maps?",
+        "answer": "<code>range</code> returns index and value for slices, and key/value pairs for maps. Map iteration order is random."
+      },
+      {
+        "question": "What is method receiver syntax?",
+        "answer": "Methods are functions with receivers: <code>func (t Type) Method()</code>. Pointer receivers modify the original value."
+      },
+      {
+        "question": "What is the difference between <code>new</code> and <code>make</code>?",
+        "answer": "<code>new</code> allocates zeroed memory and returns a pointer. <code>make</code> initializes slices, maps, and channels."
+      },
+      {
+        "question": "How do you handle nil maps and slices?",
+        "answer": "Nil slices are safe to read and append to; nil maps panic on assignment and must be initialized with <code>make</code>."
+      },
+      {
+        "question": "What is the <code>context</code> package used for?",
+        "answer": "It carries deadlines, cancellation signals, and request-scoped values across API boundaries and goroutines."
+      },
+      {
+        "question": "What is <code>panic</code> and <code>recover</code>?",
+        "answer": "<code>panic</code> stops normal execution and unwinds the stack; <code>recover</code> can intercept a panic in a deferred function."
+      },
+      {
+        "question": "What are named return values?",
+        "answer": "You can name return values in the signature, and a bare <code>return</code> returns the current values. Use sparingly for clarity."
+      },
+      {
+        "question": "What is the difference between value and pointer receivers?",
+        "answer": "Value receivers operate on a copy. Pointer receivers can modify the original and avoid copying large structs."
+      },
+      {
+        "question": "How do you implement an interface?",
+        "answer": "No explicit keyword. A type implements an interface by providing all required methods."
+      },
+      {
+        "question": "What is the <code>time</code> package commonly used for?",
+        "answer": "Time parsing/formatting, durations, timers, and deadlines via <code>time.Time</code> and <code>time.Duration</code>."
+      },
+      {
+        "question": "How do you handle JSON in Go?",
+        "answer": "Use <code>encoding/json</code> with struct tags like <code>`json:"name"`</code> for marshaling and unmarshaling."
+      },
+      {
+        "question": "What is the <code>init</code> function?",
+        "answer": "<code>init</code> runs before <code>main</code> and is used for setup. It cannot be called explicitly."
+      },
+      {
+        "question": "What is module mode and <code>go.mod</code>?",
+        "answer": "Modules manage dependencies. <code>go.mod</code> declares the module path and required versions."
+      },
+      {
+        "question": "How do you avoid goroutine leaks?",
+        "answer": "Always provide a cancellation path using context or channels, and ensure goroutines can exit."
+      },
+      {
+        "question": "What is <code>io.Reader</code> and why is it important?",
+        "answer": "It is a minimal interface for reading bytes. Many Go APIs accept <code>io.Reader</code> for flexible input sources."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "Explain escape analysis in Go (high level).",
+        "answer": "The compiler decides whether variables can be stack-allocated or must escape to the heap. Escapes increase GC pressure."
+      },
+      {
+        "question": "What is the Go scheduler (GMP model)?",
+        "answer": "Goroutines (G) are scheduled onto OS threads (M) by processors (P). The runtime multiplexes many goroutines onto fewer threads."
+      },
+      {
+        "question": "What is a data race and how do you detect it?",
+        "answer": "A data race occurs when two goroutines access the same variable concurrently and at least one write occurs without synchronization. Use <code>go test -race</code>."
+      },
+      {
+        "question": "How does Go's garbage collector work (high level)?",
+        "answer": "Go uses a concurrent, tri-color mark-and-sweep GC tuned for low latency. It runs alongside the program."
+      },
+      {
+        "question": "What are sync primitives you commonly use?",
+        "answer": "<code>sync.Mutex</code>, <code>sync.RWMutex</code>, <code>sync.WaitGroup</code>, and <code>sync.Once</code>."
+      },
+      {
+        "question": "What are <code>select</code> statements used for?",
+        "answer": "<code>select</code> waits on multiple channel operations and chooses one that is ready. It enables multiplexing and timeouts."
+      },
+      {
+        "question": "When do you use <code>sync/atomic</code>?",
+        "answer": "For lock-free updates to shared values when a full mutex is too heavy. It provides atomic load/store/add/CAS operations."
+      },
+      {
+        "question": "What is interface satisfaction and type assertions?",
+        "answer": "Types satisfy interfaces implicitly. Type assertions extract the concrete type: <code>v, ok := i.(T)</code>."
+      },
+      {
+        "question": "How do you design APIs with contexts?",
+        "answer": "Accept <code>context.Context</code> as the first parameter, respect deadlines and cancellations, and avoid storing it in structs."
+      },
+      {
+        "question": "What are common performance pitfalls in Go?",
+        "answer": "Excess allocations, large interface conversions, copying big structs, and goroutine leaks. Use pprof to profile."
+      },
+      {
+        "question": "How do you use <code>pprof</code> for profiling?",
+        "answer": "Import <code>net/http/pprof</code> or run <code>go test -bench</code> with <code>-cpuprofile</code>/<code>-memprofile</code> and analyze with <code>go tool pprof</code>."
+      },
+      {
+        "question": "What is a goroutine leak?",
+        "answer": "A goroutine that never exits, often waiting on a channel or blocked on I/O. It can cause memory and resource leaks."
+      },
+      {
+        "question": "Explain <code>sync.Pool</code> usage and risks.",
+        "answer": "<code>sync.Pool</code> caches temporary objects to reduce allocations. It is cleared on GC, so it should not be used as a general cache."
+      },
+      {
+        "question": "What are build tags?",
+        "answer": "Build tags let you include or exclude files at build time using <code>//go:build</code> constraints."
+      },
+      {
+        "question": "How do generics work in Go (high level)?",
+        "answer": "Generics use type parameters with constraints (interfaces) to write reusable, type-safe functions and types."
+      },
+      {
+        "question": "What is <code>unsafe</code> and when is it used?",
+        "answer": "The <code>unsafe</code> package allows low-level memory operations. It can break safety guarantees and should be avoided unless necessary."
+      },
+      {
+        "question": "How do you prevent deadlocks with channels?",
+        "answer": "Ensure every send has a receiver, use buffered channels when appropriate, and use <code>select</code> with timeouts to avoid blocking forever."
+      },
+      {
+        "question": "What is the difference between <code>context.WithCancel</code> and <code>context.WithTimeout</code>?",
+        "answer": "<code>WithCancel</code> provides manual cancellation, while <code>WithTimeout</code> cancels automatically after a duration."
+      },
+      {
+        "question": "How do you handle graceful shutdown in Go services?",
+        "answer": "Listen for OS signals, cancel contexts, stop accepting new work, and wait for in-flight requests to complete."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you explain Go's concurrency model to a beginner?",
+        "answer": "Use goroutines for concurrent tasks and channels to communicate. The runtime schedules goroutines efficiently on a thread pool."
+      },
+      {
+        "question": "Tell me about a time you improved performance in a Go service.",
+        "answer": "Describe the baseline, profiling method, changes (caching, fewer allocations, batching), and measured gains."
+      },
+      {
+        "question": "How do you approach code reviews in Go?",
+        "answer": "Focus on correctness, simplicity, error handling, and concurrency safety. Prefer clear, idiomatic code."
+      },
+      {
+        "question": "How do you handle production incidents?",
+        "answer": "Stabilize, communicate, mitigate, and follow up with a blameless postmortem and action items."
+      },
+      {
+        "question": "How do you handle API evolution in Go services?",
+        "answer": "Version APIs, maintain backward compatibility, and provide clear migration guidance."
+      },
+      {
+        "question": "How do you keep dependencies under control?",
+        "answer": "Use Go modules, pin versions, and regularly audit and update dependencies."
+      },
+      {
+        "question": "How do you estimate work for a Go feature?",
+        "answer": "Break down requirements, data models, error handling, tests, and deployment tasks with buffers for unknowns."
+      },
+      {
+        "question": "How do you ensure reliability for Go microservices?",
+        "answer": "Use timeouts, retries with backoff, circuit breakers, and strong observability (metrics, tracing, logs)."
+      },
+      {
+        "question": "How do you communicate tradeoffs in Go design decisions?",
+        "answer": "Explain simplicity vs flexibility, performance impacts, and maintenance cost, using concrete examples."
+      },
+      {
+        "question": "How do you mentor junior Go developers?",
+        "answer": "Pair on tasks, teach idioms, emphasize testing and profiling, and give actionable code review feedback."
+      },
+      {
+        "question": "How do you explain why Go favors simplicity?",
+        "answer": "Go prioritizes clarity and maintainability over clever abstractions, which helps teams build reliable systems at scale."
+      },
+      {
+        "question": "How do you handle incident communication?",
+        "answer": "Provide frequent updates, state impact clearly, and share a recovery plan with ETA when possible."
+      },
+      {
+        "question": "Tell me about a time you improved observability in a Go service.",
+        "answer": "Discuss adding structured logging, metrics, and tracing, plus dashboards and alerts tied to SLIs/SLOs."
+      },
+      {
+        "question": "How do you balance adding dependencies vs writing your own code?",
+        "answer": "Prefer standard library when possible. Add dependencies when they provide clear value and are maintained and stable."
+      },
+      {
+        "question": "How do you manage risk in a Go deployment?",
+        "answer": "Use canary releases, feature flags, and rollback plans. Monitor key metrics during rollout."
+      },
+      {
+        "question": "How do you organize a Go codebase?",
+        "answer": "Separate packages by domain, keep <code>internal</code> for private code, and avoid overly deep package trees."
+      },
+      {
+        "question": "How do you approach testing strategy in Go?",
+        "answer": "Combine unit tests, integration tests, and table-driven tests. Use interfaces to enable mocking when needed."
+      },
+      {
+        "question": "How do you handle technical debt in Go services?",
+        "answer": "Track debt explicitly, schedule incremental refactors, and guard behavior with tests before changes."
+      },
+      {
+        "question": "How do you evaluate when to use goroutines?",
+        "answer": "Use them when work is independent or I/O-bound. Avoid spawning unbounded goroutines without backpressure."
+      },
+      {
+        "question": "How do you keep Go codebases consistent across teams?",
+        "answer": "Adopt gofmt, static analysis (golangci-lint), and shared review checklists."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Reverse a string.",
+        "code": "func reverse(s string) string {\n  r := []rune(s)\n  for i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {\n    r[i], r[j] = r[j], r[i]\n  }\n  return string(r)\n}",
+        "lang": "go",
+        "explanation": "Use runes to handle Unicode safely."
+      },
+      {
+        "question": "Find the max element in an int slice.",
+        "code": "func max(arr []int) int {\n  m := arr[0]\n  for _, v := range arr[1:] {\n    if v > m {\n      m = v\n    }\n  }\n  return m\n}",
+        "lang": "go",
+        "explanation": "Track a running maximum in one pass."
+      },
+      {
+        "question": "Check if a string is a palindrome.",
+        "code": "func isPalindrome(s string) bool {\n  r := []rune(s)\n  for i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {\n    if r[i] != r[j] {\n      return false\n    }\n  }\n  return true\n}",
+        "lang": "go",
+        "explanation": "Compare runes from both ends."
+      },
+      {
+        "question": "Count character frequency.",
+        "code": "func freq(s string) map[rune]int {\n  m := make(map[rune]int)\n  for _, r := range s {\n    m[r]++\n  }\n  return m\n}",
+        "lang": "go",
+        "explanation": "Use a map from rune to count."
+      },
+      {
+        "question": "Merge two sorted slices.",
+        "code": "func merge(a, b []int) []int {\n  out := make([]int, 0, len(a)+len(b))\n  i, j := 0, 0\n  for i < len(a) && j < len(b) {\n    if a[i] <= b[j] {\n      out = append(out, a[i])\n      i++\n    } else {\n      out = append(out, b[j])\n      j++\n    }\n  }\n  out = append(out, a[i:]...)\n  out = append(out, b[j:]...)\n  return out\n}",
+        "lang": "go",
+        "explanation": "Two pointers, then append the remainder."
+      },
+      {
+        "question": "Two-sum (return indices).",
+        "code": "func twoSum(nums []int, target int) (int, int) {\n  m := make(map[int]int)\n  for i, v := range nums {\n    if j, ok := m[target-v]; ok {\n      return j, i\n    }\n    m[v] = i\n  }\n  return -1, -1\n}",
+        "lang": "go",
+        "explanation": "Use a hash map for O(n) lookups."
+      },
+      {
+        "question": "Compute factorial iteratively.",
+        "code": "func factorial(n int) int {\n  res := 1\n  for i := 2; i <= n; i++ {\n    res *= i\n  }\n  return res\n}",
+        "lang": "go",
+        "explanation": "Iterative loop avoids recursion."
+      },
+      {
+        "question": "Binary search in a sorted slice.",
+        "code": "func binarySearch(arr []int, target int) int {\n  lo, hi := 0, len(arr)-1\n  for lo <= hi {\n    mid := lo + (hi-lo)/2\n    if arr[mid] == target {\n      return mid\n    }\n    if arr[mid] < target {\n      lo = mid + 1\n    } else {\n      hi = mid - 1\n    }\n  }\n  return -1\n}",
+        "lang": "go",
+        "explanation": "Classic O(log n) search."
+      },
+      {
+        "question": "Deduplicate a slice while preserving order.",
+        "code": "func dedupe(arr []int) []int {\n  seen := make(map[int]bool)\n  out := make([]int, 0, len(arr))\n  for _, v := range arr {\n    if !seen[v] {\n      seen[v] = true\n      out = append(out, v)\n    }\n  }\n  return out\n}",
+        "lang": "go",
+        "explanation": "Track seen values in a map and append once."
+      },
+      {
+        "question": "Implement FizzBuzz.",
+        "code": "func fizzBuzz(n int) []string {\n  out := make([]string, 0, n)\n  for i := 1; i <= n; i++ {\n    if i%15 == 0 {\n      out = append(out, \"FizzBuzz\")\n    } else if i%3 == 0 {\n      out = append(out, \"Fizz\")\n    } else if i%5 == 0 {\n      out = append(out, \"Buzz\")\n    } else {\n      out = append(out, fmt.Sprint(i))\n    }\n  }\n  return out\n}",
+        "lang": "go",
+        "explanation": "Handle multiples of 3 and 5 first."
+      },
+      {
+        "question": "Check balanced parentheses.",
+        "code": "func isBalanced(s string) bool {\n  st := make([]rune, 0, len(s))\n  for _, r := range s {\n    if r == '(' {\n      st = append(st, r)\n    } else if r == ')' {\n      if len(st) == 0 {\n        return false\n      }\n      st = st[:len(st)-1]\n    }\n  }\n  return len(st) == 0\n}",
+        "lang": "go",
+        "explanation": "Use a slice as a stack."
+      },
+      {
+        "question": "Compute Fibonacci iteratively.",
+        "code": "func fib(n int) int {\n  if n <= 1 {\n    return n\n  }\n  a, b := 0, 1\n  for i := 2; i <= n; i++ {\n    a, b = b, a+b\n  }\n  return b\n}",
+        "lang": "go",
+        "explanation": "Iterative DP avoids recursion."
+      },
+      {
+        "question": "Count words in a string.",
+        "code": "func countWords(s string) int {\n  fields := strings.Fields(s)\n  return len(fields)\n}",
+        "lang": "go",
+        "explanation": "<code>strings.Fields</code> splits on any whitespace."
+      },
+      {
+        "question": "Find the first non-repeating character.",
+        "code": "func firstNonRepeating(s string) rune {\n  counts := make(map[rune]int)\n  order := make([]rune, 0, len(s))\n  for _, r := range s {\n    if _, ok := counts[r]; !ok {\n      order = append(order, r)\n    }\n    counts[r]++\n  }\n  for _, r := range order {\n    if counts[r] == 1 {\n      return r\n    }\n  }\n  return 0\n}",
+        "lang": "go",
+        "explanation": "Track counts and insertion order to find the first unique rune."
+      },
+      {
+        "question": "Find the second largest number in a slice.",
+        "code": "func secondLargest(arr []int) int {\n  first := math.MinInt\n  second := math.MinInt\n  for _, v := range arr {\n    if v > first {\n      second = first\n      first = v\n    } else if v > second && v < first {\n      second = v\n    }\n  }\n  return second\n}",
+        "lang": "go",
+        "explanation": "Track the largest and second largest in one pass."
+      },
+      {
+        "question": "Sum all numbers in a slice.",
+        "code": "func sum(arr []int) int {\n  total := 0\n  for _, v := range arr {\n    total += v\n  }\n  return total\n}",
+        "lang": "go",
+        "explanation": "Accumulate in a loop."
+      },
+      {
+        "question": "Rotate a slice right by k.",
+        "code": "func rotateRight(arr []int, k int) []int {\n  n := len(arr)\n  if n == 0 {\n    return arr\n  }\n  k %= n\n  out := append([]int{}, arr[n-k:]...)\n  out = append(out, arr[:n-k]...)\n  return out\n}",
+        "lang": "go",
+        "explanation": "Use slice concatenation with modulo for k."
+      },
+      {
+        "question": "Check if two strings are anagrams.",
+        "code": "func isAnagram(a, b string) bool {\n  if len(a) != len(b) {\n    return false\n  }\n  counts := make(map[rune]int)\n  for _, r := range a {\n    counts[r]++\n  }\n  for _, r := range b {\n    counts[r]--\n    if counts[r] < 0 {\n      return false\n    }\n  }\n  return true\n}",
+        "lang": "go",
+        "explanation": "Count runes and ensure counts balance."
+      },
+      {
+        "question": "Find the intersection of two slices.",
+        "code": "func intersection(a, b []int) []int {\n  set := make(map[int]bool)\n  for _, v := range a {\n    set[v] = true\n  }\n  out := make([]int, 0)\n  seen := make(map[int]bool)\n  for _, v := range b {\n    if set[v] && !seen[v] {\n      out = append(out, v)\n      seen[v] = true\n    }\n  }\n  return out\n}",
+        "lang": "go",
+        "explanation": "Use a set to check membership and avoid duplicates."
+      }
+    ]
+  }
+}

@@ -1,0 +1,463 @@
+{
+  "topic": "Git",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is Git?",
+        "answer": "Git is a distributed version control system. Every developer has a full repository history locally, which enables fast branching, offline work, and robust collaboration."
+      },
+      {
+        "question": "What is the difference between Git and GitHub?",
+        "answer": "Git is the version control tool. GitHub is a hosting/collaboration platform for Git repositories (PRs, issues, CI, permissions, code review)."
+      },
+      {
+        "question": "What is a repository (repo)?",
+        "answer": "A repo is a directory tracked by Git, containing your project files plus a <code>.git</code> folder holding history, branches, tags, and config."
+      },
+      {
+        "question": "What is a commit?",
+        "answer": "A commit is a snapshot of your project plus metadata (author, message, parent commit IDs). Commits form a directed acyclic graph (DAG)."
+      },
+      {
+        "question": "Working tree vs staging area vs commit history?",
+        "answer": "Working tree = your files. Staging area (index) = what will go into the next commit. History = committed snapshots. The index is the key idea that separates Git from many simpler VCS tools."
+      },
+      {
+        "question": "What does <code>git status</code> show?",
+        "answer": "It shows which files are untracked, modified, staged, and which branch you are on, plus hints for next actions."
+      },
+      {
+        "question": "What does <code>git add</code> do?",
+        "answer": "It stages changes: it writes the selected file content into the index so it will be included in the next commit."
+      },
+      {
+        "question": "What does <code>git commit</code> do?",
+        "answer": "It creates a new commit object from the staged content, updates the current branch pointer, and records the message and author metadata."
+      },
+      {
+        "question": "What is a branch in Git?",
+        "answer": "A branch is just a movable pointer (a name) to a commit. Creating a branch is cheap because it doesn’t copy files; it just creates a new pointer."
+      },
+      {
+        "question": "What is <code>HEAD</code>?",
+        "answer": "<code>HEAD</code> points to your current checkout (usually a branch). When you commit, Git advances the branch that <code>HEAD</code> points to."
+      },
+      {
+        "question": "What is a remote?",
+        "answer": "A remote is a named reference to another repo (commonly <code>origin</code>). Remotes track remote branches like <code>origin/main</code>."
+      },
+      {
+        "question": "What is <code>git fetch</code> vs <code>git pull</code>?",
+        "answer": "<code>fetch</code> downloads remote commits/refs without changing your working branch. <code>pull</code> = fetch + integrate (merge or rebase) into your current branch."
+      },
+      {
+        "question": "What is a merge?",
+        "answer": "A merge integrates changes from one branch into another, often creating a merge commit with two parents when histories diverged."
+      },
+      {
+        "question": "What is a merge conflict?",
+        "answer": "A conflict happens when Git can’t automatically reconcile changes (same lines changed, or delete/modify conflicts). You resolve by editing files, then staging and completing the merge/rebase."
+      },
+      {
+        "question": "What is <code>.gitignore</code>?",
+        "answer": "A file that tells Git which paths to treat as untracked/ignored (build artifacts, secrets, local configs). It does not remove files already tracked."
+      },
+      {
+        "question": "What is the difference between tracked and untracked files?",
+        "answer": "Tracked files are already in Git history (or staged). Untracked files exist in the directory but Git isn’t managing them yet."
+      },
+      {
+        "question": "What is a tag?",
+        "answer": "A tag is a named pointer to a specific commit, commonly used for releases (e.g., <code>v1.2.0</code>). Annotated tags store metadata and are preferred for releases."
+      },
+      {
+        "question": "What does <code>git log</code> show?",
+        "answer": "It shows commit history (messages, authors, dates). With flags you can show graphs, patches, or concise summaries."
+      },
+      {
+        "question": "What is <code>origin/main</code> vs <code>main</code>?",
+        "answer": "<code>main</code> is your local branch. <code>origin/main</code> is a remote-tracking branch (your local record of the remote’s <code>main</code>)."
+      },
+      {
+        "question": "What does <code>git clone</code> do?",
+        "answer": "It copies a remote repository to your machine, sets up a remote named <code>origin</code>, and checks out the default branch. It also fetches history (unless you use shallow/partial clone options)."
+      },
+      {
+        "question": "What is a pull request (PR)",
+        "answer": "A pull request proposes changes from a branch and requests review before merging into a target branch (e.g., <code>main</code>).\nTypically includes the diff + description, automated checks (CI/tests), review/approvals, and a merge method (merge/squash/rebase).\nPRs make changes reviewable, traceable, and gated by quality checks."
+      },
+      {
+        "question": "How do you discard local changes",
+        "answer": "Depends on tracked vs untracked changes:\n- Discard changes in a file: <code>git restore path/to/file</code>\n- Discard all tracked changes: <code>git restore .</code>\n- Unstage: <code>git restore --staged .</code>\n- Remove untracked files/dirs: <code>git clean -fd</code> (use <code>-n</code> to preview)\nIf you might want them later, use <code>git stash -u</code>."
+      }
+    ],
+    "average": [
+      {
+        "question": "Merge vs rebase — when do you choose each?",
+        "answer": "Merge preserves history as it happened (good for shared branches). Rebase rewrites commits on top of a new base (clean linear history) and is best for local feature branches before pushing."
+      },
+      {
+        "question": "What is a fast-forward merge?",
+        "answer": "If the target branch is an ancestor of the source branch, Git can move the pointer forward with no merge commit. No divergence, so no new node needed."
+      },
+      {
+        "question": "What is <code>git rebase -i</code> used for?",
+        "answer": "Interactive rebase lets you rewrite local commit history: squash/fixup commits, reorder, edit messages, or split commits. Great for making PR history reviewable."
+      },
+      {
+        "question": "What’s the difference between <code>git revert</code> and <code>git reset</code>?",
+        "answer": "Revert creates a new commit that undoes changes (safe on shared branches). Reset moves branch pointers (rewrites history) and should be used carefully, mostly locally."
+      },
+      {
+        "question": "Explain <code>--soft</code>, <code>--mixed</code>, <code>--hard</code> reset.",
+        "answer": "<code>--soft</code> moves <code>HEAD</code> only (keeps index + working tree). <code>--mixed</code> resets index (keeps working tree). <code>--hard</code> resets both index and working tree (discard local changes)."
+      },
+      {
+        "question": "What is <code>git stash</code> and when use it?",
+        "answer": "It temporarily shelves uncommitted changes so you can switch branches cleanly. Use it for short-lived context switches; for longer work, commit to a WIP branch."
+      },
+      {
+        "question": "How do you resolve a merge conflict safely?",
+        "answer": "Understand both sides’ intent, edit to the correct combined result, run tests/build, then stage and complete the merge/rebase. Avoid resolving by blindly choosing “ours/theirs”."
+      },
+      {
+        "question": "What is <code>git cherry-pick</code>?",
+        "answer": "It applies a specific commit (or range) onto your current branch, creating a new commit. Useful for backports and hotfixes."
+      },
+      {
+        "question": "What is <code>git reflog</code>?",
+        "answer": "A local log of where <code>HEAD</code> and branch tips have pointed. It’s the emergency recovery tool for “I lost a commit after reset/rebase”."
+      },
+      {
+        "question": "How do you undo a pushed commit on a shared branch?",
+        "answer": "Prefer <code>git revert</code> to create an explicit undo commit. Avoid force-pushing shared branches unless your team explicitly allows it."
+      },
+      {
+        "question": "What are upstream tracking branches?",
+        "answer": "A local branch can track a remote branch (e.g., <code>main</code> tracks <code>origin/main</code>) so <code>git pull</code>/<code>git push</code> know the default remote ref."
+      },
+      {
+        "question": "What is <code>git diff</code> showing (working tree vs staged)?",
+        "answer": "<code>git diff</code> shows working tree vs index. <code>git diff --staged</code> shows index vs last commit. This distinction prevents “I thought I committed that” mistakes."
+      },
+      {
+        "question": "What is <code>.gitattributes</code> used for?",
+        "answer": "It configures path-specific behavior: line endings, diff drivers, merge drivers, linguist hints, and treating files as binary/text."
+      },
+      {
+        "question": "What is a “detached HEAD” state?",
+        "answer": "When you checkout a commit directly (not a branch), <code>HEAD</code> points to that commit. New commits won’t belong to a named branch unless you create one."
+      },
+      {
+        "question": "What is a PR and why do teams use it?",
+        "answer": "A Pull Request is a review + merge workflow: it bundles code changes, discussion, checks, and approvals. It improves quality and knowledge sharing."
+      },
+      {
+        "question": "How do you keep a feature branch up to date?",
+        "answer": "Fetch then merge/rebase from <code>main</code>. Common: <code>git fetch origin</code> then <code>git rebase origin/main</code> (for local clean history) before opening/updating a PR."
+      },
+      {
+        "question": "What is <code>git blame</code> used for?",
+        "answer": "It shows which commit last modified each line. Use it to find context and discussions, not to assign blame; the goal is understanding."
+      },
+      {
+        "question": "What is <code>git bisect</code>?",
+        "answer": "Binary search over commits to find the first bad commit. You mark commits as good/bad and Git narrows the range quickly."
+      },
+      {
+        "question": "How do tags differ from branches?",
+        "answer": "Branches move as you commit; tags are intended to be fixed pointers to specific commits (like releases)."
+      },
+      {
+        "question": "How do you update a fork with upstream changes?",
+        "answer": "Add an <code>upstream</code> remote once, then fetch and rebase/merge: <code>git remote add upstream URL</code>, <code>git fetch upstream</code>, then <code>git rebase upstream/main</code> (or merge). Push the updated branch to your fork."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "How does Git store content (blobs/trees/commits)?",
+        "answer": "Git stores objects by content hash: <strong>blob</strong> = file content, <strong>tree</strong> = directory listing (names → blobs/trees), <strong>commit</strong> = snapshot root tree + parents + metadata."
+      },
+      {
+        "question": "What is <code>git gc</code> and what are packfiles?",
+        "answer": "Garbage collection compresses loose objects into packfiles and prunes unreachable objects. Packfiles store deltas efficiently to reduce disk usage and speed transfers."
+      },
+      {
+        "question": "Why are commits identified by SHA hashes?",
+        "answer": "The hash is a content-address: it changes if the commit content/metadata changes, providing integrity. Rewriting history changes commit IDs, which is why force pushes are disruptive."
+      },
+      {
+        "question": "What is a merge commit vs squash merge?",
+        "answer": "Merge commit preserves all commits and records branch topology. Squash merge condenses a PR into one commit on the target branch (clean history) but loses granular commit structure."
+      },
+      {
+        "question": "What is <code>git rerere</code>?",
+        "answer": "“Reuse recorded resolution” records how you resolved a conflict and can auto-apply the same resolution if the conflict reappears later (useful in long-lived rebases)."
+      },
+      {
+        "question": "What are submodules and why are they tricky?",
+        "answer": "A submodule pins another repo at a specific commit. Tricky parts: separate clone/update steps, detached HEAD inside submodule, and review/CI complexity. Many teams prefer subtrees or monorepo."
+      },
+      {
+        "question": "What is <code>git worktree</code>?",
+        "answer": "It lets you check out multiple branches in separate directories sharing one <code>.git</code> object store. Great for parallel work without stashing/switching."
+      },
+      {
+        "question": "What’s the difference between <code>rebase</code> and <code>cherry-pick</code> internally?",
+        "answer": "Both replay commits by applying diffs onto a new base, creating new commit IDs. Rebase replays a sequence to a new base; cherry-pick replays selected commits."
+      },
+      {
+        "question": "What is a partial clone / shallow clone?",
+        "answer": "Shallow clone (<code>--depth</code>) truncates history. Partial clone can omit blobs until needed. Both reduce initial download but can break some operations (full history, certain merges)."
+      },
+      {
+        "question": "Explain signed commits/tags.",
+        "answer": "Signing (GPG/SSH) cryptographically proves the author identity for commits/tags. Many orgs require signed commits for supply-chain integrity."
+      },
+      {
+        "question": "What is <code>git filter-repo</code> / history rewriting used for?",
+        "answer": "Rewrite history to remove secrets, purge large files, or restructure paths. It changes commit IDs across history, so it requires coordination and force pushes."
+      },
+      {
+        "question": "How do line ending settings cause noisy diffs?",
+        "answer": "CRLF vs LF conversions can make entire files look changed. Fix by consistent settings: <code>core.autocrlf</code> and <code>.gitattributes</code> (e.g., <code>text eol=lf</code>)."
+      },
+      {
+        "question": "What is the index (staging area) conceptually?",
+        "answer": "The index is a proposed next tree snapshot. It allows partial staging (stage only some hunks) and is the bridge between working files and commits."
+      },
+      {
+        "question": "What is the “three-way merge” algorithm?",
+        "answer": "Git uses the merge base (common ancestor) plus the two branch tips to compute changes from base → each side, then combines them. Conflicts occur when the same region changes incompatibly."
+      },
+      {
+        "question": "What are merge strategies (<code>ours</code>, <code>theirs</code>, recursive)?",
+        "answer": "Strategies define how merges are computed. The default recursive strategy handles renames and complex histories. “ours/theirs” can force preference but can hide real conflicts if misused."
+      },
+      {
+        "question": "How does rename detection work?",
+        "answer": "Git usually detects renames heuristically by content similarity, not by storing “rename” events. That’s why diffs can show delete/add unless similarity threshold is met."
+      },
+      {
+        "question": "What is <code>git replace</code>?",
+        "answer": "It can temporarily substitute one object for another (e.g., pretend a different parent). Useful for experimenting; typically not shared in normal workflows."
+      },
+      {
+        "question": "How do you recover from an accidental <code>git reset --hard</code>?",
+        "answer": "Use <code>git reflog</code> to find the previous <code>HEAD</code> commit hash, then reset back to it. If it was committed, it’s almost always recoverable."
+      },
+      {
+        "question": "What’s a good policy for force pushes?",
+        "answer": "Allow force-push on personal feature branches, block on protected branches (main/release). Require PRs and CI checks. The goal is predictable collaboration."
+      },
+      {
+        "question": "What are reachable vs unreachable objects in Git?",
+        "answer": "Reachable objects are referenced by branches/tags/<code>HEAD</code>. Unreachable objects can remain after history rewrites (rebase/reset) until GC prunes them. This is why reflog-based recovery often works if you act quickly."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you write good commit messages?",
+        "answer": "Use an imperative subject (“Fix”, “Add”), explain <em>why</em> in the body, and keep commits scoped. A good message helps future debugging more than a perfect diff."
+      },
+      {
+        "question": "How do you structure work into commits for a PR?",
+        "answer": "Commit in logical steps that each keep the build/tests passing if possible. Avoid “random changes” commits; reviewers read commits as a story."
+      },
+      {
+        "question": "How do you handle code review feedback?",
+        "answer": "Respond with changes or discussion, keep the conversation in the PR, and avoid rewriting history in a way that invalidates review unless your team prefers rebases."
+      },
+      {
+        "question": "What do you do when you’re blocked by merge conflicts?",
+        "answer": "First update from main, resolve systematically, run tests, and ask for help if the domain logic is unclear. Conflicts are often a signal to coordinate with the other author."
+      },
+      {
+        "question": "How do you prevent long-lived branches?",
+        "answer": "Ship small, integrate often, use feature flags, and keep PRs small. Long branches rot and create hard merges."
+      },
+      {
+        "question": "How do you coordinate hotfixes and releases in Git?",
+        "answer": "Use protected release branches/tags, cherry-pick fixes, and keep a clear policy: what goes to main vs release branches. Automate versioning and changelogs."
+      },
+      {
+        "question": "How do you keep a repo approachable for new contributors?",
+        "answer": "Clear README, consistent branching model, good issues, CI checks, and simple build steps. Git hygiene is a team productivity multiplier."
+      },
+      {
+        "question": "Tell me about a time you recovered from a Git mistake.",
+        "answer": "Explain the scenario (bad rebase/reset), how you used <code>reflog</code> or revert, and what guardrail you added (protected branches, safer commands, better branching discipline)."
+      },
+      {
+        "question": "How do you decide between merge commits vs squash merges as a team?",
+        "answer": "Optimize for your debugging and release process. Squash keeps main tidy; merge commits preserve full context. Consistency matters more than the choice."
+      },
+      {
+        "question": "How do you handle a teammate force-pushing a shared branch?",
+        "answer": "Communicate quickly, use <code>reflog</code> if needed, and update the policy to prevent recurrence (branch protection). Avoid blame; focus on process."
+      },
+      {
+        "question": "What’s your approach to naming branches?",
+        "answer": "Use consistent, searchable names like <code>feature/user-auth</code> or <code>bugfix/null-pointer</code>. Include ticket IDs if your org uses them."
+      },
+      {
+        "question": "What’s your approach to resolving conflicting code style changes?",
+        "answer": "Prefer automated formatters and run them in CI. Massive reformatting should be isolated from functional changes to reduce review noise."
+      },
+      {
+        "question": "How do you use Git history to debug production issues?",
+        "answer": "Find the first bad release, compare tags, use <code>git bisect</code> if needed, and read PRs/commits for intent. Good history turns incidents into search problems."
+      },
+      {
+        "question": "How do you keep secrets out of Git?",
+        "answer": "Use secret managers, add patterns to <code>.gitignore</code>, enforce pre-commit/CI secret scanning, and rotate if anything leaks. Prevention beats cleanup."
+      },
+      {
+        "question": "How do you mentor juniors on Git?",
+        "answer": "Teach the mental model (working tree/index/HEAD), safe undo patterns, and encourage small PRs. Pair on conflict resolution so it’s not scary."
+      },
+      {
+        "question": "How do you handle large binary files in Git?",
+        "answer": "Avoid storing large binaries directly; use Git LFS or artifact storage. Large binaries bloat history permanently."
+      },
+      {
+        "question": "How do you keep PRs reviewable?",
+        "answer": "Limit scope, provide context, include tests, and separate refactors from feature changes. Reviewability is a design constraint."
+      },
+      {
+        "question": "What is trunk-based development?",
+        "answer": "A workflow where developers integrate frequently into a shared main branch, using small branches and feature flags. It minimizes merge pain and accelerates feedback."
+      },
+      {
+        "question": "What does “protected branch” mean?",
+        "answer": "A policy enforced by the hosting platform: require PRs, reviews, CI checks, and block force pushes/deletes. It prevents common failure modes."
+      },
+      {
+        "question": "How do you handle monorepo Git workflows?",
+        "answer": "Keep changes small, rely on CI to scope testing, use CODEOWNERS for review routing, and consider sparse checkout/partial clone for performance."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Initialize a new repo and make the first commit.",
+        "code": "git init\ngit add .\ngit commit -m \"Initial commit\"",
+        "lang": "bash",
+        "explanation": "<code>git add</code> stages, <code>git commit</code> snapshots the staged state."
+      },
+      {
+        "question": "Create a new branch and switch to it.",
+        "code": "git switch -c feature/my-change",
+        "lang": "bash",
+        "explanation": "<code>-c</code> creates the branch and checks it out."
+      },
+      {
+        "question": "Stage only part of a file (interactive add).",
+        "code": "git add -p path/to/file.py",
+        "lang": "bash",
+        "explanation": "Patch mode lets you stage hunks, not entire files."
+      },
+      {
+        "question": "Amend the last commit (message + content).",
+        "code": "git add .\ngit commit --amend",
+        "lang": "bash",
+        "explanation": "Amend rewrites the last commit; don’t use after pushing to shared branches."
+      },
+      {
+        "question": "Undo local changes in one file (discard working tree edits).",
+        "code": "git restore path/to/file",
+        "lang": "bash",
+        "explanation": "This resets the working copy to match the index/HEAD depending on flags."
+      },
+      {
+        "question": "Unstage a file (keep changes in working tree).",
+        "code": "git restore --staged path/to/file",
+        "lang": "bash",
+        "explanation": "Moves content out of the index; your edits remain."
+      },
+      {
+        "question": "Fetch remote updates without merging.",
+        "code": "git fetch origin",
+        "lang": "bash",
+        "explanation": "Updates remote-tracking branches like <code>origin/main</code>."
+      },
+      {
+        "question": "Rebase your branch on top of latest main.",
+        "code": "git fetch origin\ngit rebase origin/main",
+        "lang": "bash",
+        "explanation": "Replays your commits onto the updated base."
+      },
+      {
+        "question": "Abort a rebase after conflicts.",
+        "code": "git rebase --abort",
+        "lang": "bash",
+        "explanation": "Returns you to the pre-rebase state."
+      },
+      {
+        "question": "Continue a rebase after resolving conflicts.",
+        "code": "git add .\ngit rebase --continue",
+        "lang": "bash",
+        "explanation": "Stage the resolved files, then continue the replay."
+      },
+      {
+        "question": "Revert a commit that is already pushed.",
+        "code": "git revert <commit_sha>",
+        "lang": "bash",
+        "explanation": "Creates a new commit that undoes the specified commit."
+      },
+      {
+        "question": "Recover a lost commit using reflog.",
+        "code": "git reflog\n# find the prior HEAD sha\ngit reset --hard <sha>",
+        "lang": "bash",
+        "explanation": "Reflog records where HEAD pointed even across rewrites."
+      },
+      {
+        "question": "Cherry-pick a commit onto your branch.",
+        "code": "git cherry-pick <commit_sha>",
+        "lang": "bash",
+        "explanation": "Applies that commit’s changes as a new commit on your branch."
+      },
+      {
+        "question": "Create an annotated tag and push it.",
+        "code": "git tag -a v1.0.0 -m \"Release v1.0.0\"\ngit push origin v1.0.0",
+        "lang": "bash",
+        "explanation": "Annotated tags store metadata and are common for releases."
+      },
+      {
+        "question": "Find the first bad commit with bisect.",
+        "code": "git bisect start\ngit bisect bad\ngit bisect good <known_good_sha>\n# test each step, then mark good/bad\n# finally:\ngit bisect reset",
+        "lang": "bash",
+        "explanation": "Bisect narrows the culprit in O(log N) steps."
+      },
+      {
+        "question": "Show a concise graph log.",
+        "code": "git log --oneline --graph --decorate --all --max-count=20",
+        "lang": "bash",
+        "explanation": "Great for understanding branch topology quickly."
+      },
+      {
+        "question": "List files changed between two refs.",
+        "code": "git diff --name-only main..feature/my-change",
+        "lang": "bash",
+        "explanation": "Use this to sanity-check PR scope."
+      },
+      {
+        "question": "Create a worktree for another branch.",
+        "code": "git worktree add ../repo-main main",
+        "lang": "bash",
+        "explanation": "Now you have two checkouts sharing one object store."
+      },
+      {
+        "question": "Create a helpful alias for pretty logs.",
+        "code": "git config --global alias.lg \"log --oneline --graph --decorate\"",
+        "lang": "bash",
+        "explanation": "Aliases reduce command friction; keep them team-consistent if shared."
+      },
+      {
+        "question": "Fix the last commit without changing its message.",
+        "code": "git commit --amend --no-edit",
+        "lang": "bash",
+        "explanation": "Useful if you forgot to add a file to the last commit."
+      }
+    ]
+  }
+}

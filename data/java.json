@@ -1,0 +1,409 @@
+{
+  "topic": "Java",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is Java and why is it popular?",
+        "answer": "Java is a statically typed, object-oriented language that compiles to JVM bytecode. The JVM provides portability (write once, run anywhere), strong tooling, and a large ecosystem for backend, Android, and enterprise systems."
+      },
+      {
+        "question": "What is the difference between JDK, JRE, and JVM?",
+        "answer": "The JVM executes bytecode. The JRE = JVM + standard libraries to run apps. The JDK = JRE + compilers and tools (javac, javadoc, debugger) to build apps."
+      },
+      {
+        "question": "List Java primitive types.",
+        "answer": "<code>byte, short, int, long, float, double, char, boolean</code>. Everything else is a reference type."
+      },
+      {
+        "question": "What is the difference between a class and an object?",
+        "answer": "A class is a blueprint (fields, methods). An object is a runtime instance created from that class with its own state."
+      },
+      {
+        "question": "What is the correct <code>main</code> method signature?",
+        "answer": "<code>public static void main(String[] args)</code>. The JVM calls this entry point when launching a program."
+      },
+      {
+        "question": "What is the difference between <code>==</code> and <code>equals()</code>?",
+        "answer": "<code>==</code> compares references for objects (identity). <code>equals()</code> compares values (if overridden). For primitives, <code>==</code> compares values."
+      },
+      {
+        "question": "Why is <code>String</code> immutable?",
+        "answer": "Immutability enables safe sharing, caching (string pool), and thread safety. For repeated concatenation, prefer <code>StringBuilder</code>."
+      },
+      {
+        "question": "What are access modifiers in Java?",
+        "answer": "<code>public</code> (everywhere), <code>protected</code> (package + subclasses), package-private (no keyword), and <code>private</code> (class only)."
+      },
+      {
+        "question": "What is inheritance and how does <code>interface</code> differ from <code>class</code>?",
+        "answer": "Inheritance lets a class extend another class. Interfaces define a contract; a class can implement multiple interfaces but extend only one class."
+      },
+      {
+        "question": "Checked vs unchecked exceptions?",
+        "answer": "Checked exceptions must be declared or handled (e.g., <code>IOException</code>). Unchecked exceptions extend <code>RuntimeException</code> and are optional to handle."
+      },
+      {
+        "question": "What is Java bytecode?",
+        "answer": "Bytecode is the platform-neutral instruction set produced by the Java compiler. The JVM interprets or JIT-compiles it to native code."
+      },
+      {
+        "question": "What is a package in Java?",
+        "answer": "A package is a namespace that groups related classes and avoids name collisions. It also controls access via package-private visibility."
+      },
+      {
+        "question": "What is a constructor and how is it different from a method?",
+        "answer": "A constructor initializes new objects and has the same name as the class with no return type. Methods define behavior and have return types."
+      },
+      {
+        "question": "What are the default values for instance fields?",
+        "answer": "Numeric types default to <code>0</code> (or <code>0.0</code>), <code>boolean</code> to <code>false</code>, <code>char</code> to <code>\u0000</code>, and references to <code>null</code>. Local variables have no default."
+      },
+      {
+        "question": "Stack vs heap (high level)?",
+        "answer": "The stack stores method frames and local variables; the heap stores objects. Stack is fast and scoped to a thread; heap is shared and managed by GC."
+      },
+      {
+        "question": "What is method overloading?",
+        "answer": "Defining multiple methods with the same name but different parameter lists in the same class. The compiler picks the best match at compile time."
+      },
+      {
+        "question": "What is method overriding?",
+        "answer": "A subclass provides its own implementation of a superclass method with the same signature. It enables runtime polymorphism."
+      },
+      {
+        "question": "What does <code>static</code> mean for fields and methods?",
+        "answer": "<code>static</code> members belong to the class, not instances. They are shared across all objects and can be accessed via the class name."
+      },
+      {
+        "question": "What is an <code>enum</code>?",
+        "answer": "An <code>enum</code> defines a fixed set of constants as a type-safe class. Enums can have fields and methods."
+      },
+      {
+        "question": "What is autoboxing and unboxing?",
+        "answer": "Autoboxing converts primitives to wrapper objects (e.g., <code>int</code> to <code>Integer</code>), and unboxing converts wrappers back to primitives."
+      }
+    ],
+    "average": [
+      {
+        "question": "Explain the OOP pillars.",
+        "answer": "Encapsulation, abstraction, inheritance, and polymorphism. Together they structure code, hide complexity, and enable reuse."
+      },
+      {
+        "question": "ArrayList vs LinkedList?",
+        "answer": "<code>ArrayList</code> has fast random access (O(1)) and slow inserts in the middle. <code>LinkedList</code> has fast inserts/removals given a node, but slow random access (O(n))."
+      },
+      {
+        "question": "What is the <code>equals</code>/<code>hashCode</code> contract?",
+        "answer": "Equal objects must have equal hash codes. If <code>equals</code> is overridden, <code>hashCode</code> must be too, or hash-based collections break."
+      },
+      {
+        "question": "HashMap vs Hashtable?",
+        "answer": "<code>HashMap</code> is not synchronized and allows <code>null</code> keys/values. <code>Hashtable</code> is legacy, synchronized, and slower. Prefer <code>ConcurrentHashMap</code> for concurrency."
+      },
+      {
+        "question": "What are generics and why use them?",
+        "answer": "Generics add compile-time type safety and remove casts. Example: <code>List<String></code> ensures only strings are stored."
+      },
+      {
+        "question": "What does <code>final</code> mean for variables, methods, and classes?",
+        "answer": "Variables cannot be reassigned, methods cannot be overridden, classes cannot be extended. It improves safety and optimization opportunities."
+      },
+      {
+        "question": "What is try-with-resources?",
+        "answer": "A <code>try</code> block that auto-closes resources implementing <code>AutoCloseable</code>. It reduces boilerplate and avoids leaks."
+      },
+      {
+        "question": "How does garbage collection work in Java (high level)?",
+        "answer": "The JVM tracks reachable objects and reclaims unreachable ones. Modern collectors are generational and try to minimize pause times."
+      },
+      {
+        "question": "What is the difference between <code>StringBuilder</code> and <code>StringBuffer</code>?",
+        "answer": "<code>StringBuilder</code> is faster but not thread-safe. <code>StringBuffer</code> is synchronized and slower; rarely needed today."
+      },
+      {
+        "question": "What is <code>Optional</code> and when should you use it?",
+        "answer": "<code>Optional</code> is a container that may or may not hold a value. Use it for return types to make absence explicit, not for fields."
+      },
+      {
+        "question": "What are default methods in interfaces?",
+        "answer": "Default methods provide a method body in an interface. They allow adding new methods without breaking existing implementations."
+      },
+      {
+        "question": "Comparable vs Comparator?",
+        "answer": "<code>Comparable</code> defines natural ordering on the class itself. <code>Comparator</code> defines external ordering and can implement multiple sort strategies."
+      },
+      {
+        "question": "List vs Set vs Map?",
+        "answer": "<code>List</code> is ordered and allows duplicates. <code>Set</code> is unique and usually unordered. <code>Map</code> stores key-value pairs with unique keys."
+      },
+      {
+        "question": "What are fail-fast iterators?",
+        "answer": "They throw <code>ConcurrentModificationException</code> if the collection is structurally modified during iteration outside the iterator itself."
+      },
+      {
+        "question": "Exception vs Error?",
+        "answer": "<code>Exception</code> represents recoverable conditions; <code>Error</code> represents serious JVM issues (e.g., <code>OutOfMemoryError</code>) that apps usually should not catch."
+      },
+      {
+        "question": "What is a functional interface?",
+        "answer": "An interface with exactly one abstract method. It can be implemented with a lambda, e.g., <code>Runnable</code> or <code>Function</code>."
+      },
+      {
+        "question": "How do Java streams work (high level)?",
+        "answer": "Streams build a pipeline of operations. Intermediate operations are lazy; a terminal operation triggers execution."
+      },
+      {
+        "question": "Thread vs Runnable?",
+        "answer": "<code>Thread</code> represents the actual thread of execution. <code>Runnable</code> is a task that can run on a thread. Prefer passing <code>Runnable</code> to executors."
+      },
+      {
+        "question": "What is <code>ExecutorService</code> used for?",
+        "answer": "It manages thread pools and task submission, decoupling task definition from execution. It improves resource management and scalability."
+      },
+      {
+        "question": "Synchronized collections vs concurrent collections?",
+        "answer": "Synchronized wrappers serialize access with a single lock. Concurrent collections (e.g., <code>ConcurrentHashMap</code>) provide better concurrency and throughput."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "Describe JVM memory areas.",
+        "answer": "Heap (objects), stack (frames, locals), metaspace (class metadata), code cache (JIT), and native memory. Understanding them helps debug OOMs."
+      },
+      {
+        "question": "What is the Java Memory Model (JMM)?",
+        "answer": "The JMM defines visibility and ordering guarantees between threads. It specifies when writes by one thread are visible to others."
+      },
+      {
+        "question": "What does <code>volatile</code> do?",
+        "answer": "It guarantees visibility and establishes a happens-before relationship for reads/writes. It does not make compound operations atomic."
+      },
+      {
+        "question": "Explain class loading and class loaders.",
+        "answer": "Classes are loaded by class loaders in a parent-first delegation model. Different loaders can load different versions of the same class."
+      },
+      {
+        "question": "G1 vs Parallel vs ZGC (high level)?",
+        "answer": "Parallel GC maximizes throughput, G1 balances throughput and pauses with regions, ZGC focuses on very low pause times. Choice depends on latency goals."
+      },
+      {
+        "question": "How do <code>synchronized</code> and <code>ReentrantLock</code> differ?",
+        "answer": "<code>synchronized</code> is built-in with implicit locking. <code>ReentrantLock</code> offers try-lock, timed waits, and fairness policies."
+      },
+      {
+        "question": "Why is <code>HashMap</code> not thread-safe?",
+        "answer": "Concurrent modifications can corrupt internal state and cause lost updates. Use <code>ConcurrentHashMap</code> or external synchronization."
+      },
+      {
+        "question": "What is escape analysis and why does it matter?",
+        "answer": "The JIT can allocate objects on the stack or eliminate them if they do not escape a method. This reduces GC pressure and improves performance."
+      },
+      {
+        "question": "Explain happens-before (high level).",
+        "answer": "Happens-before defines ordering and visibility guarantees between threads. Locks, volatile reads/writes, and thread start/join establish happens-before edges."
+      },
+      {
+        "question": "What are atomic classes and CAS?",
+        "answer": "Atomic classes use compare-and-swap (CAS) for lock-free updates. They provide atomic operations like <code>compareAndSet</code> without full synchronization."
+      },
+      {
+        "question": "What is false sharing?",
+        "answer": "When independent variables share a cache line, updates by one thread invalidate the cache line for others, hurting performance."
+      },
+      {
+        "question": "What are safepoints and stop-the-world pauses?",
+        "answer": "Safepoints are points where the JVM can pause threads to perform GC or other VM tasks. Stop-the-world pauses block all threads briefly."
+      },
+      {
+        "question": "What is JIT warm-up?",
+        "answer": "The JVM profiles code at runtime and JIT-compiles hot methods. Performance often improves after warm-up once optimized code is generated."
+      },
+      {
+        "question": "What is a classloader leak?",
+        "answer": "Objects or static references hold onto classes from an old classloader, preventing it from being GCed. Common in app servers with redeploys."
+      },
+      {
+        "question": "CompletableFuture pitfalls?",
+        "answer": "Chained stages can run on unexpected threads. Always control executors for CPU work, handle exceptions, and avoid blocking inside async stages."
+      },
+      {
+        "question": "What is ForkJoinPool work-stealing?",
+        "answer": "Each worker maintains a deque of tasks. Idle workers steal tasks from others to balance load, which is key for parallel streams."
+      },
+      {
+        "question": "What are common Java memory leak patterns?",
+        "answer": "Static caches without eviction, listeners not removed, thread-local misuse, and unbounded collections can all prevent GC."
+      },
+      {
+        "question": "What does GC tuning involve (high level)?",
+        "answer": "Tuning focuses on pause time vs throughput goals. You adjust heap sizes, choose a collector, and monitor metrics like GC pauses and allocation rates."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you explain a difficult Java bug you fixed?",
+        "answer": "Describe symptoms, reproduction, root cause (e.g., race condition), fix, and prevention (tests, logging, monitoring). Focus on impact and learning."
+      },
+      {
+        "question": "How do you approach code reviews in Java?",
+        "answer": "Check correctness, null-safety, concurrency, API design, and tests. Encourage clear naming and avoid premature optimization."
+      },
+      {
+        "question": "How do you balance performance vs readability?",
+        "answer": "Prefer readable code, then optimize with profiling data. Small, measured changes beat clever micro-optimizations."
+      },
+      {
+        "question": "How do you handle legacy Java systems?",
+        "answer": "Stabilize with tests, refactor incrementally, improve module boundaries, and avoid big rewrites."
+      },
+      {
+        "question": "How do you work with API contracts between teams?",
+        "answer": "Define schemas, use versioning, validate at boundaries, and document error models."
+      },
+      {
+        "question": "Tell me about a time you improved a Java service's reliability.",
+        "answer": "Discuss adding retries with backoff, timeouts, circuit breakers, or better monitoring. Emphasize measurable impact."
+      },
+      {
+        "question": "How do you decide when to use a framework (e.g., Spring)?",
+        "answer": "Choose frameworks when they reduce boilerplate and enforce good patterns. Avoid overkill for small services."
+      },
+      {
+        "question": "How do you estimate work for a Java backend feature?",
+        "answer": "Break down API, data model, tests, deployment, and edge cases. Include time for review and monitoring."
+      },
+      {
+        "question": "How do you mentor junior Java developers?",
+        "answer": "Set clear expectations, pair on designs, review code with constructive feedback, and teach debugging and testing habits."
+      },
+      {
+        "question": "How do you handle production incidents?",
+        "answer": "Stabilize first, communicate status, mitigate impact, then perform a blameless postmortem with action items."
+      },
+      {
+        "question": "Tell me about a time you improved service performance.",
+        "answer": "Explain the baseline, how you measured, the change (caching, query tuning, GC fixes), and the before/after metrics."
+      },
+      {
+        "question": "How do you approach technical debt in Java services?",
+        "answer": "Prioritize debt that impacts delivery or reliability, schedule incremental refactors, and protect changes with tests."
+      },
+      {
+        "question": "How do you collaborate with product on API changes?",
+        "answer": "Align on requirements, propose a versioned contract, document breaking changes, and provide migration guidance."
+      },
+      {
+        "question": "How do you document Java services effectively?",
+        "answer": "Keep READMEs current, document endpoints and error models, and include runbooks for operations and on-call support."
+      },
+      {
+        "question": "How do you enforce code quality on a team?",
+        "answer": "Use code reviews, automated tests, static analysis, and consistent style rules. Treat the CI pipeline as the quality gate."
+      },
+      {
+        "question": "How do you roll out risky changes?",
+        "answer": "Use feature flags, phased rollouts, canaries, and metrics to detect regressions early."
+      },
+      {
+        "question": "How do you test microservices written in Java?",
+        "answer": "Combine unit tests, integration tests with real dependencies, and contract tests between services."
+      },
+      {
+        "question": "How do you handle security reviews?",
+        "answer": "Follow least privilege, validate inputs, keep dependencies patched, and document threat models and mitigations."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Reverse a string.",
+        "code": "public static String reverse(String s) {\n  StringBuilder sb = new StringBuilder(s);\n  return sb.reverse().toString();\n}",
+        "lang": "java",
+        "explanation": "Use <code>StringBuilder</code> for efficient reversal."
+      },
+      {
+        "question": "Check if a string is a palindrome (case-insensitive).",
+        "code": "public static boolean isPalindrome(String s) {\n  int i = 0, j = s.length() - 1;\n  while (i < j) {\n    char a = Character.toLowerCase(s.charAt(i));\n    char b = Character.toLowerCase(s.charAt(j));\n    if (a != b) return false;\n    i++; j--;\n  }\n  return true;\n}",
+        "lang": "java",
+        "explanation": "Two-pointer scan from both ends."
+      },
+      {
+        "question": "Count character frequency in a string.",
+        "code": "public static Map<Character, Integer> freq(String s) {\n  Map<Character, Integer> map = new HashMap<>();\n  for (char c : s.toCharArray()) {\n    map.put(c, map.getOrDefault(c, 0) + 1);\n  }\n  return map;\n}",
+        "lang": "java",
+        "explanation": "Use a <code>HashMap</code> and increment counts."
+      },
+      {
+        "question": "Find the maximum element in an int array.",
+        "code": "public static int max(int[] arr) {\n  int m = Integer.MIN_VALUE;\n  for (int x : arr) {\n    if (x > m) m = x;\n  }\n  return m;\n}",
+        "lang": "java",
+        "explanation": "Track a running maximum."
+      },
+      {
+        "question": "Remove duplicates from a list while preserving order.",
+        "code": "public static <T> List<T> dedupe(List<T> list) {\n  Set<T> seen = new LinkedHashSet<>(list);\n  return new ArrayList<>(seen);\n}",
+        "lang": "java",
+        "explanation": "<code>LinkedHashSet</code> preserves insertion order."
+      },
+      {
+        "question": "Compute factorial iteratively.",
+        "code": "public static long factorial(int n) {\n  long result = 1;\n  for (int i = 2; i <= n; i++) {\n    result *= i;\n  }\n  return result;\n}",
+        "lang": "java",
+        "explanation": "Iterative loop avoids recursion overhead."
+      },
+      {
+        "question": "Implement FizzBuzz from 1 to n.",
+        "code": "public static List<String> fizzBuzz(int n) {\n  List<String> out = new ArrayList<>();\n  for (int i = 1; i <= n; i++) {\n    if (i % 15 == 0) out.add(\"FizzBuzz\");\n    else if (i % 3 == 0) out.add(\"Fizz\");\n    else if (i % 5 == 0) out.add(\"Buzz\");\n    else out.add(String.valueOf(i));\n  }\n  return out;\n}",
+        "lang": "java",
+        "explanation": "Handle multiples of 3 and 5 first, then fall back to the number."
+      },
+      {
+        "question": "Two-sum (return indices).",
+        "code": "public static int[] twoSum(int[] nums, int target) {\n  Map<Integer, Integer> map = new HashMap<>();\n  for (int i = 0; i < nums.length; i++) {\n    int need = target - nums[i];\n    if (map.containsKey(need)) return new int[] { map.get(need), i };\n    map.put(nums[i], i);\n  }\n  return new int[] { -1, -1 };\n}",
+        "lang": "java",
+        "explanation": "Store seen values in a map for O(n) lookup."
+      },
+      {
+        "question": "Binary search in a sorted array.",
+        "code": "public static int binarySearch(int[] arr, int target) {\n  int lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (arr[mid] == target) return mid;\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}",
+        "lang": "java",
+        "explanation": "Classic O(log n) search on sorted input."
+      },
+      {
+        "question": "Merge two sorted arrays into one sorted array.",
+        "code": "public static int[] merge(int[] a, int[] b) {\n  int[] out = new int[a.length + b.length];\n  int i = 0, j = 0, k = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) out[k++] = a[i++];\n    else out[k++] = b[j++];\n  }\n  while (i < a.length) out[k++] = a[i++];\n  while (j < b.length) out[k++] = b[j++];\n  return out;\n}",
+        "lang": "java",
+        "explanation": "Use two pointers to merge in linear time."
+      },
+      {
+        "question": "Compute Fibonacci iteratively.",
+        "code": "public static int fib(int n) {\n  if (n <= 1) return n;\n  int a = 0, b = 1;\n  for (int i = 2; i <= n; i++) {\n    int c = a + b;\n    a = b;\n    b = c;\n  }\n  return b;\n}",
+        "lang": "java",
+        "explanation": "Iterative DP avoids recursion."
+      },
+      {
+        "question": "Check balanced parentheses.",
+        "code": "public static boolean isBalanced(String s) {\n  Deque<Character> st = new ArrayDeque<>();\n  for (char c : s.toCharArray()) {\n    if (c == '(') st.push(c);\n    else if (c == ')') {\n      if (st.isEmpty()) return false;\n      st.pop();\n    }\n  }\n  return st.isEmpty();\n}",
+        "lang": "java",
+        "explanation": "Use a stack to track opening parentheses."
+      },
+      {
+        "question": "Count words in a string.",
+        "code": "public static int countWords(String s) {\n  String trimmed = s.trim();\n  if (trimmed.isEmpty()) return 0;\n  return trimmed.split("\\\\s+").length;\n}",
+        "lang": "java",
+        "explanation": "Normalize whitespace and split on one or more spaces."
+      },
+      {
+        "question": "Find the first non-repeating character.",
+        "code": "public static char firstNonRepeating(String s) {\n  Map<Character, Integer> counts = new LinkedHashMap<>();\n  for (char c : s.toCharArray()) {\n    counts.put(c, counts.getOrDefault(c, 0) + 1);\n  }\n  for (Map.Entry<Character, Integer> e : counts.entrySet()) {\n    if (e.getValue() == 1) return e.getKey();\n  }\n  return '\\0';\n}",
+        "lang": "java",
+        "explanation": "LinkedHashMap preserves insertion order for the first unique lookup."
+      },
+      {
+        "question": "Find the second largest number in an array.",
+        "code": "public static int secondLargest(int[] arr) {\n  int first = Integer.MIN_VALUE;\n  int second = Integer.MIN_VALUE;\n  for (int x : arr) {\n    if (x > first) {\n      second = first;\n      first = x;\n    } else if (x > second && x < first) {\n      second = x;\n    }\n  }\n  return second;\n}",
+        "lang": "java",
+        "explanation": "Track the largest and second largest in one pass."
+      }
+    ]
+  }
+}

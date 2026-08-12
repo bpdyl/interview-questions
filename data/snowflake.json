@@ -1,0 +1,479 @@
+{
+  "topic": "Snowflake",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is Snowflake?",
+        "answer": "Snowflake is a cloud data platform/warehouse with separation of storage and compute. It’s designed for scalable analytics with strong SQL support."
+      },
+      {
+        "question": "What does “separation of compute and storage” mean?",
+        "answer": "Data lives in centralized cloud storage, while compute runs in independent virtual warehouses. You can scale compute without copying data and isolate workloads."
+      },
+      {
+        "question": "What is a virtual warehouse?",
+        "answer": "A virtual warehouse is Snowflake’s compute cluster that runs queries. Warehouses can be sized, auto-suspended, and isolated per workload (BI vs ETL)."
+      },
+      {
+        "question": "What is a database vs schema vs table in Snowflake?",
+        "answer": "Database is the top-level container, schemas group objects, tables store data. It’s similar to many SQL systems but with Snowflake-specific features like stages/streams/tasks."
+      },
+      {
+        "question": "What is a stage?",
+        "answer": "A stage is a location for loading/unloading data: internal stage (managed by Snowflake) or external stage (S3/Azure/GCS)."
+      },
+      {
+        "question": "What is <code>COPY INTO</code>?",
+        "answer": "Snowflake’s bulk load/unload command. You typically <code>COPY INTO table</code> from a stage using a file format."
+      },
+      {
+        "question": "What is a file format object?",
+        "answer": "A reusable definition for parsing files (CSV, JSON, Parquet): delimiters, compression, header rows, etc. It makes loads consistent and less error-prone."
+      },
+      {
+        "question": "What is Snowflake Time Travel?",
+        "answer": "Time Travel lets you query historical data (as of a time/statement) and restore dropped objects within a retention window."
+      },
+      {
+        "question": "What is zero-copy cloning?",
+        "answer": "A fast clone of a database/schema/table that initially shares storage with the source. Changes are copy-on-write, so clones are cheap and great for dev/testing."
+      },
+      {
+        "question": "What are micro-partitions?",
+        "answer": "Snowflake stores table data in automatically managed micro-partitions with metadata (min/max values). Queries can skip partitions using pruning."
+      },
+      {
+        "question": "What is clustering in Snowflake?",
+        "answer": "Clustering is organizing data so pruning is effective for common filters. Snowflake does automatic clustering; you can define clustering keys for very large tables."
+      },
+      {
+        "question": "What is a role in Snowflake?",
+        "answer": "A role is a set of privileges. Users are granted roles; roles can be granted to other roles to build RBAC hierarchies."
+      },
+      {
+        "question": "How does RBAC work in Snowflake?",
+        "answer": "Privileges are granted to roles; roles are assigned to users. You activate a role to use its permissions. Least privilege is the default goal."
+      },
+      {
+        "question": "What is a warehouse auto-suspend and why use it?",
+        "answer": "Auto-suspend stops compute when idle, reducing cost. Auto-resume starts it on demand. It’s a key cost control lever."
+      },
+      {
+        "question": "What is semi-structured data support in Snowflake?",
+        "answer": "Snowflake supports JSON/Avro/Parquet via <code>VARIANT</code>, plus functions like <code>FLATTEN</code> to query nested data."
+      },
+      {
+        "question": "What is <code>VARIANT</code>?",
+        "answer": "A flexible column type that can store semi-structured data (JSON-like). You can query nested fields using dot/colon notation."
+      },
+      {
+        "question": "What is a view vs secure view?",
+        "answer": "A view is a stored query. A secure view hides underlying data access patterns and prevents some forms of inference; used for controlled sharing."
+      },
+      {
+        "question": "What is data sharing in Snowflake?",
+        "answer": "Securely share data with other Snowflake accounts without copying it. Providers create shares; consumers create databases from shares."
+      },
+      {
+        "question": "What are Snowflake “streams” and “tasks”?",
+        "answer": "Streams track table changes (CDC-like). Tasks schedule SQL statements (often to process stream changes). Together they support near-real-time pipelines."
+      },
+      {
+        "question": "What is a Snowflake account?",
+        "answer": "An account is your Snowflake tenant/namespace in a cloud region. It contains databases, warehouses, users/roles, and configuration. Organizations can manage multiple accounts."
+      },
+      {
+        "question": "I noticed you have experience on Snowflake as well",
+        "answer": "Yes — I’ve used Snowflake for ELT/analytics: loading (stages + <code>COPY INTO</code>), modeling with dbt, and serving BI.\nComfort areas: warehouses/cost tuning, micro-partition pruning, <code>VARIANT</code> + <code>FLATTEN</code>, roles/grants, Time Travel/cloning, and streams/tasks."
+      },
+      {
+        "question": "How is Snowflake different from Redshift",
+        "answer": "Snowflake strongly separates compute and storage with independent virtual warehouses and automatic micro-partitioning/pruning.\nRedshift is an MPP cluster (leader + compute nodes) where tuning often involves dist/sort keys and WLM.\nIn practice: Snowflake is more hands-off for scaling/concurrency; Redshift integrates deeply with AWS and can require more tuning."
+      },
+      {
+        "question": "What happens if two users update the same table",
+        "answer": "Snowflake uses MVCC: readers see a consistent snapshot; writers create new versions.\nConcurrent writes to overlapping rows can conflict: one may succeed and the other may fail/rollback due to a write conflict or lock.\nBest practices: keep write transactions short, serialize heavy writes (tasks), and add retries for transient concurrency errors."
+      },
+      {
+        "question": "Difference between granting USAGE, SELECT, and OWNERSHIP",
+        "answer": "- <code>USAGE</code>: permission to reference/use a database/schema/warehouse (needed to access objects inside).\n- <code>SELECT</code>: permission to read from a table/view.\n- <code>OWNERSHIP</code>: full control (alter/drop/grant). Ownership can be transferred and can revoke existing grants.\nTypical setup: grant USAGE on db/schema + SELECT on specific tables/views to an analyst role; reserve OWNERSHIP for admin roles."
+      },
+      {
+        "question": "Explain Time Travel and Fail-safe",
+        "answer": "Time Travel lets you query/restore historical data within a retention window (defaults vary). Use cases: <code>UNDROP</code>, cloning at a past point, querying 'as of' time.\nFail-safe is an additional disaster recovery period after Time Travel expires; it’s for Snowflake support recovery, not self-service. Transient tables don’t have Fail-safe."
+      },
+      {
+        "question": "Difference between clustering and partitioning in Snowflake",
+        "answer": "Snowflake auto-organizes data into micro-partitions; you don’t define classic partitions.\nPartitioning (classic) is user-defined physical partitions (often by date).\nClustering in Snowflake uses a <code>CLUSTER BY</code> key to improve pruning for common filters/joins, but can add reclustering cost—measure before/after."
+      }
+    ],
+    "average": [
+      {
+        "question": "How do you design cost-efficient workloads in Snowflake?",
+        "answer": "Use separate warehouses per workload, enable auto-suspend, right-size warehouses, and avoid scanning unnecessary data via pruning-friendly filters."
+      },
+      {
+        "question": "What is query pruning and why is it important?",
+        "answer": "Snowflake uses micro-partition metadata to skip data blocks. Filters on clustered columns (like dates) dramatically reduce scanned data and cost."
+      },
+      {
+        "question": "What’s the difference between <code>TRANSIENT</code> and permanent tables?",
+        "answer": "Transient tables have reduced data protection (no Fail-safe), lower storage cost, and are used for intermediate/staging data."
+      },
+      {
+        "question": "What is Fail-safe in Snowflake?",
+        "answer": "Fail-safe is a disaster recovery layer beyond Time Travel. It’s not meant for user-initiated restores; it’s for Snowflake support to recover data after major failures."
+      },
+      {
+        "question": "How do you load JSON into Snowflake?",
+        "answer": "Stage files and <code>COPY INTO</code> a table with a <code>VARIANT</code> column. Then use <code>SELECT v:field</code> and <code>FLATTEN</code> to transform into relational tables."
+      },
+      {
+        "question": "How do you handle schema evolution with semi-structured data?",
+        "answer": "Land raw into VARIANT, then parse into typed columns in modeled tables. Track new keys, add columns intentionally, and keep raw immutable."
+      },
+      {
+        "question": "What is a resource monitor?",
+        "answer": "A resource monitor sets credit quotas and can alert/suspend warehouses when usage exceeds thresholds. It’s a safety net for runaway cost."
+      },
+      {
+        "question": "How do you control concurrency for BI workloads?",
+        "answer": "Use a dedicated warehouse (or multi-cluster warehouse) for BI, size appropriately, and isolate heavy ETL on separate warehouses to avoid contention."
+      },
+      {
+        "question": "What is a multi-cluster warehouse?",
+        "answer": "A warehouse configuration that can scale out multiple clusters to handle concurrency. It increases cost but reduces queueing for many simultaneous queries."
+      },
+      {
+        "question": "How do you troubleshoot a slow Snowflake query?",
+        "answer": "Use Query Profile, check partitions scanned, look for large joins/sorts, and confirm pruning. Often the fix is better filtering/joins and reducing scanned data."
+      },
+      {
+        "question": "How do you secure PII in Snowflake?",
+        "answer": "Use RBAC, secure views, dynamic data masking policies, row access policies, and separate schemas. Audit access and apply least privilege."
+      },
+      {
+        "question": "What is a masking policy?",
+        "answer": "A policy that masks column values depending on the querying role (e.g., show full SSN only to privileged roles, else show redacted)."
+      },
+      {
+        "question": "What is a row access policy?",
+        "answer": "A policy that filters rows based on role/user context (e.g., region-based access). It enforces row-level security at query time."
+      },
+      {
+        "question": "What are external tables?",
+        "answer": "Tables that reference data in external cloud storage via metadata. Useful for lake-style access, but performance differs from native Snowflake tables."
+      },
+      {
+        "question": "How do you unload data from Snowflake?",
+        "answer": "Use <code>COPY INTO @stage</code> to export query results to files (CSV/Parquet/JSON) in an internal or external stage."
+      },
+      {
+        "question": "What is a Snowflake UDF?",
+        "answer": "User-defined functions let you encapsulate logic in SQL (or JavaScript) for reuse. Use carefully; heavy UDF usage can impact performance."
+      },
+      {
+        "question": "What is a stored procedure in Snowflake?",
+        "answer": "A procedure runs multi-step logic (often JavaScript) in Snowflake. Use for orchestration inside Snowflake, but many teams prefer external orchestrators."
+      },
+      {
+        "question": "How do streams work conceptually?",
+        "answer": "Streams maintain change tracking (inserts/updates/deletes) for a table. You consume changes and then advance the stream offset, similar to CDC consumption."
+      },
+      {
+        "question": "How do tasks work conceptually?",
+        "answer": "Tasks schedule SQL statements (cron or after another task). Combined with streams, they enable automated incremental processing."
+      },
+      {
+        "question": "How do you model an incremental pipeline in Snowflake?",
+        "answer": "Land raw, then use streams to capture changes and tasks to merge into curated tables. Ensure idempotency and handle late data/deletes explicitly."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "How does Snowflake optimize storage and compute under the hood (high level)?",
+        "answer": "Snowflake stores columnar data in micro-partitions with metadata, uses a distributed execution engine for queries, and caches results. You optimize by enabling pruning and avoiding unnecessary scans."
+      },
+      {
+        "question": "What is “result caching” and when can it surprise you?",
+        "answer": "Snowflake may return cached results if the underlying data and query context are unchanged. It’s usually beneficial but can confuse debugging if you don’t realize the result came from cache."
+      },
+      {
+        "question": "What are clustering key trade-offs?",
+        "answer": "Clustering can improve pruning for very large tables but adds maintenance overhead and cost. Poor keys can waste resources. Only add keys when pruning is insufficient."
+      },
+      {
+        "question": "How do you design secure data shares?",
+        "answer": "Expose only curated objects via secure views, apply masking/row policies, and keep privileges minimal. Sharing raw tables can leak sensitive context."
+      },
+      {
+        "question": "How do you implement SCD Type 2 dimensions in Snowflake?",
+        "answer": "Use <code>MERGE</code> with change detection (hash or column comparisons), expire current rows, and insert new versions with effective dates. Keep joins “as-of” for historical correctness."
+      },
+      {
+        "question": "How do you handle deletes and late updates with streams/tasks?",
+        "answer": "Ensure the stream captures deletes (tombstones) and your merge logic applies them. Add lookback windows or reprocessing for late updates if source timestamps are unreliable."
+      },
+      {
+        "question": "What is “data pruning” vs “predicate pushdown”?",
+        "answer": "Pruning skips micro-partitions using metadata. Predicate pushdown pushes filters earlier in the execution plan to reduce intermediate data. Both reduce scanned/processed data."
+      },
+      {
+        "question": "How do you manage dev/test environments cheaply in Snowflake?",
+        "answer": "Use zero-copy clones for datasets, small warehouses, auto-suspend, and transient schemas. Clones avoid full copies and make experimentation safe."
+      },
+      {
+        "question": "What are common anti-patterns that drive Snowflake cost?",
+        "answer": "SELECT *, unbounded scans, functions on filter columns (hurts pruning), accidental cross joins, and running heavy ETL on the same warehouse as BI."
+      },
+      {
+        "question": "How do you design for multi-tenant access?",
+        "answer": "Use roles and row access policies, separate schemas/databases where needed, and avoid “application users” with broad privileges. Audit access continuously."
+      },
+      {
+        "question": "What is secure materialized view (conceptually) and when used?",
+        "answer": "Materialized views precompute results for speed; secure variants reduce exposure of underlying data patterns. Use for expensive aggregations with controlled access."
+      },
+      {
+        "question": "How do you reason about warehouse sizing for ETL?",
+        "answer": "Start small, measure runtime and credits, then scale up if it reduces wall-clock time enough to offset cost. Tune by workload: heavy joins/sorts may need larger warehouses."
+      },
+      {
+        "question": "How do you implement a “landing → staging → marts” pattern in Snowflake?",
+        "answer": "Land raw (often transient) + metadata, transform to cleaned staging tables, then build dimensional marts. Use separate schemas, and enforce tests/checks at each boundary."
+      },
+      {
+        "question": "What is data governance in Snowflake?",
+        "answer": "Governance includes classification, access controls, auditing, retention, and consistent definitions. Snowflake supports it via RBAC, policies, tagging, and sharing controls."
+      },
+      {
+        "question": "How do you audit usage and access?",
+        "answer": "Use Snowflake’s ACCOUNT_USAGE / INFORMATION_SCHEMA views to track query history, warehouse usage, and grants. Build dashboards and alerts on unusual patterns."
+      },
+      {
+        "question": "What is the difference between logical and physical data layout in Snowflake?",
+        "answer": "You don’t directly control storage layout; Snowflake manages micro-partitions. Your job is to write queries and schemas that enable pruning and efficient execution."
+      },
+      {
+        "question": "How do you migrate data into Snowflake at scale?",
+        "answer": "Use bulk loads via stages and <code>COPY INTO</code>, parallelize by partitions/files, validate with reconciliation, and plan backfills. For continuous ingest, use streaming/CDC tools."
+      },
+      {
+        "question": "How do you prevent “stale shares” or breaking downstream consumers?",
+        "answer": "Treat shared datasets like APIs: versioning, deprecation policy, stable contracts, and tests. Sharing without contracts creates hard-to-debug breakages."
+      },
+      {
+        "question": "How do you implement data retention and deletion?",
+        "answer": "Use retention policies, Time Travel settings, and controlled delete workflows. Document what is recoverable and for how long; privacy requirements often override convenience."
+      },
+      {
+        "question": "How do you handle “time zones” in Snowflake analytics?",
+        "answer": "Store timestamps in UTC, use <code>CONVERT_TIMEZONE</code> for presentation, and ensure partitions/filters are defined consistently. Timezone bugs often show up at day boundaries."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you explain Snowflake cost to stakeholders?",
+        "answer": "Costs come from compute credits (warehouses running queries) and storage. The key levers are warehouse sizing, auto-suspend, and reducing scanned data via good modeling."
+      },
+      {
+        "question": "Tell me about a time you reduced Snowflake cost.",
+        "answer": "Good examples: split workloads into warehouses, added pruning-friendly filters, converted full scans to incremental loads, or added a resource monitor that stopped runaway queries."
+      },
+      {
+        "question": "How do you handle a request for real-time dashboards on Snowflake?",
+        "answer": "Clarify latency needs and business value. Often 5–15 minute micro-batch is sufficient. If truly real-time, design CDC/streaming ingestion and make “data still arriving” visible."
+      },
+      {
+        "question": "How do you manage access requests (least privilege)?",
+        "answer": "Grant roles, not direct table access. Provide curated views/marts, use masking policies for sensitive fields, and audit grants regularly."
+      },
+      {
+        "question": "How do you communicate data freshness?",
+        "answer": "Publish SLAs and show “last updated” timestamps. Alert on freshness breaches. Freshness is a user-facing product feature."
+      },
+      {
+        "question": "How do you handle incidents in data pipelines on Snowflake?",
+        "answer": "Pause downstream refreshes, identify scope via lineage, fix and backfill, then add tests/alerts. Communicate clearly: what’s impacted and what’s the ETA for correct data."
+      },
+      {
+        "question": "How do you collaborate with security/compliance for Snowflake?",
+        "answer": "Classify data, implement RBAC, masking/row policies, retention policies, and audit logging. Bring compliance in early for designs involving PII sharing."
+      },
+      {
+        "question": "How do you decide between building in Snowflake vs external compute (Spark)?",
+        "answer": "If transformations are SQL-friendly and fit in the warehouse, keep them in Snowflake (simplicity). Use external compute for heavy ML, complex file processing, or specialized distributed workloads."
+      },
+      {
+        "question": "How do you onboard analysts to Snowflake safely?",
+        "answer": "Give curated schemas, query examples, cost guidance, and safe warehouses. Teach them to filter by partition keys and avoid unbounded scans."
+      },
+      {
+        "question": "How do you handle “my numbers don’t match yours”?",
+        "answer": "Align definitions, filters, and time windows. Then trace lineage from raw → modeled → dashboard. Add a reconciliation query and document the agreed definition."
+      },
+      {
+        "question": "How do you decide what tables to certify as “gold”?",
+        "answer": "Pick high-value datasets with stable definitions, strong tests, and clear ownership. “Gold” should mean trustworthy and supported."
+      },
+      {
+        "question": "Tell me about a time you improved performance on Snowflake.",
+        "answer": "Examples: reduced scanned partitions, fixed a fanout join, added clustering key for a huge table, or split concurrency-heavy BI to a multi-cluster warehouse."
+      },
+      {
+        "question": "How do you set expectations for data latency?",
+        "answer": "Document it: source availability + processing time + dashboard refresh. Latency is end-to-end; focusing only on one step hides the real bottleneck."
+      },
+      {
+        "question": "How do you manage change control for shared datasets?",
+        "answer": "Use versioning, PR reviews, and tests. Announce breaking changes and provide migration paths. Treat data products like APIs."
+      },
+      {
+        "question": "How do you handle sensitive exports/unloads?",
+        "answer": "Restrict unload privileges, require approvals for sensitive datasets, log exports, and ensure encryption and secure destinations. Exports are a common exfiltration vector."
+      },
+      {
+        "question": "How do you justify adding governance policies (masking/row-level security)?",
+        "answer": "They reduce breach risk and support compliance. Good governance also improves trust and reuse because consumers know access is correct and audited."
+      },
+      {
+        "question": "How do you handle development workflows with production data?",
+        "answer": "Use clones and masked datasets. Avoid copying raw PII into dev. Provide safe “dev warehouses” and enforce role-based separation."
+      },
+      {
+        "question": "How do you approach data sharing with partners?",
+        "answer": "Share curated views, apply policies, document contracts/SLAs, and establish deprecation rules. Sharing raw tables without contracts is a long-term liability."
+      },
+      {
+        "question": "How do you coordinate warehouse usage across teams?",
+        "answer": "Provide a platform policy: which warehouses for which workloads, credit budgets, and monitors. Cost transparency drives good behavior."
+      },
+      {
+        "question": "How do you educate teams to write cost-effective SQL?",
+        "answer": "Teach pruning basics, avoid SELECT *, prefer bounded time filters, and show Query Profile examples. Small training reduces costs at scale."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Create a warehouse with auto-suspend.",
+        "code": "CREATE WAREHOUSE IF NOT EXISTS wh_etl\n  WAREHOUSE_SIZE = 'SMALL'\n  AUTO_SUSPEND = 60\n  AUTO_RESUME = TRUE;",
+        "lang": "sql",
+        "explanation": "Auto-suspend is one of the highest-leverage cost controls."
+      },
+      {
+        "question": "Create an internal stage.",
+        "code": "CREATE STAGE IF NOT EXISTS stg_raw;",
+        "lang": "sql",
+        "explanation": "Stages are used as load/unload locations."
+      },
+      {
+        "question": "Create a file format for CSV.",
+        "code": "CREATE FILE FORMAT IF NOT EXISTS ff_csv\n  TYPE = CSV\n  FIELD_DELIMITER = ','\n  SKIP_HEADER = 1\n  NULL_IF = ('', 'NULL');",
+        "lang": "sql",
+        "explanation": "File formats make loads consistent and reusable."
+      },
+      {
+        "question": "Load data into a table from a stage.",
+        "code": "COPY INTO raw_orders\nFROM @stg_raw/orders/\nFILE_FORMAT = (FORMAT_NAME = ff_csv);",
+        "lang": "sql",
+        "explanation": "This is the standard bulk load pattern."
+      },
+      {
+        "question": "Query a table as of 10 minutes ago (Time Travel).",
+        "code": "SELECT *\nFROM fact_orders\nAT (OFFSET => -60*10);",
+        "lang": "sql",
+        "explanation": "Time Travel supports point-in-time queries within retention."
+      },
+      {
+        "question": "Clone a schema (zero-copy).",
+        "code": "CREATE SCHEMA dev_clone CLONE prod_schema;",
+        "lang": "sql",
+        "explanation": "Clones are great for dev/test without copying data."
+      },
+      {
+        "question": "Create a stream on a table.",
+        "code": "CREATE OR REPLACE STREAM orders_stream ON TABLE raw_orders;",
+        "lang": "sql",
+        "explanation": "Streams capture change data for incremental processing."
+      },
+      {
+        "question": "Consume stream changes into a target table with MERGE.",
+        "code": "MERGE INTO dim_customer t\nUSING orders_stream s\n  ON t.customer_id = s.customer_id\nWHEN MATCHED THEN UPDATE SET t.last_order_at = s.order_time\nWHEN NOT MATCHED THEN INSERT (customer_id, last_order_at) VALUES (s.customer_id, s.order_time);",
+        "lang": "sql",
+        "explanation": "MERGE enables idempotent incremental updates."
+      },
+      {
+        "question": "Create a task to run every 5 minutes.",
+        "code": "CREATE OR REPLACE TASK t_process_orders\n  WAREHOUSE = wh_etl\n  SCHEDULE = '5 MINUTE'\nAS\n  INSERT INTO ...;",
+        "lang": "sql",
+        "explanation": "Tasks schedule SQL; pair with streams for incremental pipelines."
+      },
+      {
+        "question": "Enable a task.",
+        "code": "ALTER TASK t_process_orders RESUME;",
+        "lang": "sql",
+        "explanation": "Tasks are created suspended by default."
+      },
+      {
+        "question": "Query JSON in a VARIANT column.",
+        "code": "SELECT\n  payload:customer.id::string AS customer_id,\n  payload:order.total::number AS total\nFROM raw_events;",
+        "lang": "sql",
+        "explanation": "Use path access + casting to parse VARIANT into typed columns."
+      },
+      {
+        "question": "Flatten a JSON array.",
+        "code": "SELECT\n  e.id,\n  f.value:item_id::string AS item_id\nFROM events e,\nLATERAL FLATTEN(input => e.payload:items) f;",
+        "lang": "sql",
+        "explanation": "<code>FLATTEN</code> expands arrays/objects into rows."
+      },
+      {
+        "question": "Create a role and grant privileges.",
+        "code": "CREATE ROLE IF NOT EXISTS analyst;\nGRANT USAGE ON WAREHOUSE wh_bi TO ROLE analyst;\nGRANT USAGE ON DATABASE analytics TO ROLE analyst;\nGRANT USAGE ON SCHEMA analytics.marts TO ROLE analyst;\nGRANT SELECT ON ALL TABLES IN SCHEMA analytics.marts TO ROLE analyst;",
+        "lang": "sql",
+        "explanation": "RBAC: grant to roles, then assign roles to users."
+      },
+      {
+        "question": "Create a masking policy.",
+        "code": "CREATE OR REPLACE MASKING POLICY mask_email AS (val STRING)\n  RETURNS STRING ->\n    CASE WHEN CURRENT_ROLE() IN ('ADMIN') THEN val\n         ELSE '***@***' END;",
+        "lang": "sql",
+        "explanation": "Policies enforce security based on query context."
+      },
+      {
+        "question": "Apply a masking policy to a column.",
+        "code": "ALTER TABLE dim_customer\n  MODIFY COLUMN email\n  SET MASKING POLICY mask_email;",
+        "lang": "sql",
+        "explanation": "Masking is enforced automatically when queried."
+      },
+      {
+        "question": "Show recent queries (basic).",
+        "code": "SELECT *\nFROM TABLE(INFORMATION_SCHEMA.QUERY_HISTORY())\nORDER BY START_TIME DESC\nLIMIT 20;",
+        "lang": "sql",
+        "explanation": "Query history supports performance and cost investigations."
+      },
+      {
+        "question": "Export query results to a stage.",
+        "code": "COPY INTO @stg_raw/exports/orders_\nFROM (SELECT * FROM fact_orders WHERE order_date >= '2026-01-01')\nFILE_FORMAT = (TYPE = CSV)\nOVERWRITE = TRUE;",
+        "lang": "sql",
+        "explanation": "Use unloads for extracts; restrict privileges for sensitive data."
+      },
+      {
+        "question": "Find tables with high scan cost (conceptually).",
+        "code": "-- Use ACCOUNT_USAGE views in real accounts\n-- Look for high bytes scanned or long runtimes by query and join to objects\n",
+        "lang": "sql",
+        "explanation": "Cost analysis usually starts from query history, then traces back to objects."
+      },
+      {
+        "question": "Create a resource monitor.",
+        "code": "CREATE OR REPLACE RESOURCE MONITOR rm_etl\n  WITH CREDIT_QUOTA = 100\n  TRIGGERS ON 80 PERCENT DO NOTIFY\n           ON 100 PERCENT DO SUSPEND;",
+        "lang": "sql",
+        "explanation": "Monitors prevent runaway spend."
+      },
+      {
+        "question": "Set a warehouse to use a resource monitor.",
+        "code": "ALTER WAREHOUSE wh_etl SET RESOURCE_MONITOR = rm_etl;",
+        "lang": "sql",
+        "explanation": "Attach monitors to warehouses for enforcement."
+      }
+    ]
+  }
+}

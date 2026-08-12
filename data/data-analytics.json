@@ -1,0 +1,467 @@
+{
+  "topic": "Data & Analytics",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is the difference between data and information?",
+        "answer": "Data is raw facts (numbers, strings, events). Information is data processed into something useful for a decision — context, aggregates, comparisons. The job of analytics is to turn one into the other."
+      },
+      {
+        "question": "Define structured vs unstructured data.",
+        "answer": "Structured fits a schema (rows/columns, e.g. CSV, SQL tables). Unstructured doesn't (free text, images, audio). Semi-structured sits in between (JSON, XML, log lines)."
+      },
+      {
+        "question": "What's the difference between mean, median, and mode?",
+        "answer": "Mean = arithmetic average; sensitive to outliers. Median = middle value; robust. Mode = most frequent. For skewed distributions (income, latency), median tells the truer story."
+      },
+      {
+        "question": "What is variance and standard deviation?",
+        "answer": "Variance = average of squared deviations from the mean. Standard deviation = square root of variance, in the same units as the data. Bigger SD = more spread."
+      },
+      {
+        "question": "Define percentile and quartile.",
+        "answer": "kth percentile: the value below which k% of data falls. Quartiles split data into four equal parts (Q1=25th, Q2=median, Q3=75th). The interquartile range (Q3−Q1) is a robust spread measure."
+      },
+      {
+        "question": "What is a histogram?",
+        "answer": "A bar chart of bucketed counts of a numeric variable. Choice of bin width changes the story — too narrow is noisy, too wide hides shape. First chart to draw on any new dataset."
+      },
+      {
+        "question": "Difference between population and sample?",
+        "answer": "Population is everyone/everything you care about. Sample is a subset you actually measure. Inferential statistics estimates population properties from samples and quantifies uncertainty."
+      },
+      {
+        "question": "What is correlation? Does it imply causation?",
+        "answer": "Correlation measures how two variables move together (-1 to +1). It does not imply causation — confounders, reverse causality, and chance can all create correlation without a causal link."
+      },
+      {
+        "question": "Define dependent and independent variables.",
+        "answer": "Independent (X): what you change or measure as the cause. Dependent (Y): the outcome that responds. In a model y = f(x), x is independent, y dependent."
+      },
+      {
+        "question": "What is a primary KPI?",
+        "answer": "A single, quantifiable measure that captures success for a goal (e.g., monthly active users, conversion rate). The discipline is naming exactly one — every additional KPI dilutes focus."
+      },
+      {
+        "question": "Categorical vs numerical data?",
+        "answer": "Categorical: discrete labels (country, status). Nominal (no order) vs ordinal (ordered: small/medium/large). Numerical: discrete (counts) vs continuous (heights, durations)."
+      },
+      {
+        "question": "What is data cleaning?",
+        "answer": "Detecting and fixing errors: nulls, duplicates, outliers, inconsistent formats, wrong types, encoding issues. Usually 60–80% of an analytics project. Document every transformation."
+      },
+      {
+        "question": "What is an outlier?",
+        "answer": "A value far from the rest — beyond 1.5×IQR from quartiles is one common rule. Investigate before removing: real signal (fraud) vs error (sensor glitch) demand opposite responses."
+      },
+      {
+        "question": "What is a time series?",
+        "answer": "A sequence of values indexed by time. Components: trend, seasonality, cyclic effects, noise. Special handling: lags, rolling windows, autocorrelation, no shuffling in CV."
+      },
+      {
+        "question": "What is a cohort?",
+        "answer": "A group of users defined by a shared starting event/time (e.g., users who signed up in March 2024). Cohort analysis tracks behavior over time per cohort to compare like-for-like."
+      },
+      {
+        "question": "Define A/B testing.",
+        "answer": "A controlled experiment where users are randomly assigned to a variant (A=control, B=treatment) and a metric is compared. Random assignment is what enables a causal claim. Pre-register the metric; don't peek."
+      },
+      {
+        "question": "What is a confusion matrix?",
+        "answer": "A 2x2 (or n×n) table for classification: TP, FP, TN, FN. Foundation for accuracy, precision, recall, F1. Always look at it before trusting a single accuracy number."
+      },
+      {
+        "question": "Difference between dashboard and report?",
+        "answer": "Dashboards: live, glanceable, decision-supporting, few key metrics. Reports: detailed, periodic, narrative-friendly, often static. Both have a place."
+      },
+      {
+        "question": "What does ETL stand for?",
+        "answer": "Extract, Transform, Load — the classic data pipeline. ELT (Extract, Load, Transform) is its modern cousin: load raw into the warehouse, then transform with SQL/dbt."
+      },
+      {
+        "question": "What is a data warehouse?",
+        "answer": "Centralized analytical store optimized for reads over large historical datasets. Columnar storage, denormalized schemas, separation of compute and storage in modern warehouses (Snowflake, BigQuery, Redshift)."
+      },
+      {
+        "question": "Dashboards fail during peak hours - what would you check first",
+        "answer": "Start by identifying what kind of failure it is (timeout vs error vs stale data), then follow the bottleneck.\n\nQuick checklist:\n- BI tool logs: which query/visual fails, error message, timeout setting\n- Warehouse: queueing/concurrency, warehouse size, auto-suspend/resume, credit spikes\n- Query plan: full scans, missing pruning (date filters), expensive joins/window funcs\n- Upstream freshness: did the ETL/dbt job finish late? Are partitions missing?\n- Source/API limits: rate limits, network issues, db connection pool saturation\n\nFast mitigations: scale compute up/out, add pre-aggregations, cache extracts, optimize filters/joins, stagger refresh schedules."
+      }
+    ],
+    "average": [
+      {
+        "question": "Explain p-values.",
+        "answer": "Probability of observing data at least as extreme as the sample's, assuming the null hypothesis is true. Small p = data is unlikely under the null. Common threshold (0.05) is convention, not magic; combine with effect size and context."
+      },
+      {
+        "question": "What is statistical power?",
+        "answer": "Probability of correctly rejecting a false null (1 − β). Low power means real effects often go undetected. Drives sample size calculations along with effect size and α."
+      },
+      {
+        "question": "Type I vs Type II errors?",
+        "answer": "Type I (false positive): reject the null when it's true (α). Type II (false negative): fail to reject when it's false (β). Tightening α raises β; balance based on which error costs more in your domain."
+      },
+      {
+        "question": "What is a confidence interval?",
+        "answer": "A range that, under repeated sampling, would contain the true parameter X% of the time. A 95% CI doesn't mean 95% probability the truth is in this specific interval — it's a property of the procedure."
+      },
+      {
+        "question": "Explain bias-variance tradeoff.",
+        "answer": "Bias: error from oversimplified model. Variance: error from sensitivity to training data. Total error = bias² + variance + irreducible noise. Simple models high bias / low variance; complex models the opposite."
+      },
+      {
+        "question": "How would you handle missing data?",
+        "answer": "First understand <em>why</em> (MCAR, MAR, MNAR). Options: drop (if small fraction), impute (mean/median/model-based), use models that handle missingness, or model the missingness itself. Document the choice."
+      },
+      {
+        "question": "What's a funnel analysis?",
+        "answer": "Tracking conversion through ordered steps (visit → signup → activate → pay). Find the biggest drop-off step; that's where to invest. Beware: funnels assume order; concurrent flows need a different model."
+      },
+      {
+        "question": "Define stationarity.",
+        "answer": "A time series whose statistical properties (mean, variance, autocorr) don't change over time. Many forecasting methods assume it. Detrend, difference, or transform to achieve stationarity."
+      },
+      {
+        "question": "What's the difference between correlation and covariance?",
+        "answer": "Covariance: signed measure of joint variability, scale-dependent. Correlation: covariance normalized by SDs, in [-1, 1]. Always prefer correlation for cross-variable comparison."
+      },
+      {
+        "question": "What is feature engineering?",
+        "answer": "Creating new model inputs from raw data: ratios, log transforms, interactions, time-since features, target encodings. Often more impactful than model choice."
+      },
+      {
+        "question": "Standardization vs normalization?",
+        "answer": "Standardization: center and scale to unit variance (z-score). Normalization: min-max to [0,1]. Choose based on algorithm: distance-based (KNN, SVM) usually want standardization; neural nets often min-max."
+      },
+      {
+        "question": "Explain Simpson's paradox.",
+        "answer": "A trend in groups reverses when groups are combined. Famous in admissions/medical data. Always check whether aggregating across confounders flips your conclusion."
+      },
+      {
+        "question": "What's a sampling method? Name a few.",
+        "answer": "Random (each unit equal prob), stratified (per-strata sampling preserves group proportions), cluster (sample whole groups), systematic (every kth). Choice affects variance and bias."
+      },
+      {
+        "question": "What is data drift?",
+        "answer": "Distribution of inputs or labels changes over time, degrading model performance. Detect with KS tests, PSI, or monitoring metric stability. Plan retraining cadence around it."
+      },
+      {
+        "question": "OLAP vs OLTP?",
+        "answer": "OLAP: large analytical reads, denormalized, columnar. OLTP: many small writes, normalized, row-based. Don't run heavy analytics on the OLTP — replicate to a warehouse."
+      },
+      {
+        "question": "What's the difference between a star schema and a snowflake schema?",
+        "answer": "Star: facts joined to flat dimensions — simple, fast. Snowflake: dimensions normalized into sub-tables — DRYer but more joins. Star wins for BI tools and humans 90% of the time."
+      },
+      {
+        "question": "Explain ROC and AUC.",
+        "answer": "ROC plots TPR vs FPR across thresholds. AUC is the area under it — probability the model ranks a random positive above a random negative. Threshold-free metric; useful when class balance varies."
+      },
+      {
+        "question": "What is multicollinearity?",
+        "answer": "Predictors highly correlated with each other. Inflates variance of regression coefficients, makes them unstable. Detect with VIF; mitigate by dropping, combining, or regularizing (ridge)."
+      },
+      {
+        "question": "How do you choose chart types?",
+        "answer": "Comparison: bar. Trend: line. Composition: stacked bar / pie (sparingly). Distribution: histogram / box. Relationship: scatter. Geo: map. Match the question, not the data shape."
+      },
+      {
+        "question": "Define cohort retention curves.",
+        "answer": "Plot the % of a starting cohort still active in week 1, 2, 3… Tells you whether the product holds users. Flat curves at high % = healthy; cliffs = leaks. Compare cohorts to spot improvements/regressions."
+      },
+      {
+        "question": "Explain the Data Lakehouse concept.",
+        "answer": "A Lakehouse combines the cheap, flexible storage of a data lake (raw files in S3/ADLS/GCS, any format) with the SQL/transactional capabilities of a warehouse. Storage stays open (Parquet/ORC) but a metadata layer — Delta Lake, Apache Iceberg, Hudi — adds ACID transactions, schema evolution, time travel, and efficient updates/deletes. Tools like Databricks, Snowflake (with Iceberg), and Dremio query lakehouse data directly without ETL into a separate warehouse. Goal: one copy of the data, BI + ML + streaming all on top."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "Explain Bayesian vs frequentist inference.",
+        "answer": "Frequentist: parameters fixed, data random; uses sampling distributions, p-values, CIs. Bayesian: parameters have prior distributions, updated with data into posteriors. Bayesian gives probabilistic statements about parameters; frequentist gives long-run frequencies."
+      },
+      {
+        "question": "When does sample size really matter?",
+        "answer": "When detecting small effects, when variance is high, when stratified breakdowns are needed (each subgroup needs its own n). Underpowered tests waste money and produce false comforting nulls."
+      },
+      {
+        "question": "How to design an experiment with confounders?",
+        "answer": "Randomization eliminates confounders in expectation. If randomization is impossible, use stratification, matching, instrumental variables, or diff-in-diff. Causal inference is its own toolkit — don't fake it with a regression."
+      },
+      {
+        "question": "What is causal inference?",
+        "answer": "Estimating the effect of an intervention from observational or experimental data. Tools: RCTs, DiD, regression discontinuity, propensity scores, IV, synthetic control. Identifies <em>causal</em> effects, not just correlations."
+      },
+      {
+        "question": "Explain the central limit theorem.",
+        "answer": "The distribution of sample means approaches normal as n grows, regardless of the underlying distribution (with finite variance). Underpins much of inferential statistics — but check assumptions, especially with skew/heavy tails."
+      },
+      {
+        "question": "What's a Bayesian credible interval?",
+        "answer": "Range with X% posterior probability of containing the true parameter. Differs from a CI: it's a direct probability statement about the parameter, conditional on data and prior."
+      },
+      {
+        "question": "Discuss multi-armed bandits vs A/B tests.",
+        "answer": "A/B test: fixed allocation, decision at end. Bandit: adapts allocation toward better arms during the experiment, minimizing regret. Choose bandit when you care about cumulative reward; A/B when you need clean inference and time-bound decisions."
+      },
+      {
+        "question": "How do you measure model uncertainty?",
+        "answer": "Methods: bootstrap, conformal prediction, Bayesian models (posterior predictive), MC dropout, deep ensembles. Important for risk-sensitive decisions — a confident wrong model is dangerous."
+      },
+      {
+        "question": "What is causal discovery?",
+        "answer": "Inferring the structure of causal relationships from data — DAGs, PC algorithm, GES, NOTEARS. Strong assumptions; works best combined with domain knowledge."
+      },
+      {
+        "question": "How do you handle imbalanced classes?",
+        "answer": "Use the right metric (PR-AUC, recall@k), resampling (SMOTE/under), class weights, threshold calibration, or different losses (focal loss). Don't trust accuracy on 99/1 splits."
+      },
+      {
+        "question": "Explain heteroscedasticity.",
+        "answer": "Variance of the error term varies with predictors. Violates OLS assumptions, makes standard errors wrong. Fix with robust SEs, weighted least squares, log/Box-Cox transforms, or GLMs."
+      },
+      {
+        "question": "What is variance inflation factor (VIF)?",
+        "answer": "Measures how much a predictor's variance is inflated by multicollinearity with others. VIF > 5 (some say 10) flags concern. Reducing redundancy stabilizes coefficients."
+      },
+      {
+        "question": "How do you analyze and report a metric regression?",
+        "answer": "Reproduce, scope (segment), check upstream data quality, look at related metrics, isolate change windows, line up with deploys/marketing, propose fixes with confidence intervals on the impact estimate."
+      },
+      {
+        "question": "Explain the lift / uplift modeling.",
+        "answer": "Models the differential effect of a treatment vs control on the outcome — which segment <em>incremental</em> benefits the most from a change. More useful than predicting outcome; targets the persuadable."
+      },
+      {
+        "question": "What is dimensional reduction? When use PCA vs t-SNE/UMAP?",
+        "answer": "PCA: linear, preserves variance, fast, deterministic — great for preprocessing. t-SNE/UMAP: nonlinear, preserve neighborhoods — great for visualization but distances aren't meaningful. Don't fit downstream models on t-SNE outputs."
+      },
+      {
+        "question": "How do you detect data leakage?",
+        "answer": "Suspicious metric jumps, training features that include label-derived info, time-based info that wouldn't be available at prediction time, target leakage in joins. Audit feature provenance and time alignment."
+      },
+      {
+        "question": "What is double machine learning?",
+        "answer": "Two-stage ML approach for causal effect estimation that orthogonalizes nuisance parameters, giving valid inference under flexible ML models. Useful when you want both accuracy and unbiased causal estimates."
+      },
+      {
+        "question": "Explain Markov chains in analytics context.",
+        "answer": "Stateful processes where next state depends only on current state. Used in attribution modeling (channel transitions), churn modeling, sessionization. Transitions are inferred from data."
+      },
+      {
+        "question": "What is DAG-based metric modeling?",
+        "answer": "Modeling business metrics as a directed acyclic graph of intermediate metrics. Enables decomposition of changes (which leaf moved) and consistent definitions (semantic layer / metric stores)."
+      },
+      {
+        "question": "How do you set up sound metric guardrails?",
+        "answer": "Define primary metric, guardrails (don't move), and secondary informational metrics. Pre-register success criteria. Set monitoring on guardrails to catch silent regressions when shipping."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you turn a vague business question into a metric?",
+        "answer": "Restate the decision and audience. Define a measurable outcome with clear numerator/denominator and time scope. Confirm with stakeholders before building. 'Increase engagement' is not a metric; '7-day return rate of new signups' is."
+      },
+      {
+        "question": "Tell me about a time your analysis changed a decision.",
+        "answer": "STAR. Show the surprise (intuition vs data), how you presented it (visual, narrative), and the outcome (decision made or reversed). Bonus: humility about uncertainty in your conclusion."
+      },
+      {
+        "question": "How do you build trust in your numbers?",
+        "answer": "Definitions in version control (semantic layer/dbt), tests on data freshness/integrity, lineage clear, ownership documented, anomaly alerts. Trust is operational, not vibes."
+      },
+      {
+        "question": "How do you handle conflicting metrics from different teams?",
+        "answer": "Trace each to its definition and source. Often differences are joining differences (granularity), filter differences (active = ?), or stale dashboards. Convene a metric review; document a single definition."
+      },
+      {
+        "question": "What's your approach to storytelling with data?",
+        "answer": "Start with the audience's question, lead with the headline, use one chart per point, explain the so-what, end with the recommendation. Less is more; remove anything that doesn't move a decision."
+      },
+      {
+        "question": "How do you decide if an experiment is ready to launch?",
+        "answer": "Hypothesis written, primary + guardrail metrics defined, sample size calculated for the MDE, randomization scheme verified, data pipelines tested, stop criteria agreed. No 'I'll just look every day.'"
+      },
+      {
+        "question": "How do you respond when a stakeholder doesn't like the answer?",
+        "answer": "Empathize, separate the data from the implication, offer to dig into specific concerns, but hold the line on what the data shows. Don't bend numbers; help them see the path forward."
+      },
+      {
+        "question": "How do you balance speed vs rigor?",
+        "answer": "Match rigor to decision stakes. Quick directional check for small reversible decisions; full experiment for irreversible / costly ones. Communicate the level of confidence so stakeholders can weigh accordingly."
+      },
+      {
+        "question": "Tell me about a metric you killed.",
+        "answer": "Pick a vanity or misleading metric you replaced. Talk about what people were optimizing for vs what mattered, how you proved the replacement, and the resistance you navigated."
+      },
+      {
+        "question": "How do you teach SQL/analytics to product teams?",
+        "answer": "Pair on real questions they have. Build a notebook of reusable queries. Run brown-bag sessions on the warehouse and key dimensions. Empower self-serve while keeping a quality bar."
+      },
+      {
+        "question": "How do you handle when numbers in two dashboards disagree?",
+        "answer": "Treat as a bug, not a discussion. Find the version-of-truth, audit the divergence, deprecate the wrong one, communicate clearly. Don't 'reconcile' silently."
+      },
+      {
+        "question": "How do you decide which analyses to prioritize?",
+        "answer": "Impact × tractability × reversibility of the decision the analysis informs. Push back on requests that won't change a decision. Keep a public backlog."
+      },
+      {
+        "question": "How do you communicate uncertainty to a non-technical audience?",
+        "answer": "Avoid jargon. Use ranges (\"between 8 and 12% lift\"), comparable past examples, and plain risk language. Visualize CIs as bands, not bars."
+      },
+      {
+        "question": "What's a hypothesis you held that data overturned?",
+        "answer": "Pick a real one — small ego is fine. Show the update process, what you'd watch for next time, and how the team's mental model changed."
+      },
+      {
+        "question": "How do you structure an analytics roadmap?",
+        "answer": "Foundations (definitions, tracking quality), self-serve enablement, recurring reporting, exploration/insights, experimentation infra. Deliver in slices, not big-bang."
+      },
+      {
+        "question": "How do you avoid HARKing (hypothesizing after results known)?",
+        "answer": "Pre-register hypotheses and metrics. Separate exploratory from confirmatory analysis. If you discover something exploratorily, treat it as hypothesis-generating, not conclusive."
+      },
+      {
+        "question": "How do you measure analytics team impact?",
+        "answer": "Decisions enabled (quality and speed), shipped insights linked to changes, metric reliability, self-serve adoption, team learning loops. Avoid output metrics like 'queries written.'"
+      },
+      {
+        "question": "How do you mentor an analyst on critical thinking?",
+        "answer": "Push them to articulate the decision, list the alternative explanations, predict before computing, and explain their conclusion to a skeptic. The point isn't the SQL — it's the reasoning."
+      },
+      {
+        "question": "Talk through a chart you'd remake.",
+        "answer": "Pick a chart you encountered with a misleading scale, hidden filter, or weak title. Show the redesign and what each change unlocks. Critique with kindness — same applies in real reviews."
+      },
+      {
+        "question": "How do you stay current with analytics tooling and methods?",
+        "answer": "Concrete sources: papers (arxiv), engineering blogs (Netflix/Spotify/Airbnb), MDS newsletters, conferences (Coalesce, Strata), open-source projects you read. Avoid hype-chasing; evaluate adoption by fit."
+      },
+      {
+        "question": "What problems did you face working on healthcare data under HIPAA, and how did you resolve them?",
+        "answer": "Common challenges: PHI must never leave secured environments, so dev/test data has to be de-identified or synthesized — set up a masking pipeline (hashing, tokenization, k-anonymity for QA datasets). Audit-logging every access for compliance. Strict role-based access — analysts see aggregates, not patient rows; engineers can build pipelines without seeing PHI. Encryption at rest (KMS-managed keys) and in transit (TLS) by default. Data residency: keep data in compliant regions, BAAs with all vendors. Most resolution comes from getting compliance/legal in early on architecture, automating audit, and using cloud services with HIPAA-eligible BAAs (AWS, Azure, GCP all offer them)."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Calculate a 7-day rolling average of daily users in pandas.",
+        "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    'date': pd.date_range('2024-01-01', periods=14),\n    'dau': [100,120,80,150,170,130,140,160,180,200,210,180,160,170],\n})\ndf['rolling_7d'] = df['dau'].rolling(window=7, min_periods=1).mean()\nprint(df.tail())",
+        "lang": "python",
+        "explanation": "<code>rolling</code> creates a windowed view; <code>.mean()</code> aggregates. <code>min_periods=1</code> avoids NaNs at the start. For irregular dates, sort first and use a time-based offset (<code>'7D'</code>)."
+      },
+      {
+        "question": "Compute customer cohort retention in pandas.",
+        "code": "import pandas as pd\n\nevents = pd.DataFrame({\n    'user_id': [1,1,1,2,2,3,3,3],\n    'event_date': pd.to_datetime(['2024-01-05','2024-01-10','2024-02-01',\n                                  '2024-01-08','2024-02-03',\n                                  '2024-01-15','2024-02-20','2024-03-10'])\n})\nfirst = events.groupby('user_id')['event_date'].min().rename('cohort')\nevents = events.join(first, on='user_id')\nevents['cohort_month']  = events['cohort'].dt.to_period('M')\nevents['active_month']  = events['event_date'].dt.to_period('M')\nevents['offset']        = (events['active_month'] - events['cohort_month']).apply(lambda x: x.n)\n\ncohort_size = events.groupby('cohort_month')['user_id'].nunique()\nactive      = events.groupby(['cohort_month', 'offset'])['user_id'].nunique().unstack()\nretention   = active.div(cohort_size, axis=0)\nprint(retention)",
+        "lang": "python",
+        "explanation": "Pattern: derive cohort key per user, derive activity key per event, count distinct users in each cohort × offset bucket, divide by cohort size. Result is a retention triangle — the canonical analytics matrix."
+      },
+      {
+        "question": "Detect outliers in a numeric column.",
+        "code": "import numpy as np\nimport pandas as pd\n\ns = pd.Series([10, 12, 11, 13, 9, 14, 11, 200])\nq1, q3 = s.quantile([0.25, 0.75])\niqr   = q3 - q1\nlow,  high = q1 - 1.5*iqr, q3 + 1.5*iqr\noutliers   = s[(s < low) | (s > high)]\nprint(outliers)",
+        "lang": "python",
+        "explanation": "Tukey's IQR rule: 1.5×IQR fences. Robust because medians/quartiles aren't pulled by outliers themselves. For normally-distributed data, |z| > 3 is another common rule."
+      },
+      {
+        "question": "Pivot a long table to wide.",
+        "code": "import pandas as pd\n\nlong = pd.DataFrame({\n    'date': ['2024-01','2024-01','2024-02','2024-02'],\n    'product': ['A','B','A','B'],\n    'sales': [100, 80, 120, 90]\n})\nwide = long.pivot(index='date', columns='product', values='sales')\nprint(wide)",
+        "lang": "python",
+        "explanation": "<code>pivot</code> requires unique (index, column) pairs. For aggregation-during-pivot, use <code>pivot_table</code> with <code>aggfunc</code>. Reverse with <code>melt</code>."
+      },
+      {
+        "question": "Compute % change month-over-month.",
+        "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    'month': pd.date_range('2024-01-01', periods=6, freq='MS'),\n    'revenue': [10000, 11500, 11200, 13000, 14500, 14000]\n}).set_index('month')\ndf['mom_pct'] = df['revenue'].pct_change() * 100\nprint(df)",
+        "lang": "python",
+        "explanation": "<code>pct_change()</code> = (current − prior) / prior. Same logic as SQL <code>LAG</code>. For YoY, <code>pct_change(periods=12)</code> on monthly data."
+      },
+      {
+        "question": "Run a two-sample t-test.",
+        "code": "from scipy import stats\nimport numpy as np\n\ncontrol   = np.random.normal(100, 15, 200)\ntreatment = np.random.normal(105, 15, 200)\nt, p = stats.ttest_ind(treatment, control, equal_var=False)\nprint(f't = {t:.3f}, p = {p:.4f}')",
+        "lang": "python",
+        "explanation": "Welch's t-test (<code>equal_var=False</code>) doesn't assume equal variances — a safer default. For non-normal data with small n, use Mann-Whitney U. Always report effect size, not just p."
+      },
+      {
+        "question": "Compute correlation matrix and heatmap.",
+        "code": "import seaborn as sns\nimport pandas as pd\n\ndf = pd.DataFrame({'a':[1,2,3,4,5], 'b':[2,4,5,4,5], 'c':[5,3,2,1,1]})\ncorr = df.corr(method='pearson')\nsns.heatmap(corr, annot=True, cmap='coolwarm', vmin=-1, vmax=1)",
+        "lang": "python",
+        "explanation": "<code>method='spearman'</code> for monotonic relationships (rank correlation). The <code>vmin/vmax</code> centers zero — important for divergent colormaps."
+      },
+      {
+        "question": "Funnel conversion calculation in SQL.",
+        "code": "WITH funnel AS (\n  SELECT\n    COUNT(DISTINCT user_id) FILTER (WHERE event = 'visit')   AS s_visit,\n    COUNT(DISTINCT user_id) FILTER (WHERE event = 'signup')  AS s_signup,\n    COUNT(DISTINCT user_id) FILTER (WHERE event = 'paid')    AS s_paid\n  FROM events\n  WHERE event_time BETWEEN DATE '2024-01-01' AND DATE '2024-02-01'\n)\nSELECT s_visit, s_signup, s_paid,\n       s_signup * 1.0 / NULLIF(s_visit, 0)   AS visit_to_signup,\n       s_paid   * 1.0 / NULLIF(s_signup, 0) AS signup_to_paid\nFROM funnel;",
+        "lang": "sql",
+        "explanation": "<code>FILTER</code> aggregates only matching rows. Distinct users per step. Watch out: this is <em>order-agnostic</em> — for ordered funnels (must visit before signup), join successive steps on user."
+      },
+      {
+        "question": "Backfill missing dates with zero values.",
+        "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    'date': pd.to_datetime(['2024-01-01','2024-01-03','2024-01-04']),\n    'sales': [100, 50, 75]\n}).set_index('date')\nfull_index = pd.date_range(df.index.min(), df.index.max(), freq='D')\ndf = df.reindex(full_index, fill_value=0).rename_axis('date').reset_index()\nprint(df)",
+        "lang": "python",
+        "explanation": "<code>reindex</code> fills the calendar gaps. Critical for time series — most charting libraries draw a line connecting non-adjacent dates and lie about reality."
+      },
+      {
+        "question": "Calculate retention curve up to N weeks in SQL.",
+        "code": "WITH first_seen AS (\n  SELECT user_id, DATE_TRUNC('week', MIN(event_time)) AS w0\n  FROM events GROUP BY user_id\n),\nactivity AS (\n  SELECT e.user_id,\n         (DATE_TRUNC('week', e.event_time) - fs.w0)\n           / INTERVAL '1 week' AS week_offset\n  FROM events e JOIN first_seen fs USING (user_id)\n)\nSELECT week_offset,\n       COUNT(DISTINCT user_id) AS active,\n       1.0 * COUNT(DISTINCT user_id) /\n         (SELECT COUNT(*) FROM first_seen) AS retention\nFROM activity\nGROUP BY week_offset\nORDER BY week_offset;",
+        "lang": "sql",
+        "explanation": "Cohort = first-seen week. Activity offset = weeks since cohort. Retention = unique active / cohort size. Add cohort segmentation by adding cohort_week to the GROUP BY."
+      },
+      {
+        "question": "Sample size calculation for an A/B test.",
+        "code": "from statsmodels.stats.power import NormalIndPower\nfrom statsmodels.stats.proportion import proportion_effectsize\n\nbaseline = 0.10           # current conversion\nlift     = 0.01           # absolute lift to detect (10% -> 11%)\neff = proportion_effectsize(baseline, baseline + lift)\nn = NormalIndPower().solve_power(effect_size=eff, alpha=0.05, power=0.8, ratio=1)\nprint(f'≈ {int(n):,} users per arm')",
+        "lang": "python",
+        "explanation": "Effect size, α (false positive), power (1 − β) determine sample size. Smaller effects → much bigger n. Pre-compute before launching; don't peek mid-test."
+      },
+      {
+        "question": "Bootstrap a confidence interval for the mean.",
+        "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nx   = rng.exponential(scale=2.0, size=200)\nmeans = [np.mean(rng.choice(x, size=len(x), replace=True)) for _ in range(5000)]\nlow, high = np.percentile(means, [2.5, 97.5])\nprint(f'95% CI for mean: [{low:.3f}, {high:.3f}]')",
+        "lang": "python",
+        "explanation": "Resample with replacement many times; take percentiles of the bootstrap distribution. Distribution-free, works for any statistic. Use <code>scipy.stats.bootstrap</code> in modern code."
+      },
+      {
+        "question": "Identify top 10% spenders.",
+        "code": "WITH ranked AS (\n  SELECT customer_id, SUM(amount) AS total,\n         NTILE(10) OVER (ORDER BY SUM(amount) DESC) AS decile\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT * FROM ranked WHERE decile = 1;",
+        "lang": "sql",
+        "explanation": "<code>NTILE(10)</code> splits ranked rows into 10 equal-sized buckets. Decile 1 = top 10%. For percentile thresholds (top 10% by value, not by count), use <code>PERCENT_RANK</code> or compute the cutoff value directly."
+      },
+      {
+        "question": "Forecast a simple time series with exponential smoothing.",
+        "code": "import pandas as pd\nfrom statsmodels.tsa.holtwinters import ExponentialSmoothing\n\nmonthly = pd.Series(\n    [200, 220, 250, 240, 260, 280, 300, 310, 305, 320, 340, 360],\n    index=pd.date_range('2024-01-01', periods=12, freq='MS'))\nmodel = ExponentialSmoothing(monthly, trend='add', seasonal=None).fit()\nforecast = model.forecast(3)\nprint(forecast)",
+        "lang": "python",
+        "explanation": "Holt-Winters with additive trend, no seasonality (insufficient periods). For seasonal data, set <code>seasonal='add'</code> or <code>'mul'</code> and <code>seasonal_periods=12</code>. Always plot residuals to validate."
+      },
+      {
+        "question": "Compare distributions with a KS test.",
+        "code": "from scipy import stats\nimport numpy as np\n\nrng = np.random.default_rng(1)\na = rng.normal(0, 1, 500)\nb = rng.normal(0.2, 1, 500)\nstat, p = stats.ks_2samp(a, b)\nprint(f'KS = {stat:.3f}, p = {p:.4f}')",
+        "lang": "python",
+        "explanation": "Two-sample Kolmogorov-Smirnov tests whether two samples come from the same distribution. Useful for data drift checks. Sensitive to differences in shape — large samples make it touchy; combine with effect size."
+      },
+      {
+        "question": "Rank products by sales contribution and cumulative %.",
+        "code": "WITH p AS (\n  SELECT product, SUM(amount) AS rev FROM sales GROUP BY product\n),\nranked AS (\n  SELECT *, SUM(rev) OVER ()                         AS total,\n            SUM(rev) OVER (ORDER BY rev DESC)        AS cum\n  FROM p\n)\nSELECT product, rev, cum / total AS cum_share\nFROM ranked\nORDER BY rev DESC;",
+        "lang": "sql",
+        "explanation": "Pareto-style breakdown. Inner aggregation, then a window for the running sum and total. Pattern repeats for any 'top contributors' analysis."
+      },
+      {
+        "question": "Simulate a binomial A/B test result and call significance.",
+        "code": "import numpy as np\nfrom scipy import stats\n\nn_a, n_b = 5000, 5000\nx_a, x_b = 480, 540\nstat, p, _, _ = stats.chi2_contingency([[x_a, n_a - x_a],\n                                        [x_b, n_b - x_b]])\nprint(f'A: {x_a/n_a:.4f}  B: {x_b/n_b:.4f}  p = {p:.4f}')",
+        "lang": "python",
+        "explanation": "Chi-square on a 2×2 contingency table is a clean way to compare two proportions. For continuity correction or small cells use Fisher's exact. Don't forget to also report relative lift and CI."
+      },
+      {
+        "question": "Detrend a time series.",
+        "code": "import numpy as np\nimport pandas as pd\nfrom scipy.signal import detrend\n\nt = pd.date_range('2024-01-01', periods=100, freq='D')\ny = np.linspace(0, 5, 100) + np.sin(np.arange(100) / 5) + np.random.randn(100) * 0.2\ndetrended = detrend(y)\npd.DataFrame({'raw': y, 'detrended': detrended}, index=t).plot()",
+        "lang": "python",
+        "explanation": "Removes the linear trend, leaving cyclic and noise components. Useful before frequency analysis. For nonlinear trends, fit and subtract a model (Loess, spline) instead."
+      },
+      {
+        "question": "Find anomalous days using a z-score.",
+        "code": "import pandas as pd\nimport numpy as np\n\nseries = pd.Series([100,102,98,103,99,500,101,97,104], name='dau')\nrolling = series.rolling(7, min_periods=3)\nz = (series - rolling.mean()) / rolling.std()\nanoms = series[(z.abs() > 3)]\nprint(anoms)",
+        "lang": "python",
+        "explanation": "Rolling z-score adapts to local mean/variance. Constant 3-sigma is naive on time series with regime changes. Production anomaly detection: STL decomposition + residual-based detection (Prophet, ADTK)."
+      },
+      {
+        "question": "Compute Net Promoter Score (NPS).",
+        "code": "WITH s AS (\n  SELECT score,\n         CASE WHEN score >= 9 THEN 'promoter'\n              WHEN score <= 6 THEN 'detractor'\n              ELSE 'passive' END AS bucket\n  FROM survey\n)\nSELECT 100.0 * (\n         SUM(CASE WHEN bucket='promoter'  THEN 1 ELSE 0 END) -\n         SUM(CASE WHEN bucket='detractor' THEN 1 ELSE 0 END)\n       ) / COUNT(*) AS nps\nFROM s;",
+        "lang": "sql",
+        "explanation": "% promoters − % detractors. Range: -100 to +100. Common in business reporting; understand it well enough to defend its limits (single-question, sensitive to wording)."
+      }
+    ]
+  }
+}

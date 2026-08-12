@@ -1,0 +1,459 @@
+{
+  "topic": "Power BI / Tableau",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is Power BI?",
+        "answer": "Microsoft's BI suite for connecting to data, building data models, and publishing interactive reports/dashboards. Components: Power BI Desktop (authoring), Service (cloud), Mobile, Report Server (on-prem), and Gateway (data refresh)."
+      },
+      {
+        "question": "What is Tableau?",
+        "answer": "A visual analytics platform centered on drag-and-drop exploration. Tableau Desktop authors workbooks; Tableau Server/Cloud hosts them; Tableau Prep handles data preparation."
+      },
+      {
+        "question": "Power BI vs Tableau — quick comparison.",
+        "answer": "Power BI: tight Microsoft/Excel integration, lower price, DAX-first. Tableau: stronger visual flexibility, larger viz vocabulary, calculated-fields-first. Both cover modern BI needs; pick by ecosystem and team skill."
+      },
+      {
+        "question": "What is a measure vs a calculated column in Power BI?",
+        "answer": "<strong>Calculated columns</strong> compute row-by-row at refresh and live in the model (consume memory). <strong>Measures</strong> compute at query time using DAX in the current filter context. Use measures for aggregations; columns only when you need a stored row attribute."
+      },
+      {
+        "question": "What is DAX?",
+        "answer": "Data Analysis Expressions — Power BI's formula language. Looks like Excel but works on tables and respects filter/row context. Examples: <code>SUM(Sales[Amount])</code>, <code>CALCULATE(...)</code>, <code>FILTER(...)</code>."
+      },
+      {
+        "question": "What is a data source vs a dataset in Power BI?",
+        "answer": "A data source is the original system (SQL Server, CSV, API). A dataset is the model published to the Power BI Service — tables, relationships, measures — that reports query."
+      },
+      {
+        "question": "What are the main visual types in Tableau?",
+        "answer": "Bar, line, area, scatter, map, heatmap, treemap, bullet, Gantt, box plot, histogram, packed bubbles. Show Me suggests a viz based on selected fields."
+      },
+      {
+        "question": "What is a dashboard vs a report?",
+        "answer": "A report is the multi-page authored workbook with visuals/filters. A dashboard is typically a single-page summary built from report elements (Power BI Service term) or a Tableau dashboard combining sheets."
+      },
+      {
+        "question": "How do you connect Power BI to a SQL database?",
+        "answer": "<code>Get Data → SQL Server</code>, supply server/db, choose Import or DirectQuery, optionally write a SQL statement. Credentials are stored per data source."
+      },
+      {
+        "question": "What is Power Query?",
+        "answer": "The data prep engine in Power BI / Excel. M language. Steps recorded in the editor: filter, pivot, merge, append. Applied in order on refresh — the ETL layer of Power BI."
+      },
+      {
+        "question": "Import vs DirectQuery vs Live Connection?",
+        "answer": "<strong>Import</strong>: load into VertiPaq, fastest, refresh on schedule. <strong>DirectQuery</strong>: queries source on each interaction, no refresh, slower. <strong>Live</strong>: connects to SSAS/AAS models without copying. Composite models mix Import + DirectQuery."
+      },
+      {
+        "question": "What is a slicer?",
+        "answer": "A visual filter — buttons, dropdown, or list — that filters other visuals on the page. In Tableau the equivalent is a quick filter / parameter."
+      },
+      {
+        "question": "What is a parameter in Tableau?",
+        "answer": "A user-controlled placeholder value (number, string, date) usable in calculations, filters, or reference lines. Lets users do what-if analysis."
+      },
+      {
+        "question": "What's a workbook vs a worksheet in Tableau?",
+        "answer": "A worksheet is a single view (one viz). A workbook (.twb / .twbx) contains many worksheets, dashboards, and stories sharing data sources."
+      },
+      {
+        "question": "What is a star schema?",
+        "answer": "A modeling pattern: one fact table joined to many dimension tables. The standard for BI tools — both DAX and Tableau perform best on star schemas, not normalized OLTP schemas."
+      },
+      {
+        "question": "What are filter pane, page filter, and visual filter?",
+        "answer": "Power BI filter scope: <strong>visual</strong> applies to one visual, <strong>page</strong> to all visuals on a page, <strong>report</strong> across all pages. Slicers are an interactive form for users."
+      },
+      {
+        "question": "How do you publish a Power BI report?",
+        "answer": "From Desktop: <code>Publish</code> button → choose workspace in the Service. Configure scheduled refresh in dataset settings; share via app, workspace access, or embed."
+      },
+      {
+        "question": "What is Power BI Service?",
+        "answer": "The cloud collaboration layer — publish reports, schedule refresh, manage workspaces, apps, and permissions. Different SKUs: Free, Pro, Premium per User, Premium capacity, Fabric."
+      },
+      {
+        "question": "What is a tooltip in dashboards?",
+        "answer": "Hover-popup showing detail. Both tools support custom tooltips: Power BI uses tooltip pages; Tableau uses sheet-as-tooltip."
+      },
+      {
+        "question": "How do you sort a visual?",
+        "answer": "Power BI: visual menu → Sort by → field, then ascending/descending. Tableau: click the toolbar sort icon or drag a sort onto the field. To enforce a custom order, build a sort field or use Sort By Column."
+      }
+    ],
+    "average": [
+      {
+        "question": "Explain row context vs filter context in DAX.",
+        "answer": "<strong>Row context</strong> is the current row of an iterator (calculated column, <code>SUMX</code>). <strong>Filter context</strong> is the set of filters active when a measure evaluates. <code>CALCULATE</code> modifies filter context; <code>RELATED</code>/iterators bridge contexts."
+      },
+      {
+        "question": "What does CALCULATE do?",
+        "answer": "Evaluates an expression in a modified filter context. <code>CALCULATE(SUM(Sales[Amt]), Sales[Region]=\"EU\")</code> sums only EU. The Swiss-army knife of DAX — every meaningful measure uses it."
+      },
+      {
+        "question": "What's the difference between SUM and SUMX?",
+        "answer": "<code>SUM(col)</code> aggregates a single column. <code>SUMX(table, expr)</code> iterates a table, evaluates the expression per row, then sums — needed for <code>SUMX(Sales, Sales[Qty]*Sales[Price])</code>."
+      },
+      {
+        "question": "Explain LOD expressions in Tableau.",
+        "answer": "Level Of Detail: <code>{FIXED [Region]: SUM([Sales])}</code> computes at the specified level regardless of viz dims. <code>INCLUDE</code> adds dims; <code>EXCLUDE</code> removes them. Solves \"average of sums\" problems."
+      },
+      {
+        "question": "How do you create a relationship in Power BI?",
+        "answer": "Model view → drag a column from one table to another. Cardinality (1:1, 1:M, M:M), cross-filter direction, active flag. Prefer single-direction unless you understand the implications of bidirectional."
+      },
+      {
+        "question": "What's a calculated table?",
+        "answer": "A table built from a DAX expression: <code>TopCustomers = TOPN(10, Customers, [Sales])</code>. Persisted in the model, used for static lists, calendars, or what-if helpers."
+      },
+      {
+        "question": "How do you build a date table?",
+        "answer": "Use <code>CALENDAR(MIN(Date), MAX(Date))</code> or <code>CALENDARAUTO()</code>, then add Year, Month, Quarter, FYear columns. Mark as date table. In Tableau, use a date dimension; for fiscal calendars, build it in your warehouse."
+      },
+      {
+        "question": "What is a context filter in Tableau?",
+        "answer": "A filter promoted to compute first, before other dimension filters. Useful for \"top N within a region\" — set Region as context, then Top N applies within."
+      },
+      {
+        "question": "Explain incremental refresh.",
+        "answer": "Power BI partitions a fact table by date; only recent partitions refresh, older partitions stay. Massive speedup for big datasets. Configure with <code>RangeStart</code>/<code>RangeEnd</code> parameters in Power Query."
+      },
+      {
+        "question": "What is a measure table?",
+        "answer": "An empty table whose only purpose is to organize measures. Keeps the model clean — measures aren't tied to any visible field."
+      },
+      {
+        "question": "How do you parameterize a Power BI dataset?",
+        "answer": "Power Query → Manage Parameters. Use them in source queries (server name, schema), folder paths. Bind to dataflow or deployment pipelines."
+      },
+      {
+        "question": "What are bookmarks?",
+        "answer": "Saved snapshots of a report state — filters, slicers, visibility. Used for navigation, what-if storytelling, or storyboard-style reports. Tableau equivalent: bookmarks/story points."
+      },
+      {
+        "question": "Explain Tableau's data blending.",
+        "answer": "Combining data from two sources at viz time on a common field. Primary source dictates dims; secondary aggregates. Slower than joins; prefer joining or modeling upstream when possible."
+      },
+      {
+        "question": "What are data extracts in Tableau?",
+        "answer": "<code>.hyper</code> snapshots of source data optimized for fast columnar queries. Refresh on schedule. Equivalent role to Power BI Import mode."
+      },
+      {
+        "question": "How do you handle many-to-many relationships in Power BI?",
+        "answer": "Use a bridge table containing unique combinations, joined to both fact and dimension. Or use <code>USERELATIONSHIP</code>/M:M cardinality (newer), but understand the filter propagation."
+      },
+      {
+        "question": "Explain time-intelligence functions.",
+        "answer": "DAX: <code>TOTALYTD</code>, <code>SAMEPERIODLASTYEAR</code>, <code>DATEADD</code>, <code>PARALLELPERIOD</code>. Require a marked date table. In Tableau, use date functions or table calcs."
+      },
+      {
+        "question": "What is a quick measure?",
+        "answer": "Power BI UI to generate common DAX patterns (YTD, % of total, running total) without writing code. Edit the generated DAX to learn or extend."
+      },
+      {
+        "question": "Difference between table calculations and LOD expressions in Tableau?",
+        "answer": "Table calcs run after viz aggregation, on the result set (running totals, % difference). LOD expressions run during query at a specified granularity. Different stages of the pipeline."
+      },
+      {
+        "question": "How do you optimize report performance?",
+        "answer": "Star schema, Import mode, fewer columns, summarized fact tables, simpler DAX (avoid <code>FILTER(table, ...)</code> when <code>KEEPFILTERS</code> works), reduce visuals per page, use aggregations. Profile with Performance Analyzer / Tableau's perf recording."
+      },
+      {
+        "question": "How do you implement row-level security?",
+        "answer": "Power BI: define roles in Desktop with DAX filters (<code>[Region] = USERPRINCIPALNAME()</code>), assign users to roles in Service. Tableau: user filters, calc fields with <code>USERNAME()</code>, or DB-side."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "Explain VertiPaq.",
+        "answer": "Power BI's in-memory columnar engine. Compresses each column with run-length and dictionary encoding; queries scan blocks rather than rows. Cardinality dominates size — high-cardinality columns (timestamps, IDs) blow up models. Reduce cardinality by splitting datetime into date + time."
+      },
+      {
+        "question": "How does CALCULATE handle filter modifiers?",
+        "answer": "Filter args replace existing filters on those columns. <code>KEEPFILTERS</code> intersects rather than replaces. <code>REMOVEFILTERS</code> / <code>ALL</code> drops them. <code>USERELATIONSHIP</code> activates an inactive relationship for the duration. Order matters."
+      },
+      {
+        "question": "What is a disconnected slicer?",
+        "answer": "A table with no relationship to facts; user selections feed measures via <code>SELECTEDVALUE</code>. Used for what-if analysis, scenario toggles, or dynamic measure selection."
+      },
+      {
+        "question": "Explain the storage modes in composite models.",
+        "answer": "Tables can be Import, DirectQuery, or Dual. Dual lets a dimension be queried from cache when filtering Import facts and from source when filtering DQ facts. Aggregations table on top of DQ for big-fact pre-summarized data."
+      },
+      {
+        "question": "How do you debug bad DAX with the DAX Studio?",
+        "answer": "Capture queries with Power BI's Performance Analyzer, paste into DAX Studio, run with Server Timings. Look at FE (formula engine, slow, single-threaded) vs SE (storage engine, fast). Big FE = rewrite to push work to SE."
+      },
+      {
+        "question": "When would you use SUMMARIZE vs SUMMARIZECOLUMNS?",
+        "answer": "<code>SUMMARIZECOLUMNS</code> is the modern, faster, filter-aware version Power BI generates. <code>SUMMARIZE</code> is older, less efficient, and risks expanded-table issues. Reserve <code>SUMMARIZE</code> for grouping inside iterators, paired with <code>ADDCOLUMNS</code>."
+      },
+      {
+        "question": "Explain context transition.",
+        "answer": "When <code>CALCULATE</code> runs inside a row context (e.g., inside <code>SUMX</code>), it converts the current row into an equivalent filter context. Cause of many surprises with measures referencing other measures."
+      },
+      {
+        "question": "How do calc field types differ in Tableau performance?",
+        "answer": "Row-level calcs run during query — fast. Aggregate calcs apply post-aggregation — fast. LOD expressions issue extra queries to the source — most expensive. Table calcs run client-side after results return — ok for small viz, bad for huge tables."
+      },
+      {
+        "question": "How do you implement object-level security?",
+        "answer": "Power BI OLS hides specific tables/columns from a role using the Tabular Editor. Combined with RLS, you can produce role-tailored datasets without separate models."
+      },
+      {
+        "question": "What are aggregations in Power BI?",
+        "answer": "Pre-summarized tables hidden from the model that automatically satisfy queries when granularity matches. Set storage mode + manage aggregations. Massive speed wins on DQ datasets."
+      },
+      {
+        "question": "How do you handle slowly changing dimensions in a star schema?",
+        "answer": "Type 1 overwrites; Type 2 adds rows with valid_from/valid_to and a current flag. Build SCD Type 2 in the warehouse (dbt snapshots, Slowly Changing in ADF). Always join facts on the surrogate key, not natural key."
+      },
+      {
+        "question": "Explain data lineage in Power BI Service.",
+        "answer": "Lineage view shows dataflows → datasets → reports → dashboards across a workspace. Useful for impact analysis when a source changes. Dataflows promote reuse of transformation logic."
+      },
+      {
+        "question": "What's an XMLA endpoint?",
+        "answer": "Read/write protocol exposing Power BI Premium datasets like SSAS. Lets you connect SSMS, Tabular Editor, ALM Toolkit, third-party tools — full enterprise model lifecycle."
+      },
+      {
+        "question": "How do you do CI/CD for Power BI?",
+        "answer": "Source-control PBIP / TMDL with Git. Use Tabular Editor for model edits + ALM Toolkit for diffs/deploys. Power BI deployment pipelines (Dev/Test/Prod) with parameter rules. For dashboards-as-code, see Fabric Git integration."
+      },
+      {
+        "question": "Explain Tableau's hyper vs old TDE engine.",
+        "answer": "Hyper (since 10.5) replaced TDE — multi-core columnar engine, faster extracts, better SQL. Hyper supports incremental extracts and direct ingestion. TDE is read-only legacy."
+      },
+      {
+        "question": "How do you optimize a slow Tableau dashboard?",
+        "answer": "Performance recorder → identify slow queries. Reduce marks count, avoid string filters with thousands of values, use extracts not live, hide unused fields, replace COUNTD with pre-aggregated tables, separate heavy sheets onto another tab."
+      },
+      {
+        "question": "What's a DAX query plan?",
+        "answer": "The execution plan for a DAX query. Logical plan (operators), physical plan (xmSQL). Tools: DAX Studio Server Timings + Query Plan tab. Read xmSQL like SQL — joins, scans, callbacks indicate optimization opportunities."
+      },
+      {
+        "question": "How do you implement a dynamic measure switcher?",
+        "answer": "A disconnected table of measure names; a single measure uses <code>SWITCH(SELECTEDVALUE(MeasureTable[Name]), \"Sales\", [Sales], \"Profit\", [Profit])</code>. New in Power BI: field parameters do this natively."
+      },
+      {
+        "question": "Explain incremental refresh with hybrid tables.",
+        "answer": "Older partitions are imported; the most recent partition stays in DirectQuery against the source for real-time data. Configured via the Detect Data Changes / DirectQuery toggle in incremental refresh policy."
+      },
+      {
+        "question": "How do you architect a multi-tenant BI deployment?",
+        "answer": "Per-tenant workspaces or apps; RLS by tenant claim; embed in app via service principal; separate gateway nodes per region. Capacity sizing matters — measure with metrics app and forecast with concurrent users × query weight."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you decide what to put on a dashboard?",
+        "answer": "Start with the audience and the decision they need to make. Pick metrics that change behavior, not metrics that exist. Cut anything that doesn't earn its space."
+      },
+      {
+        "question": "How do you handle a stakeholder asking for one more chart?",
+        "answer": "Ask what decision the chart drives. Often the answer is \"I'm curious\" — propose a separate exploration view rather than crowding the main dashboard. Curated > exhaustive."
+      },
+      {
+        "question": "What's your dashboard design philosophy?",
+        "answer": "Pyramid: KPIs at top, trends in the middle, detail/breakdowns at bottom. Consistent color, restrained palette, one font, alignment matters. Every visual answers a specific question."
+      },
+      {
+        "question": "How do you ensure a metric is correct?",
+        "answer": "Reconcile against a trusted source (often the warehouse). Document the definition. Pair with a data engineer or analytics engineer. Cross-check edge cases (nulls, time zone, currency)."
+      },
+      {
+        "question": "Power BI vs Tableau — which would you recommend?",
+        "answer": "Depends on existing stack (Microsoft → Power BI), pricing constraints, team skills, viz needs. I'd run a small pilot with both on a real use case before committing."
+      },
+      {
+        "question": "How do you train a team to use a new dashboard?",
+        "answer": "Short demo (5 min), one-pager with screenshots, office hours for the first two weeks, embed in workflow (Slack/Teams). Measure usage; if no one uses it, the dashboard isn't the answer."
+      },
+      {
+        "question": "Tell me about a bad dashboard you saw and how you'd fix it.",
+        "answer": "Common: 12 visuals, rainbow colors, no narrative. Fix: cut to 3-4 visuals, single accent color, headline KPI, supporting context, breakdown drill-through. Always lead with the takeaway."
+      },
+      {
+        "question": "How do you handle requests for vanity metrics?",
+        "answer": "Diplomatically. Acknowledge the underlying interest, suggest an actionable metric instead, document both. Sometimes vanity metrics are politically necessary — separate them so the actionable ones remain trusted."
+      },
+      {
+        "question": "How do you choose between live and extract data?",
+        "answer": "Extract for performance and stability when source is slow or heavy. Live when freshness matters or when the source is already optimized (Snowflake, BigQuery). Document refresh cadence either way."
+      },
+      {
+        "question": "What's your governance approach for BI?",
+        "answer": "Certified datasets, clear ownership, naming conventions, documented measures, RLS where needed. Self-service for exploration, but production reports follow review. Avoid the spreadsheet-of-spreadsheets endgame."
+      },
+      {
+        "question": "How do you handle conflicting metric definitions across teams?",
+        "answer": "Surface the conflict, get owners in a room, agree on one canonical definition, and keep deprecated versions for audit only. A metrics catalog (dbt metrics, Cube, Atlan) helps."
+      },
+      {
+        "question": "How do you communicate insights to non-technical execs?",
+        "answer": "Headline first (the takeaway), then evidence, then methodology. Visual + one-line annotation per chart. No jargon. Anticipate the \"so what?\" question and answer it before they ask."
+      },
+      {
+        "question": "Have you migrated reports between platforms?",
+        "answer": "Yes — Power BI ↔ Tableau or Looker. Inventory first, prioritize by usage, rebuild high-value ones with fresh design, deprecate the old. Don't translate — re-imagine. Migration is a chance to clean up tech debt."
+      },
+      {
+        "question": "How do you handle dashboard sprawl?",
+        "answer": "Audit usage logs, deprecate unused, consolidate similar ones, enforce templates, require owners. Treat dashboards as products with lifecycles, not artifacts."
+      },
+      {
+        "question": "Tell me about a dashboard that drove a real decision.",
+        "answer": "Pick one with measurable outcome — revenue saved, churn reduced, faster diagnosis. Tell the before/after, your role, what the data revealed, what changed."
+      },
+      {
+        "question": "How do you balance speed vs polish?",
+        "answer": "First pass: ugly but correct, share early for feedback. Second pass: structure and design. Final: polish and accessibility. Skipping the first pass causes weeks of building the wrong thing."
+      },
+      {
+        "question": "How do you make dashboards accessible?",
+        "answer": "Color-blind-safe palettes, sufficient contrast, text alternatives in tooltips, keyboard navigation, sensible reading order. Power BI has accessibility checker; Tableau provides similar guidance."
+      },
+      {
+        "question": "How do you handle a request you suspect is the wrong question?",
+        "answer": "Ask why — what decision, what hypothesis. Often the right metric isn't what was asked for. Propose the better metric with reasoning, deliver both if needed, but document the right one."
+      },
+      {
+        "question": "Have you worked with embedded BI?",
+        "answer": "Yes — embedded Power BI / Tableau in customer apps. Auth via service principal/JWT, RLS by tenant, theming to match brand. Watch capacity costs at scale."
+      },
+      {
+        "question": "What do you wish more BI users understood?",
+        "answer": "That charts are arguments. The choice of axis, time range, segment, color is editorial. Honest defaults matter — and so does training users to read the methodology, not just the picture."
+      },
+      {
+        "question": "Dashboards fail or slow down during peak hours — what would you check first?",
+        "answer": "Triage in this order: (1) <strong>Capacity</strong> — Power BI Premium capacity metrics, Tableau Server resource monitoring; CPU/memory saturation? (2) <strong>Concurrent users</strong> — too many simultaneous queries hitting the same dataset/extract? (3) <strong>Data refresh overlap</strong> — is a heavy refresh running during peak read time? Schedule refreshes off-peak. (4) <strong>Source bottleneck</strong> — DirectQuery/Live mode hitting a saturated DB? Check warehouse query queue. (5) <strong>Visual count per page</strong> — each visual is a query; pages with 15+ visuals melt at scale. (6) <strong>Inefficient measures</strong> — DAX with <code>FILTER(table, ...)</code> over big tables, Tableau LODs that scan unnecessarily. Performance Analyzer / Tableau perf recording will pinpoint. The fix usually combines off-peak refresh, query-folding upstream, simpler measures, and capacity sizing."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Write a DAX measure for year-over-year sales growth %.",
+        "code": "Sales YoY % = \n VAR CurrentSales = [Total Sales]\n VAR PriorSales = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))\n RETURN \n     DIVIDE(CurrentSales - PriorSales, PriorSales)",
+        "lang": "dax",
+        "explanation": "<code>DIVIDE</code> avoids divide-by-zero. <code>SAMEPERIODLASTYEAR</code> requires a marked Date table with contiguous dates. Use a VAR for readability and to compute each side once."
+      },
+      {
+        "question": "Write a measure for running total of sales by date.",
+        "code": "Running Total = \n CALCULATE(\n     [Total Sales],\n     FILTER(\n         ALL('Date'[Date]),\n         'Date'[Date] <= MAX('Date'[Date])\n     )\n )",
+        "lang": "dax",
+        "explanation": "<code>ALL</code> removes the existing date filter so we can re-apply a cumulative one. <code>MAX</code> gets the upper bound from current row context. Common pitfall: using <code>SUM</code> instead of the measure — loses base filter logic."
+      },
+      {
+        "question": "Write a Tableau LOD to compute average customer lifetime sales.",
+        "code": "{ FIXED [Customer ID] : SUM([Sales]) }",
+        "lang": "tableau",
+        "explanation": "FIXED ignores viz dims and computes total sales per customer. Drop on a viz and AVG it for average customer LTV. Use INCLUDE if you also want viz dims to influence."
+      },
+      {
+        "question": "DAX: rank customers by sales, with ties handled.",
+        "code": "Customer Rank = \n RANKX(\n     ALL(Customers[CustomerID]),\n     [Total Sales],\n     ,\n     DESC,\n     Dense\n )",
+        "lang": "dax",
+        "explanation": "<code>RANKX</code> iterates the table, evaluates the expression per row, and ranks. <code>ALL</code> on the dim removes the current filter so all customers are compared. <code>Dense</code> means ties get the same rank with no gaps."
+      },
+      {
+        "question": "Build a Power Query step to remove rows where amount is null.",
+        "code": "let\n     Source = Sql.Database(\"server\", \"db\"),\n     Sales  = Source{[Schema=\"dbo\",Item=\"Sales\"]}[Data],\n     Filtered = Table.SelectRows(Sales, each [amount] <> null)\n in Filtered",
+        "lang": "m",
+        "explanation": "M is functional — each step transforms a value. <code>Table.SelectRows</code> with a record predicate filters. Watch for empty-string vs null; clean up with <code>each [amount] <> null and [amount] <> 0</code> if needed."
+      },
+      {
+        "question": "DAX: distinct count of customers in last 30 days.",
+        "code": "Active Customers 30d = \n CALCULATE(\n     DISTINCTCOUNT(Sales[CustomerID]),\n     DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -30, DAY)\n )",
+        "lang": "dax",
+        "explanation": "<code>DATESINPERIOD</code> shifts the filter window. Anchored to <code>MAX(Date)</code> so it slides with the visualization. <code>DISTINCTCOUNT</code> is high-cardinality — watch perf on big tables."
+      },
+      {
+        "question": "Tableau: percent of total sales for current viz dim.",
+        "code": "SUM([Sales]) / TOTAL(SUM([Sales]))",
+        "lang": "tableau",
+        "explanation": "<code>TOTAL</code> is a table calc that sums across the partition. Use <code>Edit Table Calculation</code> to set partitioning (Pane / Table / Cell)."
+      },
+      {
+        "question": "DAX: top 5 products by sales, others bucketed as 'Other'.",
+        "code": "Product Bucket = \n VAR ProductRank = \n     RANKX(ALL(Products[Name]), [Total Sales], , DESC)\n RETURN \n     IF(ProductRank <= 5, Products[Name], \"Other\")",
+        "lang": "dax",
+        "explanation": "Calculated column pattern. <code>RANKX</code> over <code>ALL</code> gives a global rank. Group your viz by this column. For dynamic top-N driven by a slicer, use a measure with <code>TOPN</code> and a virtual table."
+      },
+      {
+        "question": "Build a calendar table in DAX.",
+        "code": "Date = \n ADDCOLUMNS(\n     CALENDAR(DATE(2020,1,1), DATE(2030,12,31)),\n     \"Year\", YEAR([Date]),\n     \"Month\", FORMAT([Date], \"MMM\"),\n     \"MonthNum\", MONTH([Date]),\n     \"Quarter\", \"Q\" & QUARTER([Date]),\n     \"Weekday\", FORMAT([Date], \"ddd\"),\n     \"WeekdayNum\", WEEKDAY([Date], 2)\n )",
+        "lang": "dax",
+        "explanation": "<code>CALENDAR</code> generates the date spine; <code>ADDCOLUMNS</code> enriches. Mark as Date Table after creation. For fiscal calendars, add fiscal year/quarter columns based on your fiscal start month."
+      },
+      {
+        "question": "Tableau: highlight current year vs prior year.",
+        "code": "// Calc field 'YearGroup'\n IF YEAR([Order Date]) = YEAR(TODAY()) THEN \"Current\"\n ELSEIF YEAR([Order Date]) = YEAR(TODAY()) - 1 THEN \"Prior\"\n ELSE \"Older\"\n END",
+        "lang": "tableau",
+        "explanation": "Use this field on color or as a filter. For relative dates that adjust automatically, prefer this calc over hard-coded year filters that need yearly maintenance."
+      },
+      {
+        "question": "DAX: conditional formatting based on threshold.",
+        "code": "Color = \n SWITCH(\n     TRUE(),\n     [Total Sales] >= 1000000, \"#2ca02c\",\n     [Total Sales] >= 500000,  \"#f0ad4e\",\n     \"#d62728\"\n )",
+        "lang": "dax",
+        "explanation": "Use <code>SWITCH(TRUE(), ...)</code> for cascading conditions. Reference this measure in a visual's conditional formatting → Field value. Cleaner than nested IFs."
+      },
+      {
+        "question": "DAX: handle blank denominators in a margin calc.",
+        "code": "Margin % = \n DIVIDE(\n     SUM(Sales[Profit]),\n     SUM(Sales[Revenue]),\n     0\n )",
+        "lang": "dax",
+        "explanation": "<code>DIVIDE</code>'s third arg is the alternate result when denominator is 0/blank. Avoids #DIV/0 errors and lets you choose how to display (0, BLANK(), or a sentinel)."
+      },
+      {
+        "question": "Power Query: pivot a long table into wide.",
+        "code": "= Table.Pivot(\n     Source,\n     List.Distinct(Source[Category]),\n     \"Category\",\n     \"Value\",\n     List.Sum\n )",
+        "lang": "m",
+        "explanation": "Distinct values become columns. The aggregation function (<code>List.Sum</code>) handles duplicates. Reverse with <code>Table.UnpivotOtherColumns</code> for a long format."
+      },
+      {
+        "question": "DAX: count customers who bought in both this year and last year.",
+        "code": "Returning Customers = \n VAR ThisYear = \n     CALCULATETABLE(VALUES(Sales[CustomerID]), DATESYTD('Date'[Date]))\n VAR LastYear = \n     CALCULATETABLE(VALUES(Sales[CustomerID]), DATESYTD(SAMEPERIODLASTYEAR('Date'[Date])))\n RETURN \n     COUNTROWS(INTERSECT(ThisYear, LastYear))",
+        "lang": "dax",
+        "explanation": "Build two virtual tables of customer IDs, intersect, count. <code>INTERSECT</code> is set-aware. This is the canonical retention measure pattern."
+      },
+      {
+        "question": "Tableau: index sales relative to first month.",
+        "code": "// Quick table calc — Percent From\n SUM([Sales]) / LOOKUP(SUM([Sales]), FIRST())",
+        "lang": "tableau",
+        "explanation": "<code>LOOKUP(..., FIRST())</code> grabs the first row in the partition. Multiplied by 100 you get an indexed view (100 = baseline). Configure the partition direction in Edit Table Calc."
+      },
+      {
+        "question": "DAX: weighted average price.",
+        "code": "Weighted Avg Price = \n DIVIDE(\n     SUMX(Sales, Sales[Price] * Sales[Quantity]),\n     SUM(Sales[Quantity])\n )",
+        "lang": "dax",
+        "explanation": "<code>SUMX</code> iterates rows so price × qty is computed per row. A plain <code>AVERAGE(price)</code> would weight each row equally — wrong when quantities differ."
+      },
+      {
+        "question": "Power Query: split a column by delimiter into rows.",
+        "code": "= Table.ExpandListColumn(\n     Table.TransformColumns(\n         Source,\n         {{\"Tags\", each Text.Split(_, \",\"), type list}}\n     ),\n     \"Tags\"\n )",
+        "lang": "m",
+        "explanation": "Transform the cell into a list, then expand the list column → one row per element. Useful for one-to-many text fields like comma-separated tags."
+      },
+      {
+        "question": "DAX: % contribution to parent.",
+        "code": "% of Region = \n DIVIDE(\n     [Total Sales],\n     CALCULATE([Total Sales], ALLEXCEPT(Geography, Geography[Region]))\n )",
+        "lang": "dax",
+        "explanation": "<code>ALLEXCEPT</code> removes filters except on Region — gives the parent total. Pattern works for any hierarchy: Country → State → City."
+      },
+      {
+        "question": "Tableau: dual axis bar + line chart.",
+        "code": "// Steps:\n // 1. Drag Sales to Rows -> bar chart\n // 2. Drag Profit Ratio to Rows next to it\n // 3. Right-click Profit Ratio axis -> Dual Axis\n // 4. Right-click axis -> Synchronize Axis (only if same units)\n // 5. Change Profit Ratio mark type to Line",
+        "lang": "tableau",
+        "explanation": "Dual axis layers two measures on the same time axis. Synchronize only when units match. Most common combo: bars for absolute value, line for ratio/percentage."
+      },
+      {
+        "question": "DAX: dynamic title showing selected filter.",
+        "code": "Dynamic Title = \n VAR SelRegion = SELECTEDVALUE(Geography[Region], \"All Regions\")\n RETURN \"Sales Performance — \" & SelRegion",
+        "lang": "dax",
+        "explanation": "<code>SELECTEDVALUE</code> returns the single selected value or the alternate when multiple/none. Bind the measure to a card or a text box's expression for dynamic page titles."
+      }
+    ]
+  }
+}

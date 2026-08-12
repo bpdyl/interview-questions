@@ -1,0 +1,479 @@
+{
+  "topic": "Linux",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is Linux?",
+        "answer": "An open-source Unix-like OS kernel (created by Linus Torvalds, 1991). \"Linux\" colloquially means a distribution combining the kernel with GNU utilities, package manager, and userland — Ubuntu, Debian, Fedora, RHEL, Arch, etc."
+      },
+      {
+        "question": "What is the shell?",
+        "answer": "A command interpreter. Common shells: <code>bash</code> (default on most distros), <code>zsh</code> (macOS), <code>sh</code> (POSIX), <code>fish</code>. The shell expands variables, runs commands, manages pipes and jobs."
+      },
+      {
+        "question": "What does <code>ls</code> do?",
+        "answer": "Lists directory contents. Common flags: <code>-l</code> long format, <code>-a</code> include hidden, <code>-h</code> human sizes, <code>-t</code> sort by time, <code>-S</code> by size. Combine: <code>ls -lah</code>."
+      },
+      {
+        "question": "What's the difference between <code>cp</code> and <code>mv</code>?",
+        "answer": "<code>cp</code> copies (source remains); <code>mv</code> moves/renames (source removed). <code>cp -r</code> for directories. <code>mv</code> on same filesystem is metadata-only — instant; across filesystems it copies and deletes."
+      },
+      {
+        "question": "What is <code>chmod</code>?",
+        "answer": "Changes file permissions. Octal: <code>chmod 755 file</code> = rwxr-xr-x. Symbolic: <code>chmod u+x file</code> adds execute for owner. Each digit: 4=read, 2=write, 1=exec, summed."
+      },
+      {
+        "question": "What is <code>chown</code>?",
+        "answer": "Changes file ownership. <code>chown user:group file</code>. Recursive: <code>chown -R</code>. Requires root for files you don't own."
+      },
+      {
+        "question": "Difference between absolute and relative paths?",
+        "answer": "Absolute starts with <code>/</code> — full path from root: <code>/home/user/file.txt</code>. Relative is from the current dir: <code>./file.txt</code>, <code>../parent.txt</code>. <code>~</code> is your home dir."
+      },
+      {
+        "question": "What is the root user?",
+        "answer": "UID 0 — superuser with unrestricted access. Most distros encourage using <code>sudo</code> for one-off elevation rather than logging in as root. Always know what a sudo command will do before running it."
+      },
+      {
+        "question": "What is <code>sudo</code>?",
+        "answer": "\"Substitute user do\" — runs a single command as another user (root by default). Authorized via <code>/etc/sudoers</code>. Logs every invocation. <code>sudo -i</code> opens a root login shell; use sparingly."
+      },
+      {
+        "question": "How do you find a file?",
+        "answer": "<code>find /path -name '*.log'</code> — flexible search. <code>locate filename</code> — fast, uses an indexed database (run <code>updatedb</code> to refresh). <code>fd</code> is a modern alternative."
+      },
+      {
+        "question": "What is a pipe?",
+        "answer": "<code>|</code> connects stdout of one command to stdin of the next: <code>ps aux | grep python | wc -l</code>. Foundation of Unix philosophy — small tools chained together."
+      },
+      {
+        "question": "What does <code>grep</code> do?",
+        "answer": "Searches text for patterns: <code>grep 'ERROR' app.log</code>. Flags: <code>-i</code> case-insensitive, <code>-r</code> recursive, <code>-v</code> invert, <code>-n</code> show line numbers, <code>-E</code> extended regex. <code>ripgrep</code> (<code>rg</code>) is faster."
+      },
+      {
+        "question": "What is stdin / stdout / stderr?",
+        "answer": "Three default file descriptors: 0 = stdin (input), 1 = stdout (normal output), 2 = stderr (errors). Redirect: <code>cmd > out.log 2> err.log</code> or merge: <code>cmd > all.log 2>&1</code>."
+      },
+      {
+        "question": "How do you check disk usage?",
+        "answer": "<code>df -h</code> for filesystem-level free space. <code>du -sh /path</code> for a directory's total. <code>ncdu</code> is interactive."
+      },
+      {
+        "question": "How do you list running processes?",
+        "answer": "<code>ps aux</code> for a snapshot, <code>top</code> / <code>htop</code> for interactive, <code>pgrep -fl python</code> to filter by name. <code>kill PID</code> sends SIGTERM; <code>kill -9</code> sends SIGKILL."
+      },
+      {
+        "question": "What is a symbolic link?",
+        "answer": "A file pointing to another path. <code>ln -s /real/path link</code>. Survives target rename only if the target's path is stable. Hard links (<code>ln</code> without <code>-s</code>) point to the same inode — same file under two names."
+      },
+      {
+        "question": "How do you change directories?",
+        "answer": "<code>cd /path</code>, <code>cd ..</code> (parent), <code>cd ~</code> (home), <code>cd -</code> (previous). <code>pwd</code> prints current."
+      },
+      {
+        "question": "What's the difference between <code>cat</code> and <code>less</code>?",
+        "answer": "<code>cat</code> dumps the whole file to stdout — fine for short files, awful for 10GB logs. <code>less</code> pages through interactively with search (<code>/</code>), navigation, line numbers (<code>-N</code>)."
+      },
+      {
+        "question": "What is the PATH variable?",
+        "answer": "Colon-separated list of directories the shell searches for executables. <code>echo $PATH</code>. Add to it: <code>export PATH=$PATH:/new/dir</code>. <code>which cmd</code> shows where it resolves."
+      },
+      {
+        "question": "How do you make a script executable?",
+        "answer": "Add a shebang (<code>#!/bin/bash</code>), then <code>chmod +x script.sh</code>, then run as <code>./script.sh</code>. Without execute permission you can still run via <code>bash script.sh</code>."
+      },
+      {
+        "question": "How do you write an if-else condition in bash scripting",
+        "answer": "Syntax:\n<code>if [ condition ]; then\n  echo \"yes\"\nelif [ other ]; then\n  echo \"maybe\"\nelse\n  echo \"no\"\nfi</code>\nTips: keep spaces inside <code>[ ]</code>; <code>[[ ]]</code> is safer for strings; you can also do <code>if command; then</code> based on exit code."
+      },
+      {
+        "question": "How do you search text",
+        "answer": "Use <code>grep</code> (or <code>rg</code>): <code>grep -n \"error\" app.log</code>, recursive: <code>grep -RIn \"TODO\" .</code>, case-insensitive: <code>grep -i \"warn\" file</code>. For huge files, open <code>less</code> and search with <code>/pattern</code>."
+      }
+    ],
+    "average": [
+      {
+        "question": "What does <code>awk</code> do?",
+        "answer": "Pattern-scanning and processing language. <code>awk '{print $2}'</code> prints the second whitespace-separated field. <code>awk -F','</code> sets field separator. Quick math: <code>awk '{s+=$1} END {print s}'</code>."
+      },
+      {
+        "question": "What does <code>sed</code> do?",
+        "answer": "Stream editor. <code>sed 's/old/new/g' file</code> substitutes globally. <code>sed -i</code> edits in place. <code>sed -n '5,10p'</code> prints lines 5-10. Powerful for one-off file edits in scripts."
+      },
+      {
+        "question": "How do you schedule recurring jobs?",
+        "answer": "<code>crontab -e</code> — edit per-user cron table. Format: <code>minute hour dom month dow command</code>. Example: <code>0 2 * * * /usr/local/bin/backup.sh</code> runs daily at 02:00. <code>systemd timers</code> are a modern alternative."
+      },
+      {
+        "question": "What is a systemd unit?",
+        "answer": "A configuration for a service, timer, mount, etc. Service files in <code>/etc/systemd/system/</code>. Manage: <code>systemctl start/stop/restart/status/enable name.service</code>. Logs via <code>journalctl -u name</code>."
+      },
+      {
+        "question": "How do you check open ports?",
+        "answer": "<code>ss -tlnp</code> (modern) or <code>netstat -tlnp</code> (legacy) — listening TCP ports with PIDs. <code>lsof -i :8080</code> for a specific port. <code>nmap</code> from outside."
+      },
+      {
+        "question": "What does <code>tar</code> do?",
+        "answer": "Archives files. <code>tar -czf archive.tar.gz dir/</code> creates a gzipped tarball. <code>-x</code> extracts, <code>-t</code> lists, <code>-v</code> verbose. <code>tar -xzf archive.tar.gz -C /target</code>."
+      },
+      {
+        "question": "How do you transfer files between machines?",
+        "answer": "<code>scp file user@host:/path</code> for one-shot. <code>rsync -avz src/ host:dst/</code> for syncing — incremental, resume-able, preserves perms. <code>rsync</code> is almost always the right choice."
+      },
+      {
+        "question": "What is SSH?",
+        "answer": "Secure Shell — encrypted remote login. Key auth preferred over passwords. <code>ssh-keygen</code> makes a key pair; <code>ssh-copy-id user@host</code> installs the public key. Config defaults in <code>~/.ssh/config</code>."
+      },
+      {
+        "question": "Difference between hard and soft links?",
+        "answer": "Hard link: another directory entry pointing to the same inode. Both \"are\" the file. Soft link: a separate file containing the path string. Soft links can cross filesystems and break when target is deleted."
+      },
+      {
+        "question": "How do you find what's using a port?",
+        "answer": "<code>sudo ss -tlnp | grep :443</code> or <code>sudo lsof -i :443</code>. Both show the PID; cross-reference with <code>ps -p PID</code>."
+      },
+      {
+        "question": "What's the difference between <code>>></code> and <code>></code>?",
+        "answer": "<code>></code> overwrites the file. <code>>></code> appends. <code>2>></code> appends stderr. Common bug: <code>cmd > file</code> in a loop overwrites each iteration."
+      },
+      {
+        "question": "How does process exit code work?",
+        "answer": "0 = success, non-zero = failure. Access via <code>$?</code> after a command. Conventions: 1 generic error, 2 misuse, 126 not executable, 127 not found, 130 SIGINT. <code>set -e</code> aborts a script on any non-zero."
+      },
+      {
+        "question": "What is a daemon?",
+        "answer": "A background long-running process. Conventionally named with <code>d</code> suffix (<code>sshd</code>, <code>cron</code>, <code>systemd</code>). Detached from controlling terminal; logs to files or syslog. Usually managed by systemd."
+      },
+      {
+        "question": "How do you read a file line by line in bash?",
+        "answer": "<code>while IFS= read -r line; do echo \"$line\"; done < file.txt</code>. <code>IFS=</code> preserves leading/trailing whitespace; <code>-r</code> disables backslash escapes. Avoid <code>for line in $(cat ...)</code> — splits on whitespace."
+      },
+      {
+        "question": "What does <code>xargs</code> do?",
+        "answer": "Builds command lines from stdin. <code>find . -name '*.log' | xargs rm</code>. Use <code>-0</code> with <code>find -print0</code> to handle filenames with spaces safely. <code>-I {}</code> for explicit placement."
+      },
+      {
+        "question": "How do you check memory usage?",
+        "answer": "<code>free -h</code> — totals. <code>top</code>/<code>htop</code> — per-process. <code>cat /proc/meminfo</code> — kernel detail. <code>ps -eo pid,rss,cmd --sort=-rss | head</code> for top consumers."
+      },
+      {
+        "question": "What is /etc/passwd?",
+        "answer": "User account database (UID, GID, home dir, shell). World-readable; passwords are hashed in <code>/etc/shadow</code> (root-only). Format: <code>username:x:UID:GID:gecos:home:shell</code>."
+      },
+      {
+        "question": "What's a tmux/screen session?",
+        "answer": "Persistent terminal multiplexers — survive disconnection, support split panes. <code>tmux new -s work</code> create; <code>Ctrl+b d</code> detach; <code>tmux attach -t work</code> reconnect. Lifesaver for SSH workflows."
+      },
+      {
+        "question": "How do you set environment variables?",
+        "answer": "<code>export KEY=value</code> for the current shell + children. Persist in <code>~/.bashrc</code>, <code>~/.zshrc</code>, or <code>/etc/environment</code>. For one-shot: <code>FOO=bar mycmd</code> sets only for that command."
+      },
+      {
+        "question": "What is a swap file?",
+        "answer": "Disk space used as virtual RAM when physical memory is full. <code>swapon -s</code> shows active swap. Swap thrashing = bad performance. Modern systems often use zram or tune <code>vm.swappiness</code>."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "Explain the Linux boot process.",
+        "answer": "BIOS/UEFI → bootloader (GRUB) → kernel + initramfs → init/systemd → unit dependency tree → target (multi-user, graphical). <code>systemd-analyze blame</code> shows slow units. <code>journalctl -b</code> reads boot logs."
+      },
+      {
+        "question": "What are namespaces?",
+        "answer": "Kernel mechanism for isolating resources: PID, NET, MNT, UTS, IPC, USER, CGROUP. Foundation of containers. A process in a PID namespace sees its own process tree, isolated from the host."
+      },
+      {
+        "question": "What are cgroups?",
+        "answer": "Control groups limit and account for resource use (CPU, memory, IO, PIDs) per group of processes. cgroupsv2 unified hierarchy. systemd creates a cgroup per service. <code>systemd-cgtop</code> shows usage."
+      },
+      {
+        "question": "Explain the OOM killer.",
+        "answer": "When the kernel can't allocate memory and overcommit fails, it kills a process to recover. Score in <code>/proc/PID/oom_score</code>; tune with <code>oom_score_adj</code>. Logs in <code>dmesg</code>. Avoid by sizing swap and setting cgroup memory limits."
+      },
+      {
+        "question": "How does <code>strace</code> work?",
+        "answer": "Uses <code>ptrace</code> syscall to intercept syscalls of a target process. Slows the process significantly. <code>strace -p PID -f -e network</code> follows children, filters network calls. Great for \"why is this hanging?\""
+      },
+      {
+        "question": "What's the difference between fork and exec?",
+        "answer": "<code>fork()</code> duplicates the calling process (copy-on-write). <code>exec()</code> replaces the current process image with a new program. Shells implement command execution as fork → child execs the binary. <code>vfork</code>/<code>posix_spawn</code> are optimizations."
+      },
+      {
+        "question": "What is /proc?",
+        "answer": "Virtual filesystem exposing kernel/process state as files. <code>/proc/PID/maps</code>, <code>/proc/cpuinfo</code>, <code>/proc/meminfo</code>, <code>/proc/sys/...</code>. Read-only mostly, but <code>/proc/sys</code> tweaks kernel parameters at runtime."
+      },
+      {
+        "question": "How does load average differ from CPU usage?",
+        "answer": "Load average is the running mean of runnable + uninterruptible-sleep processes. CPU usage is % time CPUs spent doing work. Load can be high while CPU is idle (IO wait). On an N-core box, load N = saturated."
+      },
+      {
+        "question": "Explain inodes.",
+        "answer": "On-disk metadata for a file: permissions, owner, timestamps, block pointers — but not the name. Directory entries map names to inode numbers. Filesystem can run out of inodes even with space remaining (<code>df -i</code>)."
+      },
+      {
+        "question": "What's a kernel module?",
+        "answer": "Loadable kernel code (drivers, filesystems). <code>lsmod</code> lists, <code>modprobe name</code> loads with deps, <code>rmmod</code> unloads. Located in <code>/lib/modules/$(uname -r)</code>."
+      },
+      {
+        "question": "How does Linux handle networking?",
+        "answer": "Layered: NIC driver → kernel netfilter (iptables/nftables) → routing → sockets → userland. <code>ip a</code> shows interfaces, <code>ip r</code> routes, <code>ss -s</code> socket stats. <code>tcpdump</code>/<code>wireshark</code> for packet capture."
+      },
+      {
+        "question": "What is SELinux?",
+        "answer": "Mandatory Access Control framework adding labels to processes and files; policies decide allowed operations beyond DAC perms. RHEL/Fedora default. Modes: enforcing, permissive, disabled. <code>ausearch</code>/<code>audit2allow</code> diagnose denials."
+      },
+      {
+        "question": "Explain copy-on-write semantics.",
+        "answer": "When fork creates a child, both initially share memory pages marked read-only. Writes trigger a fault and the kernel copies the page just for the writer. Cheap forks; LXC/Docker rely on it (overlayfs)."
+      },
+      {
+        "question": "What's the difference between hard and soft real-time scheduling?",
+        "answer": "Linux's CFS is a fair scheduler — not real-time. <code>SCHED_FIFO</code>/<code>SCHED_RR</code> are soft real-time policies. PREEMPT_RT patchset gives near-hard real-time. Used in audio, robotics, telecom."
+      },
+      {
+        "question": "How do you debug a hung process?",
+        "answer": "<code>strace -p PID</code>, <code>cat /proc/PID/stack</code>, <code>cat /proc/PID/wchan</code> — what kernel function it's blocked in. <code>perf top</code> for hot CPU. <code>gdb -p PID</code> for userland stack. Check D-state (uninterruptible sleep) — usually IO."
+      },
+      {
+        "question": "Explain <code>/etc/fstab</code>.",
+        "answer": "Filesystem table — how block devices mount at boot. Fields: device, mountpoint, type, options, dump, fsck-pass. Use UUIDs (<code>blkid</code>) over device paths to survive disk reordering."
+      },
+      {
+        "question": "What are file descriptors?",
+        "answer": "Per-process integers indexing the kernel's open-file table. 0/1/2 = stdin/out/err. <code>ulimit -n</code> per-process limit; <code>/proc/PID/fd/</code> lists current. \"Too many open files\" usually means a leak — sockets, file handles."
+      },
+      {
+        "question": "How do you tune kernel parameters?",
+        "answer": "<code>sysctl -w net.ipv4.tcp_keepalive_time=60</code> live; persist in <code>/etc/sysctl.d/*.conf</code>. Common: <code>vm.swappiness</code>, <code>net.core.somaxconn</code>, <code>fs.file-max</code>. Always document why."
+      },
+      {
+        "question": "What is eBPF?",
+        "answer": "Extended Berkeley Packet Filter — sandboxed programs run in the kernel for tracing, networking, security. Tools: <code>bcc</code>, <code>bpftrace</code>, <code>cilium</code>. Lets you inspect kernel without modifying it. Modern Linux observability."
+      },
+      {
+        "question": "Explain Linux capabilities.",
+        "answer": "Splits root's powers into 40+ discrete privileges (<code>CAP_NET_ADMIN</code>, <code>CAP_SYS_ADMIN</code>). Files can have capabilities (<code>setcap</code>), and processes can drop ones they don't need — least privilege without dropping to non-root."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you keep a Linux server secure?",
+        "answer": "Patch promptly, disable root SSH, use keys not passwords, limit sudo, firewall (default-deny), monitor logs, run minimal services, enable SELinux/AppArmor, automate with config management. Defense in depth."
+      },
+      {
+        "question": "How do you decide between bash and Python for a script?",
+        "answer": "Bash for orchestration, simple pipelines, CLI glue (under ~100 lines). Python when you need data structures, libraries, or testing. If bash needs functions and arrays beyond trivial use, switch."
+      },
+      {
+        "question": "What's your approach to debugging in production?",
+        "answer": "Logs first, then metrics, then traces. Reproduce in staging if possible. Use observability tools before invasive ones (strace can pause processes). Communicate while debugging — don't go silent."
+      },
+      {
+        "question": "How do you handle a server running out of disk?",
+        "answer": "Triage: <code>df -h</code> to find which mount, <code>du -sh /*</code> to descend. Common culprits: <code>/var/log</code>, <code>/tmp</code>, container images. Free safely (rotate logs); plan capacity, don't just delete."
+      },
+      {
+        "question": "How do you onboard to an unfamiliar Linux environment?",
+        "answer": "Read <code>/etc/os-release</code>, <code>uname -a</code>. Check running services (<code>systemctl list-units</code>), open ports, scheduled jobs (<code>crontab -l</code>, <code>systemctl list-timers</code>). Read <code>/etc/motd</code>, runbooks, and the team's docs."
+      },
+      {
+        "question": "What's your philosophy on shell aliases and dotfiles?",
+        "answer": "Version-controlled (chezmoi/dotbot). Aliases for personal speed, not team scripts (others won't have them). Avoid overriding standard commands in surprising ways."
+      },
+      {
+        "question": "Linux preferences — which distro and why?",
+        "answer": "Ubuntu LTS / Debian for stability and easy ops. Fedora for newer kernels. Alpine for containers (small). Arch on personal machines for control. Choose based on team familiarity, support window, and package availability."
+      },
+      {
+        "question": "How do you keep up with Linux ecosystem changes?",
+        "answer": "Kernel changelogs (LWN), distro release notes, follow systemd/Linux Weekly News, Hacker News for news. Build a homelab. Try new tools — but production stays boring."
+      },
+      {
+        "question": "Have you contributed to open source?",
+        "answer": "Even small things — bug reports with repros, docs PRs, test cases. Talk about navigating CONTRIBUTING.md, CI, and review feedback. If not, mention what you'd contribute and why."
+      },
+      {
+        "question": "How do you write maintainable shell scripts?",
+        "answer": "Shebang, <code>set -euo pipefail</code>, quote variables, check exit codes, use functions, write a usage section. <code>shellcheck</code> in CI. For anything substantial, prefer Python."
+      },
+      {
+        "question": "How do you handle a junior engineer running <code>rm -rf</code>?",
+        "answer": "Coach, don't shame. Explain blast radius, suggest <code>set -u</code>, avoiding sudo unless needed, double-checking paths. Recommend <code>trash-cli</code> for personal use. Backups exist for a reason."
+      },
+      {
+        "question": "How do you manage secrets on a Linux system?",
+        "answer": "Never in env vars exposed in /proc, never committed. Use a secrets manager (Vault, AWS SSM, sops+age), file perms <code>0600</code>, root-only, audited. Rotate regularly."
+      },
+      {
+        "question": "Tell me about a tricky outage you debugged.",
+        "answer": "Pick something real. Cover detection, hypothesis, instrumentation, root cause, fix, postmortem. Highlight what you'd add to the system to detect it earlier — the lasting value."
+      },
+      {
+        "question": "How do you decide what to monitor?",
+        "answer": "Start with USE (Utilization, Saturation, Errors) for hosts and RED (Rate, Errors, Duration) for services. Tie alerts to symptoms users feel, not internal noise. Page only on actionable conditions."
+      },
+      {
+        "question": "What's your relationship with vim/emacs/VS Code?",
+        "answer": "Be honest. I'm fluent in vim for remote work, VS Code locally with Remote-SSH. Strong opinions, weakly held — the editor is the smallest decision in any project."
+      },
+      {
+        "question": "How do you keep config consistent across many servers?",
+        "answer": "Configuration management (Ansible, Salt, Chef, Puppet) or, increasingly, ephemeral infra (Kubernetes, immutable AMIs). Avoid \"works on this one server\" debt."
+      },
+      {
+        "question": "How do you handle pushback on hardening recommendations?",
+        "answer": "Explain risk in business terms (downtime, breach cost, compliance). Offer staged adoption. Find allies in security/compliance. If it's still no, document the decision and revisit."
+      },
+      {
+        "question": "Linux at scale — what changes vs a single server?",
+        "answer": "Identical-by-default infrastructure, fleet-wide observability, automated remediation, blue-green deploys, capacity planning by usage trends. Hands stay off individual machines — operate the fleet."
+      },
+      {
+        "question": "How do you mentor someone new to the command line?",
+        "answer": "Start with navigation + <code>man</code>/<code>--help</code>. Build muscle memory with everyday tasks. Show <code>tldr</code>, <code>fzf</code>, history search. Encourage scripting only after they're comfortable. Don't dump the wizard's bashrc on them."
+      },
+      {
+        "question": "What's something you used to do in Linux that you stopped?",
+        "answer": "Tweaking <code>~/.bashrc</code> endlessly, hand-managing symlinked dotfiles, custom prompts that load slow. Now I prefer boring defaults, version-controlled configs, and tools that work the same on every machine."
+      },
+      {
+        "question": "How do you secure sensitive data (passwords, tokens) in shell scripts?",
+        "answer": "Never hardcode them. Options, in increasing rigor: (1) read from environment variables set outside the script (<code>export TOKEN=...</code>), (2) read from a file with <code>chmod 600</code> ownership, (3) pull from a real secrets manager at runtime (Vault, AWS Secrets Manager, <code>sops</code>+<code>age</code>). Avoid putting secrets on the command line — they show up in <code>ps</code> and shell history. Use <code>set +x</code> around sensitive sections so <code>set -x</code> debug mode doesn't print them. Never commit <code>.env</code> files; add to <code>.gitignore</code>."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Find the 10 largest files under <code>/var/log</code>.",
+        "code": "find /var/log -type f -printf '%s %p\\n' 2>/dev/null \\\n   | sort -nr \\\n   | head -10 \\\n   | awk '{ printf \"%.1f MB\\t%s\\n\", $1/1048576, $2 }'",
+        "lang": "bash",
+        "explanation": "<code>find -printf</code> outputs size + path. Sort numerically, take top 10, format. <code>2>/dev/null</code> drops permission errors. Alternative: <code>du -ah /var/log | sort -hr | head</code> works but reads inside dirs differently."
+      },
+      {
+        "question": "Count lines containing 'ERROR' grouped by hour from a log file.",
+        "code": "grep 'ERROR' app.log \\\n   | awk '{print substr($1, 1, 13)}' \\\n   | sort | uniq -c \\\n   | sort -rn",
+        "lang": "bash",
+        "explanation": "Assumes ISO timestamps like <code>2025-01-15T14</code>. <code>substr(...,1,13)</code> grabs date+hour. <code>uniq -c</code> needs sorted input. For really large logs, use <code>rg</code> + <code>awk</code> in one process."
+      },
+      {
+        "question": "Kill all processes matching a name.",
+        "code": "pkill -f 'celery.*worker'\n# or, with confirmation:\npgrep -af 'celery.*worker' | tee /tmp/targets\nread -p 'Kill these? (y/n) ' ans\n[ \"$ans\" = y ] && awk '{print $1}' /tmp/targets | xargs kill",
+        "lang": "bash",
+        "explanation": "<code>pkill -f</code> matches the full command line. Always preview with <code>pgrep</code> first — typos kill the wrong process. <code>kill</code> defaults to SIGTERM (graceful); use <code>-9</code> only if it doesn't respond."
+      },
+      {
+        "question": "Watch a file for changes (logs).",
+        "code": "tail -F /var/log/nginx/access.log\n# Filter as you go:\ntail -F app.log | grep --line-buffered 'ERROR'",
+        "lang": "bash",
+        "explanation": "<code>-F</code> follows even if the file is rotated (capital F). <code>--line-buffered</code> on grep prevents output buffering when piped. Use <code>less +F</code> for a pageable variant."
+      },
+      {
+        "question": "Find files modified in the last 24 hours.",
+        "code": "find /path -type f -mtime -1\n# More precise: last 30 minutes\nfind /path -type f -mmin -30",
+        "lang": "bash",
+        "explanation": "<code>-mtime -1</code> = less than 1 day ago. <code>-mmin</code> for minutes. Add <code>-not -path '*/.git/*'</code> to skip noise. Combine with <code>-exec</code> or pipe to <code>xargs</code>."
+      },
+      {
+        "question": "Replace text across many files.",
+        "code": "# Preview first\ngrep -rl 'old_value' .\n# Then replace\ngrep -rlZ 'old_value' . | xargs -0 sed -i 's/old_value/new_value/g'",
+        "lang": "bash",
+        "explanation": "<code>-l</code> lists files containing the pattern. <code>-Z</code> + <code>xargs -0</code> handles spaces in filenames. Always grep first — sed is silent. On macOS, use <code>sed -i ''</code>."
+      },
+      {
+        "question": "Show the top 10 memory-consuming processes.",
+        "code": "ps -eo pid,user,rss,cmd --sort=-rss | head -11",
+        "lang": "bash",
+        "explanation": "<code>--sort=-rss</code> reverses by resident set size. <code>head -11</code> includes the header row. RSS is what's currently in RAM (KB). Note virtual size is misleading — RSS is the right metric."
+      },
+      {
+        "question": "Set up a simple cron job to back up a folder daily.",
+        "code": "# Edit crontab\ncrontab -e\n# Add line:\n0 2 * * * tar -czf /backups/data-$(date +\\%F).tar.gz /home/me/data\n\n# Note: % must be escaped in crontabs",
+        "lang": "bash",
+        "explanation": "Runs at 02:00 daily. <code>%</code> has special meaning in crontab — escape with <code>\\%</code>. Always redirect output (<code>>> /var/log/backup.log 2>&1</code>) or you'll miss errors. Consider systemd timers for richer scheduling."
+      },
+      {
+        "question": "Check whether a port is listening locally.",
+        "code": "ss -tlnp | grep :8080\n# or:\nlsof -i :8080\n# Test connectivity:\nnc -vz localhost 8080",
+        "lang": "bash",
+        "explanation": "<code>ss</code> replaces <code>netstat</code> on modern distros. <code>-tlnp</code> = TCP, listening, numeric, processes (root for PIDs). <code>nc -vz</code> tests if a port accepts connections."
+      },
+      {
+        "question": "Make a script that exits with an error if a required env var is missing.",
+        "code": "#!/bin/bash\nset -euo pipefail\n\n: \"${API_KEY:?API_KEY is required}\"\n: \"${DB_URL:?DB_URL is required}\"\n\necho \"Starting with API_KEY...\"\n# rest of script",
+        "lang": "bash",
+        "explanation": "<code>${VAR:?msg}</code> aborts if VAR is unset/empty, printing msg to stderr. <code>set -u</code> alone errors on undefined vars but only when used. <code>set -euo pipefail</code> is the standard safety harness."
+      },
+      {
+        "question": "Calculate the directory size, excluding node_modules.",
+        "code": "du -sh --exclude='node_modules' --exclude='.git' /path/to/project",
+        "lang": "bash",
+        "explanation": "<code>--exclude</code> can be repeated. For multiple patterns from a file: <code>--exclude-from=ignore.txt</code>. <code>-h</code> human readable, <code>-s</code> summary only."
+      },
+      {
+        "question": "Find duplicate files by content.",
+        "code": "find . -type f -exec md5sum {} + \\\n   | sort \\\n   | uniq -w32 -d --all-repeated=separate",
+        "lang": "bash",
+        "explanation": "Hash every file, sort, then <code>uniq -w32</code> compares first 32 chars (the md5). <code>-d</code> shows duplicates only. For huge trees, <code>fdupes</code> or <code>rdfind</code> are faster (size-prefilter)."
+      },
+      {
+        "question": "Trap Ctrl-C cleanly in a script.",
+        "code": "#!/bin/bash\ncleanup() {\n    echo \"Cleaning up...\"\n    rm -f /tmp/myscript.lock\n    exit 130\n}\ntrap cleanup INT TERM EXIT\n\ntouch /tmp/myscript.lock\nsleep 1000  # do work",
+        "lang": "bash",
+        "explanation": "<code>trap</code> registers a handler for signals. <code>EXIT</code> always runs (success or failure). Useful for tempfile cleanup, lock files, container teardown. Exit 130 is the convention for SIGINT."
+      },
+      {
+        "question": "Show CPU usage of a specific process over time.",
+        "code": "pidstat -p $(pgrep -f myapp) 1\n# Or with top:\ntop -p $(pgrep -f myapp)",
+        "lang": "bash",
+        "explanation": "<code>pidstat 1</code> samples every second. Need <code>sysstat</code> package. Lighter weight than <code>top</code> for scripted monitoring. <code>perf stat -p PID</code> for deeper CPU detail."
+      },
+      {
+        "question": "Compress and split a huge file for transfer.",
+        "code": "tar -czf - bigdir | split -b 1G - bigdir.tar.gz.part-\n# Reassemble:\ncat bigdir.tar.gz.part-* | tar -xzf -",
+        "lang": "bash",
+        "explanation": "Pipe tar stdout through split. Each part is 1GB. <code>-</code> as filename means stdin/stdout. Useful for cloud upload limits or chunked transfer. Verify with checksums."
+      },
+      {
+        "question": "Test a URL repeatedly until it returns 200.",
+        "code": "until curl -fsSL -o /dev/null http://localhost:8080/health; do\n     echo 'waiting...'\n     sleep 2\n done\n echo 'up!'",
+        "lang": "bash",
+        "explanation": "<code>curl -f</code> errors on HTTP >= 400, which exits non-zero — perfect for <code>until</code>. <code>-s</code> silent, <code>-S</code> still show errors, <code>-L</code> follow redirects. Add a max-retries counter for production."
+      },
+      {
+        "question": "Set up SSH key authentication.",
+        "code": "ssh-keygen -t ed25519 -C 'me@example.com'\nssh-copy-id user@server\n# Or manually:\ncat ~/.ssh/id_ed25519.pub | ssh user@server 'cat >> ~/.ssh/authorized_keys'",
+        "lang": "bash",
+        "explanation": "<code>ed25519</code> is modern and short. <code>ssh-copy-id</code> handles permissions correctly. Disable password auth on the server (<code>PasswordAuthentication no</code> in <code>sshd_config</code>) once keys work."
+      },
+      {
+        "question": "Parse JSON from a curl response.",
+        "code": "curl -s https://api.example.com/users | jq '.[] | {name, email}'",
+        "lang": "bash",
+        "explanation": "<code>jq</code> is the standard JSON processor. <code>.[]</code> iterates; <code>{name, email}</code> projects fields. <code>jq -r</code> for raw strings. Worth installing on any working machine."
+      },
+      {
+        "question": "Find the long-running processes (older than 1 day).",
+        "code": "ps -eo pid,etime,cmd --sort=-etime \\\n   | awk '$2 ~ /-/ {print}'  # etime contains '-' for days",
+        "lang": "bash",
+        "explanation": "<code>etime</code> format: <code>[[DD-]hh:]mm:ss</code>. Presence of a dash means days. For machine-readable, <code>ps -eo pid,etimes</code> gives seconds, then <code>awk '$2 > 86400'</code>."
+      },
+      {
+        "question": "Monitor a directory for new files.",
+        "code": "inotifywait -m -e create -e moved_to /watched/dir |\n while read dir event file; do\n     echo \"New file: $dir$file\"\n     # process it\n done",
+        "lang": "bash",
+        "explanation": "<code>inotifywait</code> from <code>inotify-tools</code> uses kernel inotify subsystem. <code>-m</code> monitors continuously. Common pattern for ingestion pipelines. Note: doesn't survive across NFS — use a polling fallback there."
+      },
+      {
+        "question": "Write an if-else in bash that branches on a numeric value.",
+        "code": "#!/bin/bash\nvalue=15\n\nif [ \"$value\" -gt 10 ]; then\n    echo \"Greater than 10\"\nelif [ \"$value\" -eq 10 ]; then\n    echo \"Equal to 10\"\nelse\n    echo \"Less than 10\"\nfi\n\n# String comparison uses different operators:\n# if [ \"$name\" = \"alice\" ]; then ...\n\n# Modern double-bracket form (bash-only, safer):\nif [[ \"$value\" -gt 10 ]]; then\n    echo \"Greater\"\nfi",
+        "lang": "bash",
+        "explanation": "Numeric: <code>-gt -lt -eq -ne -ge -le</code>. String: <code>= != -z -n</code>. Always quote variables (<code>\"$value\"</code>) to avoid word-splitting bugs when empty. Single brackets <code>[ ]</code> are POSIX; double brackets <code>[[ ]]</code> are bash-only but safer (no word splitting, regex with <code>=~</code>). Don't mix the two operator sets — <code>&gt;</code> in <code>[ ]</code> redirects output, in <code>[[ ]]</code> it's string comparison."
+      },
+      {
+        "question": "Write a script that retries a command on failure with backoff.",
+        "code": "#!/bin/bash\nset -uo pipefail\n\nretry() {\n    local max_attempts=${1:-5}\n    local delay=${2:-2}\n    shift 2\n    local attempt=1\n\n    until \"$@\"; do\n        if (( attempt >= max_attempts )); then\n            echo \"Failed after $attempt attempts: $*\" >&2\n            return 1\n        fi\n        echo \"Attempt $attempt failed; retrying in ${delay}s...\" >&2\n        sleep \"$delay\"\n        delay=$(( delay * 2 ))   # exponential backoff\n        attempt=$(( attempt + 1 ))\n    done\n}\n\n# Usage:\nretry 5 2 curl -fsSL https://api.example.com/health\nretry 3 1 ./flaky-script.sh",
+        "lang": "bash",
+        "explanation": "<code>until \"$@\"</code> runs the command and loops while it returns non-zero. Exponential backoff (doubling) avoids hammering a struggling service. <code>curl -f</code> makes HTTP errors fail the command — without <code>-f</code>, curl returns 0 even on a 500. For production, add jitter (random seconds) to backoff to prevent retry storms when many clients fail together."
+      }
+    ]
+  }
+}

@@ -1,0 +1,507 @@
+{
+  "topic": "SQL",
+  "categories": {
+    "beginner": [
+      {
+        "question": "What is SQL?",
+        "answer": "Structured Query Language — a declarative language for querying and manipulating relational databases. You describe <em>what</em> data you want; the engine decides <em>how</em> to get it. Standardized by ANSI/ISO; vendors add extensions."
+      },
+      {
+        "question": "Difference between DDL, DML, DCL, and TCL?",
+        "answer": "<strong>DDL</strong> defines schema: <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>. <strong>DML</strong> manipulates data: <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>. <strong>DCL</strong> controls access: <code>GRANT</code>, <code>REVOKE</code>. <strong>TCL</strong> manages transactions: <code>COMMIT</code>, <code>ROLLBACK</code>, <code>SAVEPOINT</code>."
+      },
+      {
+        "question": "Primary key vs unique key?",
+        "answer": "Both enforce uniqueness. Primary key disallows NULLs; only one per table; typically clustered. Unique allows one NULL (or many, depending on engine); multiple per table allowed."
+      },
+      {
+        "question": "What is a foreign key?",
+        "answer": "A column (or set) that references the primary key of another table to enforce referential integrity. Optional <code>ON DELETE CASCADE</code>/<code>SET NULL</code>/<code>RESTRICT</code> rules govern parent deletions."
+      },
+      {
+        "question": "Difference between <code>WHERE</code> and <code>HAVING</code>?",
+        "answer": "<code>WHERE</code> filters rows before grouping. <code>HAVING</code> filters after grouping — works on aggregates: <code>HAVING SUM(amount) > 1000</code>. You can't use aggregates in <code>WHERE</code>."
+      },
+      {
+        "question": "Inner join vs left join?",
+        "answer": "Inner returns rows matching in both tables. Left returns all rows from the left table plus matches from the right (NULLs where no match). Right is the mirror; full outer returns both unmatched sides."
+      },
+      {
+        "question": "What is a self-join?",
+        "answer": "A table joined with itself, typically with two aliases. Useful for hierarchical data: <code>SELECT e.name, m.name FROM emp e JOIN emp m ON e.manager_id = m.id</code>."
+      },
+      {
+        "question": "Difference between <code>UNION</code> and <code>UNION ALL</code>?",
+        "answer": "<code>UNION</code> removes duplicates (sort or hash overhead). <code>UNION ALL</code> keeps everything — faster, and usually what you want when you know inputs are disjoint."
+      },
+      {
+        "question": "What does <code>GROUP BY</code> do?",
+        "answer": "Collapses rows with equal values in named columns into a single row, allowing aggregates (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>) per group. Non-aggregated <code>SELECT</code> columns must appear in <code>GROUP BY</code> (strict mode)."
+      },
+      {
+        "question": "What is an index?",
+        "answer": "An auxiliary data structure (usually B-tree) that speeds up reads on indexed columns. Costs disk space and slows writes. Indexes accelerate <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code> on covered columns."
+      },
+      {
+        "question": "Difference between <code>DELETE</code>, <code>TRUNCATE</code>, and <code>DROP</code>?",
+        "answer": "<code>DELETE</code> removes rows (DML, transactional, can have <code>WHERE</code>). <code>TRUNCATE</code> empties the table fast (DDL in many engines, resets identity). <code>DROP</code> removes the table itself."
+      },
+      {
+        "question": "What is a NULL?",
+        "answer": "Marker for unknown/missing value. NULL is not equal to anything, including another NULL — use <code>IS NULL</code>. Comparisons with NULL yield UNKNOWN; aggregates ignore NULLs."
+      },
+      {
+        "question": "Difference between <code>CHAR</code> and <code>VARCHAR</code>?",
+        "answer": "<code>CHAR(n)</code> is fixed-length, padded with spaces. <code>VARCHAR(n)</code> is variable-length up to <code>n</code>. CHAR is rare today; use VARCHAR (or TEXT in Postgres) for most strings."
+      },
+      {
+        "question": "What is the difference between an aggregate and a scalar function?",
+        "answer": "Aggregate functions (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>) collapse many rows into one. Scalar functions (<code>UPPER</code>, <code>LENGTH</code>, <code>NOW</code>) operate on one row at a time."
+      },
+      {
+        "question": "How does <code>ORDER BY</code> handle NULLs?",
+        "answer": "Engine-dependent. ANSI default puts NULLs first when ascending. Use <code>NULLS FIRST</code>/<code>NULLS LAST</code> explicitly when correctness matters."
+      },
+      {
+        "question": "Logical order of SQL clause execution?",
+        "answer": "<code>FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT</code>. This is why aliases defined in <code>SELECT</code> can't be referenced in <code>WHERE</code>."
+      },
+      {
+        "question": "What is <code>DISTINCT</code>?",
+        "answer": "Removes duplicate rows from the result. Considers all selected columns. Often a smell that the join is wrong — investigate before reaching for it."
+      },
+      {
+        "question": "Subquery vs join?",
+        "answer": "Both can express many filters. Joins are typically optimized better and clearer for combining columns. Correlated subqueries can hurt performance — usually rewritable as joins."
+      },
+      {
+        "question": "What is a constraint?",
+        "answer": "A rule applied to columns/tables: <code>NOT NULL</code>, <code>UNIQUE</code>, <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>CHECK</code>, <code>DEFAULT</code>. Enforced by the engine on every insert/update."
+      },
+      {
+        "question": "Difference between <code>UPDATE</code> and <code>UPSERT</code>?",
+        "answer": "<code>UPDATE</code> changes existing rows. Upsert (insert-or-update) inserts new and updates existing in one statement: Postgres <code>INSERT ... ON CONFLICT DO UPDATE</code>, MySQL <code>INSERT ... ON DUPLICATE KEY UPDATE</code>, MERGE in standard SQL."
+      },
+      {
+        "question": "Difference between <code>SELECT</code> and <code>SELECT DISTINCT</code>?",
+        "answer": "<code>SELECT col</code> returns every row, including duplicates. <code>SELECT DISTINCT col</code> returns each unique value once. <code>DISTINCT</code> applies to the entire row of selected columns — <code>SELECT DISTINCT a, b</code> deduplicates by the (a, b) pair, not by <code>a</code> alone. It forces a sort/hash operation, so it's not free on big tables — often <code>GROUP BY</code> communicates intent more clearly when you also need aggregates."
+      },
+      {
+        "question": "Difference between <code>COUNT(*)</code> and <code>COUNT(column)</code>?",
+        "answer": "<code>COUNT(*)</code> counts all rows in the result, including those with NULLs. <code>COUNT(column)</code> counts only rows where that column is NOT NULL. <code>COUNT(DISTINCT column)</code> counts unique non-NULL values. Use <code>COUNT(*)</code> for row counts; <code>COUNT(col)</code> when you specifically want to count populated values; <code>COUNT(DISTINCT col)</code> for unique cardinality."
+      },
+      {
+        "question": "What is a CROSS JOIN? Do you need a join condition?",
+        "answer": "A <code>CROSS JOIN</code> returns the Cartesian product — every row from table A paired with every row from table B (n × m rows). It does NOT take a <code>ON</code> condition. Useful for generating combinations (every product × every region for a forecast template) or scaffolding date/dimension grids. Accidentally written as a comma-join with no <code>WHERE</code>, it explodes result sizes — common bug."
+      },
+      {
+        "question": "Do we need join conditions while doing this",
+        "answer": "For a <code>CROSS JOIN</code>, no <code>ON</code> condition is used — it intentionally produces all combinations (A×B).\nFor INNER/LEFT/RIGHT joins, you should specify the relationship keys in <code>ON</code> to avoid Cartesian explosion."
+      },
+      {
+        "question": "How do you find gaps in dates",
+        "answer": "Common patterns: (1) generate a calendar and anti-join missing dates, or (2) use window functions to detect jumps between consecutive dates (compare to <code>LAG(date)</code> and flag where the difference > 1 day). Choose based on whether you need every missing day or just gap ranges."
+      },
+      {
+        "question": "(Lead or Lag on date)",
+        "answer": "<code>LAG</code>/<code>LEAD</code> are window functions to look at previous/next rows without self-joins. Use them to compute time-between-events and detect gaps by comparing a date to <code>LAG(date)</code>."
+      },
+      {
+        "question": "What do you know about idempotent SQL",
+        "answer": "Idempotent SQL can be run multiple times with the same end result (important for retries/backfills). Examples: upserts (<code>MERGE</code>), partition overwrite (delete+insert), and guarded inserts. Non-idempotent: plain INSERT without dedup/constraints (creates duplicates on rerun)."
+      },
+      {
+        "question": "Insert statement idempotent",
+        "answer": "Make inserts rerunnable by preventing duplicates: use unique keys + upsert semantics (<code>MERGE</code>/<code>ON CONFLICT</code>), <code>WHERE NOT EXISTS</code> guards, or partition overwrite (delete then insert that partition)."
+      },
+      {
+        "question": "IN vs Exists in SQL. ( Null safety? )",
+        "answer": "<code>EXISTS</code> is generally NULL-safe. <code>IN</code> can behave unexpectedly with NULLs in a subquery, especially with <code>NOT IN</code> (can return no rows). Prefer <code>NOT EXISTS</code> or filter NULLs explicitly."
+      }
+    ],
+    "average": [
+      {
+        "question": "Explain window functions.",
+        "answer": "Compute values across a row window without collapsing rows: <code>ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC)</code>. Common: ranking, running totals, moving averages, lag/lead. Don't appear in <code>WHERE</code> — use a CTE or subquery to filter on them."
+      },
+      {
+        "question": "Difference between <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>?",
+        "answer": "<code>ROW_NUMBER</code>: always sequential. <code>RANK</code>: ties share the rank, next rank skips (1,1,3). <code>DENSE_RANK</code>: ties share, no skip (1,1,2)."
+      },
+      {
+        "question": "What is a CTE? When use it over a subquery?",
+        "answer": "Common Table Expression — named result set with <code>WITH name AS (...)</code>. Improves readability, allows reuse within a query, and supports recursion. Materialization vs inlining is engine-specific (Postgres <code>NOT MATERIALIZED</code> hint)."
+      },
+      {
+        "question": "Recursive CTE — what's it for?",
+        "answer": "Walking hierarchies/graphs in pure SQL: org charts, BOM, threaded comments. Anchor query + recursive query unioned. Always include a termination condition or you'll loop forever."
+      },
+      {
+        "question": "Explain isolation levels.",
+        "answer": "Read Uncommitted (dirty reads), Read Committed (no dirty), Repeatable Read (no non-repeatable reads), Serializable (no phantoms — strictest). Each level prevents more anomalies at higher cost. Defaults differ by engine."
+      },
+      {
+        "question": "What is a deadlock and how do you avoid it?",
+        "answer": "Two transactions waiting on locks the other holds. Engine detects and aborts one. Avoid by locking resources in a consistent order, keeping transactions short, and using lower isolation when safe."
+      },
+      {
+        "question": "What is denormalization and when is it appropriate?",
+        "answer": "Adding redundancy to a normalized model to speed reads — common in analytics/warehousing. Pay with write complexity and possible inconsistency. Star schemas are denormalized on purpose."
+      },
+      {
+        "question": "What's the difference between clustered and non-clustered indexes?",
+        "answer": "Clustered determines physical row order — one per table (the primary key in InnoDB/SQL Server). Non-clustered stores key + pointer to the row. Reads via clustered are sequential and fast; non-clustered may need a lookup."
+      },
+      {
+        "question": "Covering index — what is it?",
+        "answer": "Index that contains all columns needed by a query, so the engine never reads the table. Use <code>INCLUDE</code> in SQL Server / Postgres or composite indexes. Massive speedup for hot read paths."
+      },
+      {
+        "question": "Explain <code>EXPLAIN</code>/<code>EXPLAIN ANALYZE</code>.",
+        "answer": "Returns the planner's chosen execution plan (estimated costs, join types, scans). <code>EXPLAIN ANALYZE</code> actually runs it with real timings. First tool to reach for when a query is slow."
+      },
+      {
+        "question": "What is a query plan?",
+        "answer": "The tree of operators (scans, joins, sorts, aggregates) the optimizer picked. Look for: full table scans on large tables, nested loops on big inputs, missing index usage, large rows-actual vs rows-estimated mismatches."
+      },
+      {
+        "question": "Difference between <code>LEFT JOIN</code> filtered with <code>WHERE</code> vs <code>ON</code>?",
+        "answer": "<code>ON</code> conditions on the right side leave NULL rows for non-matches. <code>WHERE</code> conditions on right-side columns silently turn the left join into an inner join (NULL filters out)."
+      },
+      {
+        "question": "What is partitioning?",
+        "answer": "Splitting a large table into smaller chunks by range/list/hash. Queries can prune partitions. Each partition can be indexed/maintained separately. Improves manageability and (sometimes) performance — wrong partition key can hurt."
+      },
+      {
+        "question": "Materialized view vs view?",
+        "answer": "View is a stored query — always fresh, costs at read time. Materialized view stores results — fast reads, must be refreshed (eagerly or on schedule). Use materialized for expensive aggregations on slowly-changing data."
+      },
+      {
+        "question": "Difference between <code>EXISTS</code> and <code>IN</code>?",
+        "answer": "Logically similar. <code>EXISTS</code> usually wins when the inner query is large or correlated — engine can short-circuit. <code>IN</code> with NULLs is tricky: <code>NOT IN (subquery containing NULL)</code> always returns no rows."
+      },
+      {
+        "question": "What's a stored procedure? Pros/cons?",
+        "answer": "Named, server-side block of SQL/PL. Pros: fewer round-trips, encapsulation, security boundary. Cons: harder to version-control, debug, and unit-test; locks logic in the DB."
+      },
+      {
+        "question": "How do transactions work?",
+        "answer": "Group of statements committed atomically. ACID guarantees: Atomic (all or nothing), Consistent (constraints hold), Isolated (concurrent txns don't interfere per chosen level), Durable (committed data survives crash)."
+      },
+      {
+        "question": "What is normalization (1NF–3NF)?",
+        "answer": "1NF: atomic values, no repeating groups. 2NF: no partial dependency on a composite key. 3NF: no transitive dependency (non-key → non-key). BCNF tightens 3NF. OLTP designs aim for 3NF; analytics relaxes."
+      },
+      {
+        "question": "Explain pagination patterns.",
+        "answer": "<code>OFFSET/LIMIT</code> is simple but slow on deep pages. Keyset pagination uses <code>WHERE id > last_seen ORDER BY id LIMIT n</code> — stable and fast. Pick the latter for infinite scroll on big tables."
+      },
+      {
+        "question": "What is a temp table vs a CTE?",
+        "answer": "Temp table is materialized to disk/memory, can be indexed and reused across statements. CTE is scoped to one statement and (usually) inlined. Use temp tables to break a giant query into managed steps."
+      },
+      {
+        "question": "What is idempotent SQL? Is <code>INSERT</code> idempotent?",
+        "answer": "Idempotent = running the same statement N times has the same effect as running it once. Critical for retry-safe pipelines. <code>INSERT</code> is NOT idempotent — re-running creates duplicates. Make it idempotent with <code>INSERT ... ON CONFLICT DO NOTHING</code> (Postgres), <code>MERGE</code> (Snowflake/SQL Server), or <code>INSERT IGNORE</code> (MySQL). <code>UPDATE ... WHERE id=X SET col=Y</code> is naturally idempotent. <code>DELETE WHERE id=X</code> is too. Always design ETL writes to be idempotent — networks fail, jobs retry."
+      }
+    ],
+    "advanced": [
+      {
+        "question": "How does the query optimizer decide a join order?",
+        "answer": "It estimates row counts using statistics on each table, evaluates join algorithms (nested loop, hash, merge), and picks the lowest-cost plan via dynamic programming or genetic search. Bad statistics = bad plans — keep them fresh with <code>ANALYZE</code>."
+      },
+      {
+        "question": "Nested loop vs hash vs merge join — when each wins?",
+        "answer": "Nested loop: small outer + indexed inner. Hash: large unsorted inputs in memory; equality joins only. Merge: two pre-sorted inputs; great when inputs are already ordered (e.g. via index)."
+      },
+      {
+        "question": "Explain MVCC.",
+        "answer": "Multi-Version Concurrency Control — readers don't block writers and vice versa. Each row has visibility metadata (xmin/xmax in Postgres). Snapshots provide isolation without read locks. Trade-off: bloat and vacuum overhead."
+      },
+      {
+        "question": "What is a phantom read?",
+        "answer": "Re-running the same range query inside a transaction returns rows that didn't exist before (because another txn inserted matching ones). Prevented by serializable isolation or range locks."
+      },
+      {
+        "question": "How do you tune a slow analytical query?",
+        "answer": "Read <code>EXPLAIN ANALYZE</code> bottom-up. Fix wrong row estimates (stats, partial indexes), avoid full scans of huge tables (proper WHERE/joins), pre-aggregate, eliminate correlated subqueries, push filters early, and consider columnar storage for OLAP."
+      },
+      {
+        "question": "What is index selectivity?",
+        "answer": "Ratio of distinct values to total rows. Low selectivity (gender, status flags) = engine often skips the index. High selectivity (UUIDs, emails) = great index candidates. Composite indexes: most-selective column first when filters are equality on all."
+      },
+      {
+        "question": "When would you use a partial index?",
+        "answer": "When you query a small subset of a large table — e.g. <code>WHERE deleted_at IS NULL</code>. Partial index <code>WHERE deleted_at IS NULL</code> is small, fast to update, and exactly matches the query predicate."
+      },
+      {
+        "question": "Explain skew and how to handle it in joins.",
+        "answer": "Skew = a few keys with disproportionately many rows. Hash joins blow up on skewed keys. Mitigations: salting (append random suffix and unsalt later), broadcast join the small side, or split skewed keys into a separate path."
+      },
+      {
+        "question": "What is a transaction log? Why does it matter?",
+        "answer": "Append-only WAL recording every change before it hits the data files. Provides durability (replay on crash) and is the source of replication and PITR. Long-running transactions hold log space and block vacuum/truncate."
+      },
+      {
+        "question": "Sharding vs partitioning?",
+        "answer": "Partitioning splits data within one DB. Sharding splits data across multiple DBs/hosts. Sharding scales writes horizontally but adds cross-shard query and transaction pain. Choose sharding only when vertical scale + read replicas aren't enough."
+      },
+      {
+        "question": "What's a B-tree vs hash vs GiST/GIN index?",
+        "answer": "B-tree: ordered, supports range and equality. Hash: equality only, fast point lookups. GiST/GIN (Postgres): generalized for full-text, JSON, geometry, arrays. Pick by query pattern."
+      },
+      {
+        "question": "How does write amplification affect index design?",
+        "answer": "Every insert/update touches every index on affected columns. Too many indexes = slow writes and bloat. Audit indexes (<code>pg_stat_user_indexes</code>) and drop unused ones."
+      },
+      {
+        "question": "Explain LATERAL joins.",
+        "answer": "Right-side subquery references columns of preceding tables — like a correlated subquery that returns multiple columns/rows. Useful for top-N-per-group, JSON unnesting, expensive function calls per row."
+      },
+      {
+        "question": "What is a dimensional model? Star vs snowflake?",
+        "answer": "Fact tables (events, measures) joined to dimension tables (descriptions). Star: dimensions denormalized into one table each — simple, fast. Snowflake: dimensions further normalized — DRY but more joins. Star usually wins for BI."
+      },
+      {
+        "question": "How do you implement slowly changing dimensions?",
+        "answer": "SCD Type 1: overwrite (no history). Type 2: insert new row with effective dates and a current flag — preserves history. Type 3: keep previous value in extra column. Choose by reporting need vs storage cost."
+      },
+      {
+        "question": "What's the difference between row-level and column-level locking?",
+        "answer": "Row locks block only specific rows, allowing high concurrency. Column-level locks are rare and conceptual; engines usually escalate to row or page locks. Watch for lock escalation under high update volume."
+      },
+      {
+        "question": "Explain query result caching.",
+        "answer": "Results memoized keyed on query text + bound state. Snowflake/BigQuery cache transparently (24h, invalidated by source data changes). Postgres has plan cache, not result cache; need extension or app-level cache."
+      },
+      {
+        "question": "What's a covering index vs index-only scan?",
+        "answer": "A covering index includes all columns the query needs. The engine satisfies the query from the index alone (index-only scan), skipping the table — huge speedup for hot read paths."
+      },
+      {
+        "question": "How do CTEs interact with the optimizer?",
+        "answer": "Older Postgres (<12) materialized every CTE (optimization fence). Modern engines may inline them. Add <code>MATERIALIZED</code>/<code>NOT MATERIALIZED</code> hints to control. Snowflake/BigQuery generally inline."
+      },
+      {
+        "question": "Describe the read/write path of a typical RDBMS.",
+        "answer": "Write: parse → plan → execute → WAL → buffer pool → fsync (commit) → background flush to disk. Read: buffer pool first; if miss, page read from disk; index lookup → row. Understanding this guides tuning shared_buffers, checkpoints, and IO."
+      }
+    ],
+    "non_technical": [
+      {
+        "question": "How do you decide between OLTP and OLAP design?",
+        "answer": "OLTP: many small writes, low latency, normalized. OLAP: large scans, columnar, denormalized. Don't try to serve both from one schema — replicate or stream changes to a warehouse."
+      },
+      {
+        "question": "How do you handle ad-hoc queries from business users?",
+        "answer": "Provide curated views, document semantics, and a warehouse layer they can query without locking OLTP. Educate, don't gatekeep — but enforce row limits or budgets on shared compute."
+      },
+      {
+        "question": "Tell me about a SQL performance win you delivered.",
+        "answer": "STAR: bottleneck identified, plan analyzed, fix (index, rewrite, schema), measurable improvement. Mention how you avoided regression with explain plans, query stats, and load tests."
+      },
+      {
+        "question": "What's your approach to writing maintainable SQL?",
+        "answer": "CTEs for clarity, consistent formatting, named columns over <code>SELECT *</code>, comments on intent, refactor for readability, version-controlled. Treat SQL like real code."
+      },
+      {
+        "question": "How do you collaborate with data engineers/analysts?",
+        "answer": "Shared definitions (semantic layer/dbt), code review on SQL, naming standards, lineage docs, and post-mortems on data incidents. Don't let dashboards diverge from source-of-truth metrics."
+      },
+      {
+        "question": "When would you say no to writing more SQL and reach for a different tool?",
+        "answer": "When logic gets imperative (loops, complex error handling), when iteration is slow (millions of small calls), or when you need ML. Push transformation upstream into Python/Spark instead."
+      },
+      {
+        "question": "How do you onboard to an unfamiliar schema?",
+        "answer": "Read the ERD, sample tables, look at PK/FK constraints, search for views/procs that document business logic, ask domain experts. Build a small mental map; don't trust column names alone."
+      },
+      {
+        "question": "How do you safely run destructive SQL in production?",
+        "answer": "Write the <code>SELECT</code> first to confirm row counts, wrap in transaction with explicit <code>BEGIN</code>/<code>ROLLBACK</code> review, use <code>LIMIT</code>/<code>WHERE</code> defensively, get peer review, ideally test in staging with prod-shape data."
+      },
+      {
+        "question": "How do you handle vague analytics requests?",
+        "answer": "Restate, ask the decision the data supports, agree on metric definitions, deliver a small slice early. Avoid building the perfect query for the wrong question."
+      },
+      {
+        "question": "Tell me about a data quality issue you found.",
+        "answer": "Frame around detection (test, anomaly, user report), root cause (upstream, join logic, semantics), fix (correction + prevention with tests/contracts). Show systems thinking."
+      },
+      {
+        "question": "How do you balance reusability vs query simplicity?",
+        "answer": "Build reusable building blocks (views, dbt models) for stable concepts; keep ad-hoc queries flat and explicit. Premature abstraction in SQL hurts more than in app code."
+      },
+      {
+        "question": "Discuss a time you disagreed with a query design choice.",
+        "answer": "Show how you brought data — query plans, timings, maintenance cost — and agreed on a path. Avoid 'I was right' framing; emphasize team outcome."
+      },
+      {
+        "question": "How do you teach SQL to non-technical stakeholders?",
+        "answer": "Start with the question they want answered, show the result, then walk back through filters/joins. Use small demo tables. Tools like Mode/Hex/Lightdash bridge the gap."
+      },
+      {
+        "question": "How do you handle PII in queries and exports?",
+        "answer": "Minimize: project only required columns, mask/hash where possible, log access, route exports through approved channels. Know your privacy policy and applicable regs (GDPR, HIPAA)."
+      },
+      {
+        "question": "What metrics do you track on database health?",
+        "answer": "Query latency (p50/p95/p99), cache hit ratio, lock waits, replication lag, disk usage, transaction age, slow query count, vacuum/maintenance times."
+      },
+      {
+        "question": "How do you decide between adding an index and rewriting the query?",
+        "answer": "If the query is correct but selective on indexable columns and slow due to scans, index. If the query has redundant joins, fan-out, or wrong logic, rewrite first. Often both — but rewrite is cheaper to revert."
+      },
+      {
+        "question": "How do you document complex SQL logic for the team?",
+        "answer": "Header comment with business rules and assumptions, named CTEs that read as steps, dbt model docs/tests, examples of inputs/outputs. The next person reading it includes future-you."
+      },
+      {
+        "question": "How do you handle schema migrations safely?",
+        "answer": "Backwards-compatible steps: add new column, dual-write, backfill, switch reads, drop old. Version-controlled migrations, reviewed, run with monitoring. Never drop in the same deploy that introduced replacements."
+      },
+      {
+        "question": "What's your stance on ORMs?",
+        "answer": "Great for CRUD and consistency. Drop to raw SQL for analytics, batch operations, and any query whose plan you care about. The skill is knowing when each fits."
+      },
+      {
+        "question": "Tell me how you debug a query that worked yesterday and is slow today.",
+        "answer": "Check plan changes (stats out of date, parameter sniffing), data growth, blocking, recent migrations, and resource pressure. Compare plans, refresh stats, isolate the change. Don't blame the DB before checking the workload."
+      }
+    ],
+    "on_the_spot": [
+      {
+        "question": "Find the second highest salary.",
+        "code": "-- Method 1: subquery\nSELECT MAX(salary) AS second_highest\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);\n\n-- Method 2: window function (handles ties)\nSELECT salary FROM (\n  SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk\n  FROM employees\n) t WHERE rnk = 2 LIMIT 1;",
+        "lang": "sql",
+        "explanation": "Subquery is fine but breaks if you want Nth. Window approach generalizes and handles ties correctly (use <code>DENSE_RANK</code>). Avoid <code>LIMIT 1 OFFSET 1</code> on raw <code>ORDER BY</code> with duplicates — it picks an arbitrary tie."
+      },
+      {
+        "question": "Find duplicate emails in a users table.",
+        "code": "SELECT email, COUNT(*) AS cnt\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;",
+        "lang": "sql",
+        "explanation": "Group + filter on aggregate. To list the offending rows themselves, join back: <code>SELECT u.* FROM users u JOIN (... HAVING COUNT(*) > 1) d USING(email);</code>"
+      },
+      {
+        "question": "Get the top 3 highest-paid employees per department.",
+        "code": "SELECT *\nFROM (\n  SELECT e.*,\n         DENSE_RANK() OVER (\n           PARTITION BY department_id\n           ORDER BY salary DESC\n         ) AS r\n  FROM employees e\n) ranked\nWHERE r <= 3;",
+        "lang": "sql",
+        "explanation": "Window function partitioned by department gives per-group ranks. <code>DENSE_RANK</code> includes ties — pick <code>ROW_NUMBER</code> if you want exactly 3 with arbitrary tiebreak."
+      },
+      {
+        "question": "Cumulative running total of daily sales.",
+        "code": "SELECT sale_date,\n       amount,\n       SUM(amount) OVER (\n         ORDER BY sale_date\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS running_total\nFROM sales;",
+        "lang": "sql",
+        "explanation": "Window with explicit frame. The <code>ROWS BETWEEN</code> is good practice — implicit frame defaults differ between engines and can include peers (<code>RANGE</code> vs <code>ROWS</code>). Be explicit."
+      },
+      {
+        "question": "Calculate month-over-month growth.",
+        "code": "WITH monthly AS (\n  SELECT DATE_TRUNC('month', order_date) AS month,\n         SUM(total) AS revenue\n  FROM orders\n  GROUP BY 1\n)\nSELECT month, revenue,\n       LAG(revenue) OVER (ORDER BY month) AS prev_revenue,\n       (revenue - LAG(revenue) OVER (ORDER BY month))\n          / NULLIF(LAG(revenue) OVER (ORDER BY month), 0) AS mom_growth\nFROM monthly\nORDER BY month;",
+        "lang": "sql",
+        "explanation": "Aggregate by month, then <code>LAG</code> for previous period. <code>NULLIF</code> guards divide-by-zero. For YoY, change <code>LAG(... )</code> to <code>LAG(revenue, 12)</code>."
+      },
+      {
+        "question": "List customers who placed orders every month last year.",
+        "code": "WITH months AS (\n  SELECT customer_id, COUNT(DISTINCT DATE_TRUNC('month', order_date)) AS m\n  FROM orders\n  WHERE order_date >= DATE '2024-01-01'\n    AND order_date <  DATE '2025-01-01'\n  GROUP BY customer_id\n)\nSELECT customer_id FROM months WHERE m = 12;",
+        "lang": "sql",
+        "explanation": "Count distinct months per customer; require all 12. <code>DATE_TRUNC</code> is Postgres/Snowflake; on SQL Server use <code>DATEFROMPARTS(YEAR(...), MONTH(...), 1)</code>."
+      },
+      {
+        "question": "Find gaps in a sequence of IDs.",
+        "code": "SELECT id + 1 AS gap_start,\n       next_id - 1 AS gap_end\nFROM (\n  SELECT id, LEAD(id) OVER (ORDER BY id) AS next_id\n  FROM things\n) t\nWHERE next_id - id > 1;",
+        "lang": "sql",
+        "explanation": "<code>LEAD</code> gives the next id; if the gap is greater than 1, report the missing range. Common interview test — clarifies you can think in windows."
+      },
+      {
+        "question": "Pivot rows into columns.",
+        "code": "-- Postgres / Snowflake\nSELECT department_id,\n       SUM(CASE WHEN gender = 'M' THEN 1 ELSE 0 END) AS male,\n       SUM(CASE WHEN gender = 'F' THEN 1 ELSE 0 END) AS female\nFROM employees\nGROUP BY department_id;",
+        "lang": "sql",
+        "explanation": "Conditional aggregation is the portable pivot. Engine-specific <code>PIVOT</code> exists (T-SQL, Oracle, Snowflake) but <code>CASE</code>+<code>SUM</code> works everywhere and is easy to extend."
+      },
+      {
+        "question": "Median per group without a built-in median.",
+        "code": "SELECT department_id,\n       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) AS median_salary\nFROM employees\nGROUP BY department_id;",
+        "lang": "sql",
+        "explanation": "<code>PERCENTILE_CONT(0.5)</code> is the standard. If the engine lacks it, use windowed <code>ROW_NUMBER</code> + <code>COUNT</code> and average the middle 1 or 2 rows per group."
+      },
+      {
+        "question": "Detect users with consecutive login days.",
+        "code": "WITH logins AS (\n  SELECT user_id, login_date,\n         login_date - INTERVAL '1 day' * ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp\n  FROM user_logins\n)\nSELECT user_id, COUNT(*) AS streak_days, MIN(login_date) AS streak_start\nFROM logins\nGROUP BY user_id, grp\nHAVING COUNT(*) >= 3;",
+        "lang": "sql",
+        "explanation": "Classic gaps-and-islands. Subtracting <code>ROW_NUMBER</code> (in days) from the date stays constant for consecutive days, isolating each streak. Group on that constant to count streak length."
+      },
+      {
+        "question": "Anti-join: customers with no orders.",
+        "code": "SELECT c.*\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;\n\n-- or\nSELECT c.*\nFROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);",
+        "lang": "sql",
+        "explanation": "Left-join + IS NULL is widely understood. <code>NOT EXISTS</code> often plans better and handles NULLs safely (unlike <code>NOT IN</code>, which surprises with NULLs). Show both approaches."
+      },
+      {
+        "question": "Update Y to a value derived from another table X.",
+        "code": "-- Postgres\nUPDATE employees e\nSET    salary = e.salary * d.factor\nFROM   department_adjust d\nWHERE  e.department_id = d.department_id;",
+        "lang": "sql",
+        "explanation": "<code>UPDATE ... FROM</code> joins the source. Wrap in a transaction. Run the equivalent <code>SELECT</code> first to verify rows updated. Other engines: T-SQL <code>UPDATE ... FROM</code>, MySQL <code>UPDATE ... JOIN</code>."
+      },
+      {
+        "question": "Idempotent upsert.",
+        "code": "-- Postgres\nINSERT INTO products (sku, name, price)\nVALUES ('ABC-1', 'Wrench', 9.99)\nON CONFLICT (sku) DO UPDATE\nSET name = EXCLUDED.name, price = EXCLUDED.price;",
+        "lang": "sql",
+        "explanation": "Requires a unique constraint on the conflict target. <code>EXCLUDED</code> aliases the proposed row. Standard SQL form is <code>MERGE</code> — supported by Snowflake, Oracle, SQL Server, and now Postgres 15+."
+      },
+      {
+        "question": "Top N customers contributing 80% of revenue (Pareto).",
+        "code": "WITH ranked AS (\n  SELECT customer_id, SUM(total) AS rev,\n         SUM(SUM(total)) OVER ()                      AS total_rev,\n         SUM(SUM(total)) OVER (ORDER BY SUM(total) DESC) AS cum_rev\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT customer_id, rev, cum_rev / total_rev AS share\nFROM ranked\nWHERE cum_rev / total_rev <= 0.8;",
+        "lang": "sql",
+        "explanation": "Aggregate per customer, then a windowed running sum over the aggregated values. Note the nested aggregation — fine inside a <code>SELECT</code> with windows."
+      },
+      {
+        "question": "Find sessions: events split when gap > 30 min.",
+        "code": "WITH events AS (\n  SELECT user_id, ts,\n         LAG(ts) OVER (PARTITION BY user_id ORDER BY ts) AS prev_ts\n  FROM page_views\n),\nflagged AS (\n  SELECT *, CASE WHEN ts - prev_ts > INTERVAL '30 minutes' OR prev_ts IS NULL THEN 1 ELSE 0 END AS new_session\n  FROM events\n),\nnumbered AS (\n  SELECT *, SUM(new_session) OVER (PARTITION BY user_id ORDER BY ts) AS session_id\n  FROM flagged\n)\nSELECT user_id, session_id, MIN(ts) AS started, MAX(ts) AS ended\nFROM numbered\nGROUP BY user_id, session_id;",
+        "lang": "sql",
+        "explanation": "Three-step pattern: lag previous event, flag session boundaries, cumulative sum to assign session IDs, then aggregate. Generalizes to many time-series segmentation problems."
+      },
+      {
+        "question": "Pivot count of statuses per day with a dynamic-feel solution.",
+        "code": "SELECT DATE(created_at) AS day,\n       COUNT(*) FILTER (WHERE status = 'open')   AS open_count,\n       COUNT(*) FILTER (WHERE status = 'closed') AS closed_count,\n       COUNT(*) FILTER (WHERE status = 'pending') AS pending_count\nFROM tickets\nGROUP BY 1\nORDER BY 1;",
+        "lang": "sql",
+        "explanation": "Postgres/Snowflake <code>FILTER</code> is more readable than <code>SUM(CASE...)</code>. Same plan typically. For arbitrary statuses, you'd build the SQL dynamically in the app or BI tool."
+      },
+      {
+        "question": "Detect duplicate rows across all columns.",
+        "code": "SELECT col1, col2, col3, COUNT(*)\nFROM my_table\nGROUP BY col1, col2, col3\nHAVING COUNT(*) > 1;\n\n-- To delete duplicates, keeping one (Postgres):\nDELETE FROM my_table a\nUSING my_table b\nWHERE a.ctid < b.ctid\n  AND a.col1 = b.col1\n  AND a.col2 = b.col2;",
+        "lang": "sql",
+        "explanation": "<code>ctid</code> is Postgres' physical row id — useful as a tiebreaker when there's no surrogate key. Always run as a <code>SELECT</code> first; deletion in a transaction with a row-count sanity check."
+      },
+      {
+        "question": "Calculate retention: % of week-1 users active in week N.",
+        "code": "WITH first_week AS (\n  SELECT user_id, DATE_TRUNC('week', MIN(event_time)) AS w0\n  FROM events GROUP BY user_id\n),\nactivity AS (\n  SELECT e.user_id,\n         (DATE_TRUNC('week', e.event_time) - fw.w0) / INTERVAL '1 week' AS week_offset\n  FROM events e JOIN first_week fw USING (user_id)\n)\nSELECT week_offset,\n       COUNT(DISTINCT user_id) AS active,\n       COUNT(DISTINCT user_id) * 1.0 / (SELECT COUNT(*) FROM first_week) AS retention\nFROM activity\nGROUP BY week_offset\nORDER BY week_offset;",
+        "lang": "sql",
+        "explanation": "Cohort = week of first activity. Subsequent activity in week N. Retention curve is a flagship analytics query — practice writing it from scratch."
+      },
+      {
+        "question": "Recursive CTE: org chart depth.",
+        "code": "WITH RECURSIVE org AS (\n  SELECT id, name, manager_id, 1 AS depth\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, e.manager_id, o.depth + 1\n  FROM employees e\n  JOIN org o ON e.manager_id = o.id\n)\nSELECT * FROM org ORDER BY depth, id;",
+        "lang": "sql",
+        "explanation": "Anchor: roots. Recursive: children join back to the working set. Always include termination conditions; for graphs (not trees), guard against cycles with a path array or <code>UNION</code> instead of <code>UNION ALL</code>."
+      },
+      {
+        "question": "Find rows changed in the last 24 hours, with old vs new values.",
+        "code": "-- Assumes a history/audit table\nSELECT h.row_id,\n       h.old_value, h.new_value, h.changed_at, h.changed_by\nFROM audit_log h\nWHERE h.changed_at >= NOW() - INTERVAL '24 hours'\nORDER BY h.changed_at DESC;\n\n-- Without an audit table, you need temporal tables (SQL Server) or system versioning.",
+        "lang": "sql",
+        "explanation": "Without auditing infrastructure, point-in-time diffs are impossible — make that an explicit interview point. This question is a gateway to discussing audit table design, CDC, and SCD-2 dimensions."
+      },
+      {
+        "question": "Given a Weather table <code>(id, RecordDate, Temperature)</code>, find all records where the temperature is higher than the previous day's.",
+        "code": "-- Window-function approach (clean, ranks-aware)\nSELECT id, RecordDate, Temperature\nFROM (\n    SELECT id, RecordDate, Temperature,\n           LAG(Temperature) OVER (ORDER BY RecordDate) AS prev_temp,\n           LAG(RecordDate)  OVER (ORDER BY RecordDate) AS prev_date\n    FROM Weather\n) t\nWHERE Temperature > prev_temp\n  AND RecordDate = DATEADD(day, 1, prev_date);\n\n-- Self-join alternative\nSELECT w1.id, w1.RecordDate, w1.Temperature\nFROM Weather w1\nJOIN Weather w2\n  ON w1.RecordDate = DATEADD(day, 1, w2.RecordDate)\nWHERE w1.Temperature > w2.Temperature;",
+        "lang": "sql",
+        "explanation": "Two approaches and both worth knowing. <code>LAG</code> is cleaner — single pass over the data, sorted by date. The catch: <code>LAG</code> just gives the previous row in date order, not necessarily yesterday. If dates have gaps (missing days), the <code>RecordDate = prev_date + 1</code> check matters — without it you'd flag a row hotter than three days ago. The self-join version makes the \"yesterday\" semantics explicit via the join condition."
+      },
+      {
+        "question": "How do you find <em>and delete</em> duplicate rows in a table?",
+        "code": "-- Find duplicates by some 'natural key' (email here)\nSELECT email, COUNT(*) AS cnt\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;\n\n-- Delete duplicates, keeping the row with the smallest id\n-- Postgres / Snowflake style:\nDELETE FROM users\nWHERE id NOT IN (\n    SELECT MIN(id) FROM users GROUP BY email\n);\n\n-- Window-function variant (most portable, often fastest):\nWITH ranked AS (\n    SELECT id,\n           ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn\n    FROM users\n)\nDELETE FROM users\nWHERE id IN (SELECT id FROM ranked WHERE rn > 1);",
+        "lang": "sql",
+        "explanation": "Two stages: identify duplicates (GROUP BY + HAVING), then delete keeping one survivor. The <code>ROW_NUMBER()</code> approach is cleanest and works in every modern engine. Always run the SELECT version first in a transaction to verify the count, and back up before <code>DELETE</code>. In production, prefer marking rows soft-deleted to actual <code>DELETE</code> until verified."
+      }
+    ]
+  }
+}
